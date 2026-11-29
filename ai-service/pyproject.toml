@@ -1,0 +1,27 @@
+[project]
+name = "nextgen-hrms-ai-service"
+version = "1.0.0"
+description = "Writes explanations, learning guidance, insights and assistant answers for NextGen HRMS."
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=1.0,<2",
+    "fastapi>=0.115",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "pyjwt>=2.10",
+    "uvicorn>=0.32",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "httpx>=0.28",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

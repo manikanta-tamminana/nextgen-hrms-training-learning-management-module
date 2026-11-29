@@ -1,5 +1,7 @@
 package com.MyNicProject.hrms.controller;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.MyNicProject.hrms.security.CurrentUser;
 import com.MyNicProject.hrms.dto.*;
 import com.MyNicProject.hrms.service.CatalogService;
 import com.MyNicProject.hrms.service.ModulePrerequisiteService;
@@ -79,8 +81,8 @@ public class CatalogController {
     }
 
     @GetMapping("/instructors")
-    public List<InstructorResponse> instructors() {
-        return catalog.instructors();
+    public List<InstructorResponse> instructors(@AuthenticationPrincipal CurrentUser user) {
+        return catalog.instructors(user.isAdmin());
     }
 
     @PostMapping("/instructors")
@@ -137,8 +139,9 @@ public class CatalogController {
 
     @PutMapping("/training-modules/{moduleId}/prerequisites")
     @PreAuthorize(ADMIN)
-    public List<PrerequisiteResponse> replacePrerequisites(@PathVariable Long moduleId,
+    public List<PrerequisiteResponse> replacePrerequisites(@AuthenticationPrincipal CurrentUser officer,
+                                                           @PathVariable Long moduleId,
                                                            @Valid @RequestBody PrerequisitesRequest request) {
-        return prerequisites.replace(moduleId, request);
+        return prerequisites.replace(officer, moduleId, request);
     }
 }

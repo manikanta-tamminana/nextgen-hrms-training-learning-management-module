@@ -21,5 +21,5 @@ public interface AiProvider {
      *              signed-in user may see
      * @throws AiUnavailableException if the provider cannot answer
      */
-    String reply(String systemPrompt, List<ChatTurn> history, String message, ToolSession tools);
+    AiReply reply(String systemPrompt, List<ChatTurn> history, String message, ToolSession tools);
 }

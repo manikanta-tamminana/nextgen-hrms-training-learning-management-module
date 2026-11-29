@@ -130,6 +130,11 @@ class LegacyMigrationTest {
         // The prerequisite upgrade adds an empty table and invents no descriptions.
         assertEquals(0, count(jdbc, "module_prerequisite"));
         assertEquals(0, count(jdbc, "training_module where description is not null"));
+        // The history, recommendation, roadmap and insight upgrades only add empty tables.
+        for (String table : new String[]{"audit_event", "ai_call", "recommendation_run", "recommendation",
+                "learning_roadmap", "roadmap_step", "workforce_insight"}) {
+            assertEquals(0, count(jdbc, table), table);
+        }
     }
 
     private static String status(JdbcTemplate jdbc, String id) {

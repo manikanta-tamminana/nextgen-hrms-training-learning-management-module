@@ -46,15 +46,17 @@ public class EmployeeController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
-    public EmployeeResponse create(@Valid @RequestBody EmployeeCreateRequest request) {
-        return employees.create(request);
+    public EmployeeResponse create(@AuthenticationPrincipal CurrentUser admin,
+                                   @Valid @RequestBody EmployeeCreateRequest request) {
+        return employees.create(admin, request);
     }
 
     @PutMapping("/{employeeId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public EmployeeResponse update(@PathVariable String employeeId,
+    public EmployeeResponse update(@AuthenticationPrincipal CurrentUser admin,
+                                   @PathVariable String employeeId,
                                    @Valid @RequestBody EmployeeUpdateRequest request) {
-        return employees.update(employeeId, request);
+        return employees.update(admin, employeeId, request);
     }
 
     @PostMapping("/{employeeId}/approve")

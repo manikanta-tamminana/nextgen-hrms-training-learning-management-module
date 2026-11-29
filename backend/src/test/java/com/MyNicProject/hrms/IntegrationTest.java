@@ -3,6 +3,7 @@ package com.MyNicProject.hrms;
 import com.MyNicProject.hrms.entity.*;
 import com.MyNicProject.hrms.repository.*;
 import com.MyNicProject.hrms.security.RateLimiter;
+import com.MyNicProject.hrms.service.AuthService;
 import com.jayway.jsonpath.JsonPath;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,6 +66,8 @@ public abstract class IntegrationTest {
     protected PasswordEncoder passwordEncoder;
     @Autowired
     protected RateLimiter rateLimiter;
+    @Autowired
+    protected AuthService authService;
     /** The application's own clock, so tests agree with it about "today" in any server zone. */
     @Autowired
     protected Clock clock;
@@ -85,6 +88,12 @@ public abstract class IntegrationTest {
     @BeforeEach
     void cleanDatabase() {
         rateLimiter.reset();
+        authService.forgetKnownAddresses();
+        jdbc.update("delete from audit_event");
+        jdbc.update("delete from ai_call");
+        jdbc.update("delete from workforce_insight");
+        jdbc.update("delete from learning_roadmap");
+        jdbc.update("delete from recommendation_run");
         jdbc.update("delete from enrollment");
         jdbc.update("delete from mandatory_training");
         jdbc.update("delete from training_record");

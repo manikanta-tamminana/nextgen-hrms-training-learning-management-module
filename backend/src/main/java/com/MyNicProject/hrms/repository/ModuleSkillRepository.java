@@ -23,6 +23,9 @@ public interface ModuleSkillRepository extends JpaRepository<ModuleSkill, Long> 
 
     boolean existsBySkillId(Long skillId);
 
+    @Query("select m from ModuleSkill m join fetch m.skill s where s.active = true")
+    List<ModuleSkill> findAllOfActiveSkills();
+
     /** What approved, unexpired training says about one person's skills. */
     @Query("""
             select new com.MyNicProject.hrms.repository.TrainingEvidence(s.id, s.name, s.category,

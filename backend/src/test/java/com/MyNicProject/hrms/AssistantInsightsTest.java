@@ -41,10 +41,11 @@ class AssistantInsightsTest extends SkillGapFixture {
         ask(employee, "Which training modules should I complete next?")
                 .andExpect(reply(containsString("Cyber Security Awareness: not started")))
                 .andExpect(reply(containsString("mandatory")))
-                .andExpect(reply(containsString("recommendations are not available yet")));
+                .andExpect(reply(containsString("No recommendations have been generated yet")));
         ask(employee, "Why was this training recommended?")
-                .andExpect(reply(containsString("no course has been recommended")))
-                .andExpect(jsonPath("$.toolsUsed").isEmpty());
+                .andExpect(reply(containsString("No recommendations have been generated yet")));
+        ask(employee, "Show my learning roadmap")
+                .andExpect(reply(containsString("There is no current learning roadmap")));
         ask(employee, "Is my mandatory training complete?")
                 .andExpect(reply(containsString("1 of 1")));
         ask(employee, "What does the gap score mean?")
@@ -80,6 +81,36 @@ class AssistantInsightsTest extends SkillGapFixture {
     }
 
     @Test
+    void reportsSavedRecommendationsRoadmapsAndWorkforceFigures() throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .post("/api/employees/E-1/recommendation-runs").header("Authorization", employee));
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .post("/api/employees/E-1/roadmaps").header("Authorization", employee));
+        rateLimiter.reset();
+
+        ask(employee, "Why was this training recommended?")
+                .andExpect(reply(containsString("1. Cyber Security Awareness (awaiting review): Raises Cyber Security")))
+                .andExpect(jsonPath("$.toolsUsed[0]").value("get_recommendations"));
+        ask(employee, "Show my learning roadmap")
+                .andExpect(reply(containsString("1. Cyber Security Awareness: not started")))
+                .andExpect(reply(containsString("0 of 1 steps completed")));
+        ask(officer, "Why were courses recommended for E-1?")
+                .andExpect(reply(containsString("Saved recommendations for employee E-1")));
+        ask(officer, "Which courses address the largest skill gaps?")
+                .andExpect(reply(containsString("Cyber Security Awareness: 4 gap points for 1 employee(s)")));
+        ask(officer, "Who needs training in Cyber Security?")
+                .andExpect(reply(containsString("E-1")))
+                .andExpect(reply(containsString("level 0 of 2, not assessed")))
+                .andExpect(reply(not(containsString("Name E-1"))));
+        ask(officer, "Which departments have the lowest verified skill coverage?")
+                .andExpect(reply(containsString("share of required skills assessed, lowest first")));
+        ask(employee, "Who needs training in Cyber Security?")
+                .andExpect(reply(containsString("not available to you")));
+        ask(employee, "Why were courses recommended for ADM-1?")
+                .andExpect(reply(containsString("Employee not found")));
+    }
+
+    @Test
     void refusesOrganisationFiguresAndOtherPeopleToEmployees() throws Exception {
         for (String question : List.of("Which department has the largest training gap?",
                 "Which skills require the most attention?",
@@ -109,11 +140,14 @@ class AssistantInsightsTest extends SkillGapFixture {
     void toolsKeepPermissionsAndSendNoNames() {
         var user = toolbox.sessionFor(new CurrentUser("E-1", "Name E-1", Role.USER));
         for (String tool : List.of("get_organisation_skill_gaps", "get_training_compliance",
-                "list_skill_requirements")) {
+                "list_skill_requirements", "get_workforce_statistics", "find_employees_needing_skill")) {
             assertTrue(user.call(tool, Map.of()).isError(), tool);
         }
-        for (String tool : List.of("get_skill_gaps", "get_training_plan")) {
+        for (String tool : List.of("get_skill_gaps", "get_training_plan", "get_recommendations",
+                "get_learning_roadmap")) {
             assertTrue(user.call(tool, Map.of("employee_id", "ADM-1")).isError(), tool);
+        }
+        for (String tool : List.of("get_skill_gaps", "get_training_plan")) {
             assertFalse(user.call(tool, Map.of()).isError(), tool);
         }
 
@@ -122,6 +156,8 @@ class AssistantInsightsTest extends SkillGapFixture {
         verifyNoNames(admin.call("get_training_plan", Map.of("employee_id", "E-1")));
         verifyNoNames(admin.call("get_organisation_skill_gaps", Map.of()));
         verifyNoNames(admin.call("get_training_compliance", Map.of()));
+        verifyNoNames(admin.call("get_workforce_statistics", Map.of()));
+        verifyNoNames(admin.call("find_employees_needing_skill", Map.of("skill", "financial")));
     }
 
     private void verifyNoNames(ToolOutcome outcome) {

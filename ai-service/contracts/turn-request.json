@@ -1,0 +1,42 @@
+{
+  "userRole": "EMPLOYEE",
+  "today": "2026-01-15",
+  "history": [
+    {
+      "role": "user",
+      "content": "Hi"
+    }
+  ],
+  "message": "What are my skill gaps?",
+  "tools": [
+    {
+      "name": "get_skill_gaps",
+      "description": "Skill gaps.",
+      "properties": {
+        "employee_id": {
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  ],
+  "exchanges": [
+    {
+      "state": [
+        {
+          "type": "tool_use",
+          "id": "t1",
+          "name": "get_skill_gaps",
+          "input": {}
+        }
+      ],
+      "results": [
+        {
+          "callId": "t1",
+          "content": "{}",
+          "isError": false
+        }
+      ]
+    }
+  ]
+}

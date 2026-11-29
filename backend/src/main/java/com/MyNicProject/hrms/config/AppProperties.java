@@ -3,6 +3,7 @@ package com.MyNicProject.hrms.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.ZoneId;
 import java.util.List;
@@ -54,6 +55,22 @@ public record AppProperties(
             @DefaultValue("20") int messagesPerMinute,
             @DefaultValue("100") int messagesPerDay,
             /* Characters of earlier conversation passed on to the model. */
-            @DefaultValue("12000") int maxHistoryChars) {
+            @DefaultValue("12000") int maxHistoryChars,
+            /* The longest one assistant question may take, over all its model requests. */
+            @DefaultValue("90s") Duration assistantTimeBudget,
+            /* The FastAPI AI service. Both this and the secret must be set to use it. */
+            @DefaultValue("") String serviceUrl,
+            /* Signs the short-lived tokens the AI service accepts. At least 32 bytes. */
+            @DefaultValue("") String serviceSecret,
+            @DefaultValue("70s") Duration serviceTimeout,
+            /* False only in tests: model text is then written before the response is sent. */
+            @DefaultValue("true") boolean serviceAsync,
+            /* Pieces of AI-written text one person may request in 24 hours. */
+            @DefaultValue("30") int generationsPerDay,
+            /* Tokens all users together may use in 24 hours; 0 means no budget. */
+            @DefaultValue("0") long dailyTokenBudget,
+            /* US dollars per million tokens, for cost estimates; 0 means unknown. */
+            @DefaultValue("0") BigDecimal inputPricePerMillion,
+            @DefaultValue("0") BigDecimal outputPricePerMillion) {
     }
 }

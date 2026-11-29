@@ -1,5 +1,6 @@
 package com.MyNicProject.hrms.ai;
 
+import com.MyNicProject.hrms.ai.remote.AiContracts.Meta;
 import com.MyNicProject.hrms.ai.tool.ToolDefinition;
 import com.MyNicProject.hrms.ai.tool.ToolOutcome;
 import com.MyNicProject.hrms.ai.tool.ToolSession;
@@ -7,12 +8,14 @@ import com.MyNicProject.hrms.config.AppProperties;
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 import com.anthropic.core.JsonValue;
+import com.anthropic.core.RequestOptions;
 import com.anthropic.errors.AnthropicException;
 import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.models.beta.messages.*;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -28,6 +31,8 @@ public class AnthropicAiProvider implements AiProvider {
     private static final Set<String> FALLBACK_MODELS = Set.of(
             "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-1", "claude-fable-5-2");
     private static final String FALLBACK_BETA = "server-side-fallback-2026-07-01";
+    /** Raise this when the instructions in {@link AssistantService} change. */
+    private static final String PROMPT_VERSION = "assistant-java-3";
 
     private final AppProperties.Ai settings;
     private final AnthropicClient client;
@@ -57,7 +62,7 @@ public class AnthropicAiProvider implements AiProvider {
     }
 
     @Override
-    public String reply(String systemPrompt, List<ChatTurn> history, String message, ToolSession tools) {
+    public AiReply reply(String systemPrompt, List<ChatTurn> history, String message, ToolSession tools) {
         MessageCreateParams.Builder request = MessageCreateParams.builder()
                 .model(settings.model())
                 .maxTokens(settings.maxOutputTokens())
@@ -75,34 +80,49 @@ public class AnthropicAiProvider implements AiProvider {
         request.addUserMessage(message);
 
         Usage usage = new Usage();
+        long deadline = System.nanoTime() + settings.assistantTimeBudget().toNanos();
         try {
             for (int round = 0; round <= settings.maxToolRounds(); round++) {
-                BetaMessage response = client.beta().messages().create(request.build());
+                Duration remaining = Duration.ofNanos(deadline - System.nanoTime());
+                if (remaining.toMillis() < 1000) {
+                    throw new AiUnavailableException("the question took longer than the time allowed", null,
+                            usage.meta());
+                }
+                BetaMessage response = client.beta().messages().create(request.build(), RequestOptions.builder()
+                        .timeout(remaining.compareTo(settings.timeout()) < 0 ? remaining : settings.timeout())
+                        .build());
                 usage.add(response);
                 BetaStopReason stop = response.stopReason().orElse(null);
                 if (BetaStopReason.REFUSAL.equals(stop)) {
-                    return "I can't help with that request. Try asking about training records or how to use the HRMS.";
+                    return answer("I can't help with that request. "
+                            + "Try asking about training records or how to use the HRMS.", usage);
                 }
                 if (!BetaStopReason.TOOL_USE.equals(stop)) {
                     String text = textOf(response);
                     if (BetaStopReason.MAX_TOKENS.equals(stop)) {
                         text = (text + "\n(The answer was cut short.)").trim();
                     }
-                    return text.isBlank() ? "I could not produce an answer. Please rephrase the question." : text;
+                    return answer(text.isBlank()
+                            ? "I could not produce an answer. Please rephrase the question." : text, usage);
                 }
                 // The assistant turn goes back unchanged, followed by one message with every result.
                 request.addMessage(response);
                 request.addUserMessageOfContentBlockParams(runTools(response, tools));
             }
-            return "That question needed too many steps. Please ask something more specific.";
+            return answer("That question needed too many steps. Please ask something more specific.", usage);
         } catch (AnthropicServiceException e) {
             // Status only: provider error bodies can echo request content.
-            throw new AiUnavailableException("provider returned HTTP " + e.statusCode(), e);
+            throw new AiUnavailableException("provider returned HTTP " + e.statusCode(), e, usage.meta());
         } catch (AnthropicException e) {
-            throw new AiUnavailableException("provider request failed (" + e.getClass().getSimpleName() + ")", e);
+            throw new AiUnavailableException("provider request failed (" + e.getClass().getSimpleName() + ")", e,
+                    usage.meta());
         } finally {
             usage.log(tools.user().employeeId());
         }
+    }
+
+    private AiReply answer(String text, Usage usage) {
+        return new AiReply(text, mode(), usage.meta());
     }
 
     /** Tokens used to answer one question, across all tool rounds. No message text is logged. */
@@ -120,6 +140,10 @@ public class AnthropicAiProvider implements AiProvider {
                     + used.cacheCreationInputTokens().orElse(0L)
                     + used.cacheReadInputTokens().orElse(0L);
             output += used.outputTokens();
+        }
+
+        private Meta meta() {
+            return calls == 0 ? null : new Meta("anthropic", settings.model(), PROMPT_VERSION, input, output);
         }
 
         private void log(String employeeId) {

@@ -1,0 +1,31 @@
+{
+  "jobRole": "Accounts Officer",
+  "gapScore": 45.5,
+  "gaps": [
+    {
+      "skill": "Financial Rules",
+      "requiredLevel": 4,
+      "currentLevel": 2,
+      "importance": "essential",
+      "assessed": true
+    }
+  ],
+  "courses": [
+    {
+      "moduleId": 3,
+      "title": "Financial Rules & Procedures",
+      "description": "Core rules for budgets and payments.",
+      "requiresFirst": [],
+      "readiness": "READY",
+      "score": 30.0,
+      "closes": [
+        {
+          "skill": "Financial Rules",
+          "fromLevel": 2,
+          "toLevel": 3,
+          "points": 3
+        }
+      ]
+    }
+  ]
+}

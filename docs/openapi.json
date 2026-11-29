@@ -1,0 +1,6127 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "NextGen HRMS - Training API",
+  "version": "1.0"
+ },
+ "servers": [
+  {
+   "url": "http://localhost:8080",
+   "description": "Local backend"
+  }
+ ],
+ "security": [
+  {
+   "bearer": []
+  }
+ ],
+ "paths": {
+  "/api/training-types/{id}": {
+   "put": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "updateTrainingType",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NamedItemRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingTypeResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "deleteTrainingType",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     }
+    }
+   }
+  },
+  "/api/training-records/{id}": {
+   "get": {
+    "tags": [
+     "training-record-controller"
+    ],
+    "operationId": "get",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingRecordResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "training-record-controller"
+    ],
+    "operationId": "update",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TrainingRecordUpdateRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingRecordResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "training-record-controller"
+    ],
+    "operationId": "delete",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     }
+    }
+   }
+  },
+  "/api/training-modules/{moduleId}/skills": {
+   "get": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "moduleSkills",
+    "parameters": [
+     {
+      "name": "moduleId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ModuleSkillResponse"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "replaceModuleSkills",
+    "parameters": [
+     {
+      "name": "moduleId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ModuleSkillsRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ModuleSkillResponse"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/training-modules/{moduleId}/prerequisites": {
+   "get": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "prerequisites",
+    "parameters": [
+     {
+      "name": "moduleId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/PrerequisiteResponse"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "replacePrerequisites",
+    "parameters": [
+     {
+      "name": "moduleId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PrerequisitesRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/PrerequisiteResponse"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/training-modules/{id}": {
+   "put": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "updateModule",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TrainingModuleRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingModuleResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "deleteModule",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     }
+    }
+   }
+  },
+  "/api/skills/{id}": {
+   "put": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "updateSkill",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SkillRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/SkillResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "deleteSkill",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     }
+    }
+   }
+  },
+  "/api/skill-requirements/{id}": {
+   "put": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "updateRequirement",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SkillRequirementRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/SkillRequirementResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "deleteRequirement",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     }
+    }
+   }
+  },
+  "/api/mandatory-training/{id}": {
+   "put": {
+    "tags": [
+     "assignment-controller"
+    ],
+    "operationId": "updateRule",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MandatoryTrainingRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/MandatoryTrainingResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "assignment-controller"
+    ],
+    "operationId": "deleteRule",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     }
+    }
+   }
+  },
+  "/api/job-roles/{id}": {
+   "put": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "updateJobRole",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NamedItemRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/JobRoleResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "deleteJobRole",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     }
+    }
+   }
+  },
+  "/api/instructors/{id}": {
+   "put": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "updateInstructor",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InstructorRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/InstructorResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "deleteInstructor",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     }
+    }
+   }
+  },
+  "/api/employees/{employeeId}": {
+   "get": {
+    "tags": [
+     "employee-controller"
+    ],
+    "operationId": "get_1",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/EmployeeResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "employee-controller"
+    ],
+    "operationId": "update_1",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EmployeeUpdateRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/EmployeeResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employeeId}/skills/{skillId}/verified": {
+   "put": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "verify",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "skillId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SkillLevelRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/SkillProfileResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employeeId}/skills/{skillId}/self": {
+   "put": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "rateSelf",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "skillId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SkillLevelRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/SkillProfileResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employeeId}/account": {
+   "put": {
+    "tags": [
+     "employee-controller"
+    ],
+    "operationId": "provision",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProvisionAccountRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/EmployeeResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/departments/{id}": {
+   "put": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "updateDepartment",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NamedItemRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/DepartmentResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "deleteDepartment",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     }
+    }
+   }
+  },
+  "/api/workforce/insights": {
+   "get": {
+    "tags": [
+     "workforce-controller"
+    ],
+    "operationId": "history",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 0
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 10
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/PageResponseWorkforceInsightSummary"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "workforce-controller"
+    ],
+    "operationId": "generate",
+    "parameters": [
+     {
+      "name": "interpret",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": true
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/WorkforceInsightResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/workforce/insights/{id}/interpretation": {
+   "post": {
+    "tags": [
+     "workforce-controller"
+    ],
+    "operationId": "interpret",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/WorkforceInsightResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/training-types": {
+   "get": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "trainingTypes",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/TrainingTypeResponse"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "createTrainingType",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NamedItemRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingTypeResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/training-records": {
+   "get": {
+    "tags": [
+     "training-record-controller"
+    ],
+    "operationId": "search",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "employeeId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "departmentId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "moduleId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "typeId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "instructorId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "IN_PROGRESS",
+        "UNDER_REVIEW",
+        "COMPLETED",
+        "REJECTED",
+        "EXPIRED"
+       ]
+      }
+     },
+     {
+      "name": "hasCertificate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 0
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 10
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "createdAt"
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "desc"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/PageResponseTrainingRecordResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "training-record-controller"
+    ],
+    "operationId": "create",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "data": {
+          "$ref": "#/components/schemas/TrainingRecordRequest"
+         },
+         "certificateFile": {
+          "type": "string",
+          "format": "binary"
+         }
+        },
+        "required": [
+         "data"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingRecordResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/training-records/{id}/review": {
+   "post": {
+    "tags": [
+     "training-record-controller"
+    ],
+    "operationId": "review",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingRecordResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/training-records/{id}/certificate": {
+   "get": {
+    "tags": [
+     "training-record-controller"
+    ],
+    "operationId": "certificate",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "training-record-controller"
+    ],
+    "operationId": "submitCertificate",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "data": {
+          "$ref": "#/components/schemas/CertificateSubmissionRequest"
+         },
+         "certificateFile": {
+          "type": "string",
+          "format": "binary"
+         }
+        },
+        "required": [
+         "certificateFile",
+         "data"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingRecordResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/training-modules": {
+   "get": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "modules",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/TrainingModuleResponse"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "createModule",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TrainingModuleRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingModuleResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/skills": {
+   "get": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "skills",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SkillResponse"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "createSkill",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SkillRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/SkillResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/skill-requirements": {
+   "get": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "requirements",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SkillRequirementResponse"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "createRequirement",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SkillRequirementRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/SkillRequirementResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/roadmaps/{id}/review": {
+   "post": {
+    "tags": [
+     "roadmap-controller"
+    ],
+    "operationId": "review_1",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewDecisionRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/RoadmapResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/roadmaps/{id}/guidance": {
+   "post": {
+    "tags": [
+     "roadmap-controller"
+    ],
+    "operationId": "writeGuidance",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/RoadmapResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/recommendations/{id}/review": {
+   "post": {
+    "tags": [
+     "recommendation-controller"
+    ],
+    "operationId": "review_2",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewDecisionRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/RecommendationRunResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/recommendation-runs/{runId}/explanations": {
+   "post": {
+    "tags": [
+     "recommendation-controller"
+    ],
+    "operationId": "explain",
+    "parameters": [
+     {
+      "name": "runId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/RecommendationRunResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/mandatory-training": {
+   "get": {
+    "tags": [
+     "assignment-controller"
+    ],
+    "operationId": "rules",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/MandatoryTrainingResponse"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "assignment-controller"
+    ],
+    "operationId": "createRule",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MandatoryTrainingRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/MandatoryTrainingResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/job-roles": {
+   "get": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "jobRoles",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/JobRoleResponse"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "createJobRole",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NamedItemRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/JobRoleResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/instructors": {
+   "get": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "instructors",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/InstructorResponse"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "createInstructor",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InstructorRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/InstructorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/enrollments": {
+   "post": {
+    "tags": [
+     "assignment-controller"
+    ],
+    "operationId": "enroll",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EnrollmentRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingPlanResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees": {
+   "get": {
+    "tags": [
+     "employee-controller"
+    ],
+    "operationId": "search_1",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "departmentId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "accountStatus",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "NO_ACCOUNT",
+        "PENDING",
+        "ACTIVE",
+        "REJECTED",
+        "DISABLED"
+       ]
+      }
+     },
+     {
+      "name": "role",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "USER",
+        "ADMIN"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 0
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 10
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "asc"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/PageResponseEmployeeResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "employee-controller"
+    ],
+    "operationId": "create_1",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EmployeeCreateRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/EmployeeResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employeeId}/roadmaps": {
+   "get": {
+    "tags": [
+     "roadmap-controller"
+    ],
+    "operationId": "history_1",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 0
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 10
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/PageResponseRoadmapSummary"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "roadmap-controller"
+    ],
+    "operationId": "generate_1",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "guidance",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": true
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/RoadmapResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employeeId}/reject": {
+   "post": {
+    "tags": [
+     "employee-controller"
+    ],
+    "operationId": "reject",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/EmployeeResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employeeId}/recommendation-runs": {
+   "get": {
+    "tags": [
+     "recommendation-controller"
+    ],
+    "operationId": "history_2",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 0
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 10
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/PageResponseRecommendationRunSummary"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "recommendation-controller"
+    ],
+    "operationId": "generate_2",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "explain",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": true
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/RecommendationRunResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employeeId}/disable": {
+   "post": {
+    "tags": [
+     "employee-controller"
+    ],
+    "operationId": "disable",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/EmployeeResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employeeId}/approve": {
+   "post": {
+    "tags": [
+     "employee-controller"
+    ],
+    "operationId": "approve",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ApproveAccountRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/EmployeeResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/departments": {
+   "get": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "departments",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/DepartmentResponse"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "createDepartment",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NamedItemRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/DepartmentResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/register": {
+   "post": {
+    "tags": [
+     "auth-controller"
+    ],
+    "operationId": "register",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RegisterRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "description": "Accepted",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/login": {
+   "post": {
+    "tags": [
+     "auth-controller"
+    ],
+    "operationId": "login",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/change-password": {
+   "post": {
+    "tags": [
+     "auth-controller"
+    ],
+    "operationId": "changePassword",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChangePasswordRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/assistant/chat": {
+   "post": {
+    "tags": [
+     "assistant-controller"
+    ],
+    "operationId": "chat",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/workforce/metrics": {
+   "get": {
+    "tags": [
+     "workforce-controller"
+    ],
+    "operationId": "metrics",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/WorkforceMetricsResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/workforce/insights/{id}": {
+   "get": {
+    "tags": [
+     "workforce-controller"
+    ],
+    "operationId": "get_2",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/WorkforceInsightResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/training-records/{id}/history": {
+   "get": {
+    "tags": [
+     "audit-controller"
+    ],
+    "operationId": "recordHistory",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 0
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 50
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/PageResponseAuditEventResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/training-compliance": {
+   "get": {
+    "tags": [
+     "assignment-controller"
+    ],
+    "operationId": "compliance",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/ComplianceResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/skills/{skillId}/gaps": {
+   "get": {
+    "tags": [
+     "workforce-controller"
+    ],
+    "operationId": "candidates",
+    "parameters": [
+     {
+      "name": "skillId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "includeMet",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 0
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 20
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/PageResponseSkillCandidateResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/skill-gaps": {
+   "get": {
+    "tags": [
+     "skill-gap-controller"
+    ],
+    "operationId": "organisation",
+    "parameters": [
+     {
+      "name": "departmentId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "name": "jobRoleId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/OrganisationGapResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/roadmaps": {
+   "get": {
+    "tags": [
+     "roadmap-controller"
+    ],
+    "operationId": "byStatus",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "PROPOSED",
+       "enum": [
+        "PROPOSED",
+        "APPROVED",
+        "REJECTED"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 0
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 20
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/PageResponseRoadmapSummary"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/roadmaps/{id}": {
+   "get": {
+    "tags": [
+     "roadmap-controller"
+    ],
+    "operationId": "get_3",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/RoadmapResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/recommendations": {
+   "get": {
+    "tags": [
+     "recommendation-controller"
+    ],
+    "operationId": "byStatus_1",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "PROPOSED",
+       "enum": [
+        "PROPOSED",
+        "APPROVED",
+        "REJECTED"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 0
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 20
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/PageResponsePendingRecommendationResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/recommendation-runs/{runId}": {
+   "get": {
+    "tags": [
+     "recommendation-controller"
+    ],
+    "operationId": "get_4",
+    "parameters": [
+     {
+      "name": "runId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/RecommendationRunResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/public/departments": {
+   "get": {
+    "tags": [
+     "catalog-controller"
+    ],
+    "operationId": "departmentOptions",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/DepartmentOption"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employeeId}/training-plan": {
+   "get": {
+    "tags": [
+     "assignment-controller"
+    ],
+    "operationId": "plan",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingPlanResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employeeId}/skills": {
+   "get": {
+    "tags": [
+     "skill-controller"
+    ],
+    "operationId": "profile",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/SkillProfileResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employeeId}/skill-gaps": {
+   "get": {
+    "tags": [
+     "skill-gap-controller"
+    ],
+    "operationId": "forEmployee",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/SkillGapResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employeeId}/roadmaps/latest": {
+   "get": {
+    "tags": [
+     "roadmap-controller"
+    ],
+    "operationId": "latest",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/RoadmapResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/employees/{employeeId}/recommendation-runs/latest": {
+   "get": {
+    "tags": [
+     "recommendation-controller"
+    ],
+    "operationId": "latest_1",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/RecommendationRunResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/dashboard": {
+   "get": {
+    "tags": [
+     "dashboard-controller"
+    ],
+    "operationId": "summary",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/DashboardResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/me": {
+   "get": {
+    "tags": [
+     "auth-controller"
+    ],
+    "operationId": "me",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/UserResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/audit-events": {
+   "get": {
+    "tags": [
+     "audit-controller"
+    ],
+    "operationId": "events",
+    "parameters": [
+     {
+      "name": "employeeId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "entityType",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "EMPLOYEE",
+        "TRAINING_RECORD",
+        "ENROLLMENT",
+        "TRAINING_RULE",
+        "TRAINING_MODULE",
+        "RECOMMENDATION_RUN",
+        "RECOMMENDATION",
+        "ROADMAP",
+        "INSIGHT"
+       ]
+      }
+     },
+     {
+      "name": "entityId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "action",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "ACCOUNT_REGISTERED",
+        "ACCOUNT_APPROVED",
+        "ACCOUNT_REJECTED",
+        "ACCOUNT_PROVISIONED",
+        "ACCOUNT_DISABLED",
+        "PASSWORD_CHANGED",
+        "EMPLOYEE_CREATED",
+        "EMPLOYEE_UPDATED",
+        "RECORD_CREATED",
+        "CERTIFICATE_SUBMITTED",
+        "RECORD_APPROVED",
+        "RECORD_REJECTED",
+        "RECORD_DELETED",
+        "SKILL_VERIFIED",
+        "ENROLLMENT_CREATED",
+        "ENROLLMENT_CANCELLED",
+        "TRAINING_RULE_CREATED",
+        "TRAINING_RULE_UPDATED",
+        "TRAINING_RULE_DELETED",
+        "PREREQUISITES_CHANGED",
+        "RECOMMENDATIONS_GENERATED",
+        "RECOMMENDATION_REVIEWED",
+        "ROADMAP_GENERATED",
+        "ROADMAP_REVIEWED",
+        "INSIGHT_GENERATED"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 0
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 20
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/PageResponseAuditEventResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/assistant/status": {
+   "get": {
+    "tags": [
+     "assistant-controller"
+    ],
+    "operationId": "status",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/AssistantStatus"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/ai/usage": {
+   "get": {
+    "tags": [
+     "ai-controller"
+    ],
+    "operationId": "usage",
+    "parameters": [
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 30
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/AiUsageResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/ai/status": {
+   "get": {
+    "tags": [
+     "ai-controller"
+    ],
+    "operationId": "status_1",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/AiStatusResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/enrollments/{id}": {
+   "delete": {
+    "tags": [
+     "assignment-controller"
+    ],
+    "operationId": "cancel",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "NamedItemRequest": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 0
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 0
+     },
+     "active": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "TrainingTypeResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "active": {
+      "type": "boolean"
+     }
+    }
+   },
+   "TrainingRecordUpdateRequest": {
+    "type": "object",
+    "properties": {
+     "moduleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "instructorId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "issueDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "expiryDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "certificateNumber": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 0
+     },
+     "remarks": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 0
+     }
+    },
+    "required": [
+     "instructorId",
+     "moduleId"
+    ]
+   },
+   "TrainingRecordResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "employeeId": {
+      "type": "string"
+     },
+     "employeeName": {
+      "type": "string"
+     },
+     "department": {
+      "type": "string"
+     },
+     "moduleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "moduleName": {
+      "type": "string"
+     },
+     "trainingType": {
+      "type": "string"
+     },
+     "instructorId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "instructorName": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "IN_PROGRESS",
+       "COMPLETED"
+      ]
+     },
+     "approvalStatus": {
+      "type": "string",
+      "enum": [
+       "WAITING",
+       "APPROVED",
+       "INVALID"
+      ]
+     },
+     "displayStatus": {
+      "type": "string",
+      "enum": [
+       "IN_PROGRESS",
+       "UNDER_REVIEW",
+       "COMPLETED",
+       "REJECTED",
+       "EXPIRED"
+      ]
+     },
+     "issueDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "expiryDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "certificateNumber": {
+      "type": "string"
+     },
+     "remarks": {
+      "type": "string"
+     },
+     "adminRemarks": {
+      "type": "string"
+     },
+     "reviewedBy": {
+      "type": "string"
+     },
+     "reviewedAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "hasCertificate": {
+      "type": "boolean"
+     },
+     "fileName": {
+      "type": "string"
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "version": {
+      "type": "integer",
+      "format": "int64"
+     }
+    }
+   },
+   "Item": {
+    "type": "object",
+    "properties": {
+     "skillId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "level": {
+      "type": "integer",
+      "format": "int32",
+      "maximum": 5,
+      "minimum": 1
+     }
+    },
+    "required": [
+     "level",
+     "skillId"
+    ]
+   },
+   "ModuleSkillsRequest": {
+    "type": "object",
+    "properties": {
+     "skills": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Item"
+      },
+      "maxItems": 20,
+      "minItems": 0
+     }
+    },
+    "required": [
+     "skills"
+    ]
+   },
+   "ModuleSkillResponse": {
+    "type": "object",
+    "properties": {
+     "skillId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "skill": {
+      "type": "string"
+     },
+     "level": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "PrerequisitesRequest": {
+    "type": "object",
+    "properties": {
+     "moduleIds": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "format": "int64"
+      },
+      "maxItems": 10,
+      "minItems": 0
+     }
+    },
+    "required": [
+     "moduleIds"
+    ]
+   },
+   "PrerequisiteResponse": {
+    "type": "object",
+    "properties": {
+     "moduleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "module": {
+      "type": "string"
+     },
+     "active": {
+      "type": "boolean"
+     }
+    }
+   },
+   "TrainingModuleRequest": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 0
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 0
+     },
+     "typeId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "active": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name",
+     "typeId"
+    ]
+   },
+   "TrainingModuleResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "typeId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "type": {
+      "type": "string"
+     },
+     "active": {
+      "type": "boolean"
+     }
+    }
+   },
+   "SkillRequest": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 0
+     },
+     "category": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 0
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 0
+     },
+     "active": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "SkillResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "name": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "active": {
+      "type": "boolean"
+     }
+    }
+   },
+   "SkillRequirementRequest": {
+    "type": "object",
+    "properties": {
+     "skillId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "departmentId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "jobRoleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "requiredLevel": {
+      "type": "integer",
+      "format": "int32",
+      "maximum": 5,
+      "minimum": 1
+     },
+     "importance": {
+      "type": "integer",
+      "format": "int32",
+      "maximum": 3,
+      "minimum": 1
+     }
+    },
+    "required": [
+     "importance",
+     "requiredLevel",
+     "skillId"
+    ]
+   },
+   "SkillRequirementResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "skillId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "skill": {
+      "type": "string"
+     },
+     "departmentId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "department": {
+      "type": "string"
+     },
+     "jobRoleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "jobRole": {
+      "type": "string"
+     },
+     "requiredLevel": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "importance": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "MandatoryTrainingRequest": {
+    "type": "object",
+    "properties": {
+     "moduleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "departmentId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "jobRoleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "dueWithinDays": {
+      "type": "integer",
+      "format": "int32",
+      "maximum": 365,
+      "minimum": 1
+     },
+     "startDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "active": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "dueWithinDays",
+     "moduleId"
+    ]
+   },
+   "MandatoryTrainingResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "moduleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "module": {
+      "type": "string"
+     },
+     "departmentId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "department": {
+      "type": "string"
+     },
+     "jobRoleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "jobRole": {
+      "type": "string"
+     },
+     "dueWithinDays": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "startDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "active": {
+      "type": "boolean"
+     }
+    }
+   },
+   "JobRoleResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "active": {
+      "type": "boolean"
+     }
+    }
+   },
+   "InstructorRequest": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 150,
+      "minLength": 0
+     },
+     "organization": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 0
+     },
+     "email": {
+      "type": "string",
+      "format": "email",
+      "maxLength": 254,
+      "minLength": 0
+     },
+     "active": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "InstructorResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "name": {
+      "type": "string"
+     },
+     "organization": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     },
+     "active": {
+      "type": "boolean"
+     }
+    }
+   },
+   "EmployeeUpdateRequest": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 150,
+      "minLength": 0
+     },
+     "departmentId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "jobRoleId": {
+      "type": "integer",
+      "format": "int64"
+     }
+    },
+    "required": [
+     "departmentId",
+     "name"
+    ]
+   },
+   "EmployeeResponse": {
+    "type": "object",
+    "properties": {
+     "employeeId": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "departmentId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "department": {
+      "type": "string"
+     },
+     "jobRoleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "jobRole": {
+      "type": "string"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "USER",
+       "ADMIN"
+      ]
+     },
+     "accountStatus": {
+      "type": "string",
+      "enum": [
+       "NO_ACCOUNT",
+       "PENDING",
+       "ACTIVE",
+       "REJECTED",
+       "DISABLED"
+      ]
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "SkillLevelRequest": {
+    "type": "object",
+    "properties": {
+     "level": {
+      "type": "integer",
+      "format": "int32",
+      "maximum": 5,
+      "minimum": 1
+     }
+    }
+   },
+   "Line": {
+    "type": "object",
+    "properties": {
+     "skillId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "skill": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string"
+     },
+     "requiredLevel": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "importance": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "selfLevel": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "verifiedLevel": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "verifiedBy": {
+      "type": "string"
+     },
+     "trainingLevel": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "trainingModule": {
+      "type": "string"
+     },
+     "currentLevel": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "SkillProfileResponse": {
+    "type": "object",
+    "properties": {
+     "employeeId": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "department": {
+      "type": "string"
+     },
+     "jobRole": {
+      "type": "string"
+     },
+     "skills": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Line"
+      }
+     }
+    }
+   },
+   "ProvisionAccountRequest": {
+    "type": "object",
+    "properties": {
+     "password": {
+      "type": "string",
+      "maxLength": 72,
+      "minLength": 8
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "USER",
+       "ADMIN"
+      ]
+     }
+    },
+    "required": [
+     "password",
+     "role"
+    ]
+   },
+   "DepartmentResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     }
+    }
+   },
+   "Fact": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "statement": {
+      "type": "string"
+     }
+    }
+   },
+   "Finding": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "interpretation": {
+      "type": "string"
+     },
+     "suggestedAction": {
+      "type": "string"
+     },
+     "factIds": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "RULES",
+       "AI",
+       "MOCK"
+      ]
+     }
+    }
+   },
+   "NarrativeResponse": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "NOT_REQUESTED",
+       "PENDING",
+       "READY",
+       "FAILED",
+       "UNAVAILABLE"
+      ]
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "RULES",
+       "AI",
+       "MOCK"
+      ]
+     },
+     "model": {
+      "type": "string"
+     },
+     "promptVersion": {
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     }
+    }
+   },
+   "WorkforceInsightResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "generatedByName": {
+      "type": "string"
+     },
+     "ai": {
+      "$ref": "#/components/schemas/NarrativeResponse"
+     },
+     "facts": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Fact"
+      }
+     },
+     "findings": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Finding"
+      }
+     }
+    }
+   },
+   "TrainingRecordRequest": {
+    "type": "object",
+    "properties": {
+     "moduleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "instructorId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "IN_PROGRESS",
+       "COMPLETED"
+      ]
+     },
+     "issueDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "expiryDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "certificateNumber": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 0
+     },
+     "remarks": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 0
+     }
+    },
+    "required": [
+     "instructorId",
+     "moduleId",
+     "status"
+    ]
+   },
+   "ReviewRequest": {
+    "type": "object",
+    "properties": {
+     "decision": {
+      "type": "string",
+      "enum": [
+       "WAITING",
+       "APPROVED",
+       "INVALID"
+      ]
+     },
+     "remarks": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 0
+     },
+     "version": {
+      "type": "integer",
+      "format": "int64"
+     }
+    },
+    "required": [
+     "decision",
+     "version"
+    ]
+   },
+   "CertificateSubmissionRequest": {
+    "type": "object",
+    "properties": {
+     "certificateNumber": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 0
+     },
+     "issueDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "expiryDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "remarks": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 0
+     }
+    },
+    "required": [
+     "certificateNumber",
+     "issueDate"
+    ]
+   },
+   "ReviewDecisionRequest": {
+    "type": "object",
+    "properties": {
+     "decision": {
+      "type": "string",
+      "enum": [
+       "PROPOSED",
+       "APPROVED",
+       "REJECTED"
+      ]
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 0
+     },
+     "version": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "assign": {
+      "type": "boolean"
+     },
+     "dueDate": {
+      "type": "string",
+      "format": "date"
+     }
+    },
+    "required": [
+     "decision",
+     "version"
+    ]
+   },
+   "Closes": {
+    "type": "object",
+    "properties": {
+     "skillId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "skill": {
+      "type": "string"
+     },
+     "fromLevel": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "toLevel": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "importance": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "points": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "RoadmapResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "employeeId": {
+      "type": "string"
+     },
+     "employeeName": {
+      "type": "string"
+     },
+     "jobRole": {
+      "type": "string"
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "generatedById": {
+      "type": "string"
+     },
+     "generatedByName": {
+      "type": "string"
+     },
+     "current": {
+      "type": "boolean"
+     },
+     "formulaVersion": {
+      "type": "string"
+     },
+     "startScore": {
+      "type": "number",
+      "format": "double"
+     },
+     "projectedScore": {
+      "type": "number",
+      "format": "double"
+     },
+     "currentScore": {
+      "type": "number",
+      "format": "double"
+     },
+     "completedSteps": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "overview": {
+      "type": "string"
+     },
+     "ai": {
+      "$ref": "#/components/schemas/NarrativeResponse"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "PROPOSED",
+       "APPROVED",
+       "REJECTED"
+      ]
+     },
+     "reviewedByName": {
+      "type": "string"
+     },
+     "reviewedAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "reviewNote": {
+      "type": "string"
+     },
+     "version": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "targets": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Target"
+      }
+     },
+     "steps": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Step"
+      }
+     }
+    }
+   },
+   "Step": {
+    "type": "object",
+    "properties": {
+     "step": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "moduleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "module": {
+      "type": "string"
+     },
+     "requiresFirst": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "prerequisiteOnly": {
+      "type": "boolean"
+     },
+     "skills": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Closes"
+      }
+     },
+     "scoreAfter": {
+      "type": "number",
+      "format": "double"
+     },
+     "milestone": {
+      "type": "string"
+     },
+     "outcome": {
+      "type": "string"
+     },
+     "guidance": {
+      "type": "string"
+     },
+     "progress": {
+      "type": "string",
+      "enum": [
+       "COMPLETED",
+       "UNDER_REVIEW",
+       "IN_PROGRESS",
+       "CORRECTION_NEEDED",
+       "NONE"
+      ]
+     }
+    }
+   },
+   "Target": {
+    "type": "object",
+    "properties": {
+     "skillId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "skill": {
+      "type": "string"
+     },
+     "startLevel": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "currentLevel": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "requiredLevel": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "projectedLevel": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "importance": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "Gap": {
+    "type": "object",
+    "properties": {
+     "skillId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "skill": {
+      "type": "string"
+     },
+     "requiredLevel": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "currentLevel": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "importance": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "VERIFIED",
+       "TRAINING",
+       "SELF_ONLY",
+       "UNASSESSED"
+      ]
+     },
+     "bestCourseLevel": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "RecommendationRunResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "employeeId": {
+      "type": "string"
+     },
+     "employeeName": {
+      "type": "string"
+     },
+     "jobRole": {
+      "type": "string"
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "generatedById": {
+      "type": "string"
+     },
+     "generatedByName": {
+      "type": "string"
+     },
+     "current": {
+      "type": "boolean"
+     },
+     "outdated": {
+      "type": "boolean"
+     },
+     "formulaVersion": {
+      "type": "string"
+     },
+     "gapScore": {
+      "type": "number",
+      "format": "double"
+     },
+     "coverage": {
+      "type": "number",
+      "format": "double"
+     },
+     "gapPoints": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "maximumPoints": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "summary": {
+      "type": "string"
+     },
+     "ai": {
+      "$ref": "#/components/schemas/NarrativeResponse"
+     },
+     "gaps": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Gap"
+      }
+     },
+     "recommendations": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Item"
+      }
+     }
+    }
+   },
+   "EnrollmentRequest": {
+    "type": "object",
+    "properties": {
+     "employeeId": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 0
+     },
+     "moduleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "dueDate": {
+      "type": "string",
+      "format": "date"
+     }
+    },
+    "required": [
+     "moduleId"
+    ]
+   },
+   "TrainingPlanResponse": {
+    "type": "object",
+    "properties": {
+     "employeeId": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Line"
+      }
+     }
+    }
+   },
+   "EmployeeCreateRequest": {
+    "type": "object",
+    "properties": {
+     "employeeId": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\s*[A-Za-z0-9][A-Za-z0-9._-]{1,49}\\s*$"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 150,
+      "minLength": 0
+     },
+     "departmentId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "jobRoleId": {
+      "type": "integer",
+      "format": "int64"
+     }
+    },
+    "required": [
+     "departmentId",
+     "employeeId",
+     "name"
+    ]
+   },
+   "ApproveAccountRequest": {
+    "type": "object",
+    "properties": {
+     "role": {
+      "type": "string",
+      "enum": [
+       "USER",
+       "ADMIN"
+      ]
+     }
+    },
+    "required": [
+     "role"
+    ]
+   },
+   "RegisterRequest": {
+    "type": "object",
+    "properties": {
+     "employeeId": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\s*[A-Za-z0-9][A-Za-z0-9._-]{1,49}\\s*$"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 150,
+      "minLength": 0
+     },
+     "departmentId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 72,
+      "minLength": 8
+     }
+    },
+    "required": [
+     "departmentId",
+     "employeeId",
+     "name",
+     "password"
+    ]
+   },
+   "MessageResponse": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string"
+     }
+    }
+   },
+   "LoginRequest": {
+    "type": "object",
+    "properties": {
+     "employeeId": {
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 0
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 72,
+      "minLength": 0
+     }
+    },
+    "required": [
+     "employeeId",
+     "password"
+    ]
+   },
+   "AuthResponse": {
+    "type": "object",
+    "properties": {
+     "token": {
+      "type": "string"
+     },
+     "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "user": {
+      "$ref": "#/components/schemas/UserResponse"
+     }
+    }
+   },
+   "UserResponse": {
+    "type": "object",
+    "properties": {
+     "employeeId": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "USER",
+       "ADMIN"
+      ]
+     },
+     "departmentId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "department": {
+      "type": "string"
+     }
+    }
+   },
+   "ChangePasswordRequest": {
+    "type": "object",
+    "properties": {
+     "currentPassword": {
+      "type": "string",
+      "maxLength": 72,
+      "minLength": 0
+     },
+     "newPassword": {
+      "type": "string",
+      "maxLength": 72,
+      "minLength": 8
+     }
+    },
+    "required": [
+     "currentPassword",
+     "newPassword"
+    ]
+   },
+   "ChatRequest": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 0
+     },
+     "history": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChatTurn"
+      },
+      "maxItems": 20,
+      "minItems": 0
+     }
+    },
+    "required": [
+     "message"
+    ]
+   },
+   "ChatTurn": {
+    "type": "object",
+    "properties": {
+     "role": {
+      "type": "string",
+      "enum": [
+       "user",
+       "assistant"
+      ]
+     },
+     "content": {
+      "type": "string",
+      "maxLength": 4000,
+      "minLength": 0
+     }
+    },
+    "required": [
+     "content",
+     "role"
+    ]
+   },
+   "ChatResponse": {
+    "type": "object",
+    "properties": {
+     "reply": {
+      "type": "string"
+     },
+     "mode": {
+      "type": "string"
+     },
+     "notice": {
+      "type": "string"
+     },
+     "toolsUsed": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "Completion": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "assigned": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "completed": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "percentCompleted": {
+      "type": "number",
+      "format": "double"
+     },
+     "overdue": {
+      "type": "integer",
+      "format": "int64"
+     }
+    }
+   },
+   "CourseImpact": {
+    "type": "object",
+    "properties": {
+     "moduleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "module": {
+      "type": "string"
+     },
+     "gapPoints": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "employeesHelped": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "CourseShortfall": {
+    "type": "object",
+    "properties": {
+     "skillId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "skill": {
+      "type": "string"
+     },
+     "employeesAffected": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "bestCourseLevel": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "DepartmentGap": {
+    "type": "object",
+    "properties": {
+     "departmentId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "department": {
+      "type": "string"
+     },
+     "employees": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "employeesScored": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "employeesWithoutRequirements": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "averageScore": {
+      "type": "number",
+      "format": "double"
+     },
+     "coverage": {
+      "type": "number",
+      "format": "double"
+     }
+    }
+   },
+   "FollowUp": {
+    "type": "object",
+    "properties": {
+     "moduleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "module": {
+      "type": "string"
+     },
+     "approvedCompletions": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "verifiedAfterwards": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "confirmedAtTaughtLevel": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "SkillDistribution": {
+    "type": "object",
+    "properties": {
+     "skillId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "skill": {
+      "type": "string"
+     },
+     "employeesRequired": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "atLevel": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "format": "int32"
+      }
+     }
+    }
+   },
+   "SkillTotal": {
+    "type": "object",
+    "properties": {
+     "skillId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "skill": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string"
+     },
+     "employeesRequired": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "employeesBelow": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "employeesUnassessed": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "gapPoints": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "coverage": {
+      "type": "number",
+      "format": "double"
+     }
+    }
+   },
+   "Totals": {
+    "type": "object",
+    "properties": {
+     "employees": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "employeesScored": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "employeesWithoutRequirements": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "averageScore": {
+      "type": "number",
+      "format": "double"
+     },
+     "coverage": {
+      "type": "number",
+      "format": "double"
+     }
+    }
+   },
+   "Training": {
+    "type": "object",
+    "properties": {
+     "employeesWithMandatory": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "employeesCompliant": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "percentEmployeesCompliant": {
+      "type": "number",
+      "format": "double"
+     },
+     "mandatoryAssignments": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "mandatoryCompleted": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "percentMandatoryCompleted": {
+      "type": "number",
+      "format": "double"
+     },
+     "overdue": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "modulesLowestFirst": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Completion"
+      }
+     },
+     "departments": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Completion"
+      }
+     }
+    }
+   },
+   "WorkforceMetricsResponse": {
+    "type": "object",
+    "properties": {
+     "employeesByStatus": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     "skillTotals": {
+      "$ref": "#/components/schemas/Totals"
+     },
+     "departmentsByGap": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/DepartmentGap"
+      }
+     },
+     "departmentsByLowestCoverage": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/DepartmentGap"
+      }
+     },
+     "prioritySkills": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/SkillTotal"
+      }
+     },
+     "skillDistribution": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/SkillDistribution"
+      }
+     },
+     "courseImpact": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/CourseImpact"
+      }
+     },
+     "skillsCoursesCannotClose": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/CourseShortfall"
+      }
+     },
+     "training": {
+      "$ref": "#/components/schemas/Training"
+     },
+     "trainingFollowUp": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/FollowUp"
+      }
+     },
+     "notes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "PageResponseWorkforceInsightSummary": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/WorkforceInsightSummary"
+      }
+     },
+     "page": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "size": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "totalElements": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "totalPages": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "WorkforceInsightSummary": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "generatedByName": {
+      "type": "string"
+     },
+     "aiStatus": {
+      "type": "string",
+      "enum": [
+       "NOT_REQUESTED",
+       "PENDING",
+       "READY",
+       "FAILED",
+       "UNAVAILABLE"
+      ]
+     }
+    }
+   },
+   "PageResponseTrainingRecordResponse": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/TrainingRecordResponse"
+      }
+     },
+     "page": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "size": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "totalElements": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "totalPages": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "AuditEventResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "actorId": {
+      "type": "string"
+     },
+     "actorName": {
+      "type": "string"
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "ACCOUNT_REGISTERED",
+       "ACCOUNT_APPROVED",
+       "ACCOUNT_REJECTED",
+       "ACCOUNT_PROVISIONED",
+       "ACCOUNT_DISABLED",
+       "PASSWORD_CHANGED",
+       "EMPLOYEE_CREATED",
+       "EMPLOYEE_UPDATED",
+       "RECORD_CREATED",
+       "CERTIFICATE_SUBMITTED",
+       "RECORD_APPROVED",
+       "RECORD_REJECTED",
+       "RECORD_DELETED",
+       "SKILL_VERIFIED",
+       "ENROLLMENT_CREATED",
+       "ENROLLMENT_CANCELLED",
+       "TRAINING_RULE_CREATED",
+       "TRAINING_RULE_UPDATED",
+       "TRAINING_RULE_DELETED",
+       "PREREQUISITES_CHANGED",
+       "RECOMMENDATIONS_GENERATED",
+       "RECOMMENDATION_REVIEWED",
+       "ROADMAP_GENERATED",
+       "ROADMAP_REVIEWED",
+       "INSIGHT_GENERATED"
+      ]
+     },
+     "entityType": {
+      "type": "string",
+      "enum": [
+       "EMPLOYEE",
+       "TRAINING_RECORD",
+       "ENROLLMENT",
+       "TRAINING_RULE",
+       "TRAINING_MODULE",
+       "RECOMMENDATION_RUN",
+       "RECOMMENDATION",
+       "ROADMAP",
+       "INSIGHT"
+      ]
+     },
+     "entityId": {
+      "type": "string"
+     },
+     "employeeId": {
+      "type": "string"
+     },
+     "employeeName": {
+      "type": "string"
+     },
+     "details": {
+      "type": "string"
+     }
+    }
+   },
+   "PageResponseAuditEventResponse": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/AuditEventResponse"
+      }
+     },
+     "page": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "size": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "totalElements": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "totalPages": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "ComplianceResponse": {
+    "type": "object",
+    "properties": {
+     "assignments": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "completed": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "mandatoryAssignments": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "mandatoryCompleted": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "employeesWithMandatory": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "employeesCompliant": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "overdue": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "byModule": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Group"
+      }
+     },
+     "byDepartment": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Group"
+      }
+     },
+     "overdueList": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Overdue"
+      }
+     }
+    }
+   },
+   "Group": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "assigned": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "completed": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "overdue": {
+      "type": "integer",
+      "format": "int64"
+     }
+    }
+   },
+   "Overdue": {
+    "type": "object",
+    "properties": {
+     "employeeId": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "department": {
+      "type": "string"
+     },
+     "module": {
+      "type": "string"
+     },
+     "dueDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "mandatory": {
+      "type": "boolean"
+     }
+    }
+   },
+   "PageResponseSkillCandidateResponse": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/SkillCandidateResponse"
+      }
+     },
+     "page": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "size": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "totalElements": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "totalPages": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "SkillCandidateResponse": {
+    "type": "object",
+    "properties": {
+     "employeeId": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "department": {
+      "type": "string"
+     },
+     "jobRole": {
+      "type": "string"
+     },
+     "requiredLevel": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "currentLevel": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "gap": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "importance": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "gapPoints": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "VERIFIED",
+       "TRAINING",
+       "SELF_ONLY",
+       "UNASSESSED"
+      ]
+     }
+    }
+   },
+   "OrganisationGapResponse": {
+    "type": "object",
+    "properties": {
+     "totals": {
+      "$ref": "#/components/schemas/Totals"
+     },
+     "departments": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/DepartmentGap"
+      }
+     },
+     "skills": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/SkillTotal"
+      }
+     },
+     "employees": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Person"
+      }
+     }
+    }
+   },
+   "Person": {
+    "type": "object",
+    "properties": {
+     "employeeId": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "department": {
+      "type": "string"
+     },
+     "jobRole": {
+      "type": "string"
+     },
+     "score": {
+      "type": "number",
+      "format": "double"
+     },
+     "gapPoints": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "skillsBelow": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "coverage": {
+      "type": "number",
+      "format": "double"
+     }
+    }
+   },
+   "PageResponseRoadmapSummary": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/RoadmapSummary"
+      }
+     },
+     "page": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "size": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "totalElements": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "totalPages": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "RoadmapSummary": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "employeeId": {
+      "type": "string"
+     },
+     "employeeName": {
+      "type": "string"
+     },
+     "department": {
+      "type": "string"
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "current": {
+      "type": "boolean"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "PROPOSED",
+       "APPROVED",
+       "REJECTED"
+      ]
+     },
+     "steps": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "startScore": {
+      "type": "number",
+      "format": "double"
+     },
+     "projectedScore": {
+      "type": "number",
+      "format": "double"
+     },
+     "version": {
+      "type": "integer",
+      "format": "int64"
+     }
+    }
+   },
+   "PageResponsePendingRecommendationResponse": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/PendingRecommendationResponse"
+      }
+     },
+     "page": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "size": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "totalElements": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "totalPages": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "PendingRecommendationResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "runId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "employeeId": {
+      "type": "string"
+     },
+     "employeeName": {
+      "type": "string"
+     },
+     "department": {
+      "type": "string"
+     },
+     "moduleId": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "module": {
+      "type": "string"
+     },
+     "rank": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "score": {
+      "type": "number",
+      "format": "double"
+     },
+     "readiness": {
+      "type": "string",
+      "enum": [
+       "READY",
+       "IN_PROGRESS",
+       "CORRECTION_NEEDED",
+       "NEEDS_PREREQUISITES",
+       "UNDER_REVIEW",
+       "PREREQUISITE_UNAVAILABLE"
+      ]
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "PROPOSED",
+       "APPROVED",
+       "REJECTED"
+      ]
+     },
+     "explanation": {
+      "type": "string"
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "version": {
+      "type": "integer",
+      "format": "int64"
+     }
+    }
+   },
+   "DepartmentOption": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "name": {
+      "type": "string"
+     }
+    }
+   },
+   "PageResponseEmployeeResponse": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/EmployeeResponse"
+      }
+     },
+     "page": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "size": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "totalElements": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "totalPages": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "SkillGapResponse": {
+    "type": "object",
+    "properties": {
+     "employeeId": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "department": {
+      "type": "string"
+     },
+     "jobRole": {
+      "type": "string"
+     },
+     "summary": {
+      "$ref": "#/components/schemas/Summary"
+     },
+     "skills": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Gap"
+      }
+     }
+    }
+   },
+   "Summary": {
+    "type": "object",
+    "properties": {
+     "score": {
+      "type": "number",
+      "format": "double"
+     },
+     "coverage": {
+      "type": "number",
+      "format": "double"
+     },
+     "requiredSkills": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "skillsBelow": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "assessedSkills": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "gapPoints": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "maximumPoints": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "explanation": {
+      "type": "string"
+     }
+    }
+   },
+   "PageResponseRecommendationRunSummary": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/RecommendationRunSummary"
+      }
+     },
+     "page": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "size": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "totalElements": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "totalPages": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "RecommendationRunSummary": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "generatedByName": {
+      "type": "string"
+     },
+     "current": {
+      "type": "boolean"
+     },
+     "gapScore": {
+      "type": "number",
+      "format": "double"
+     },
+     "recommendations": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "approved": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "rejected": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "aiStatus": {
+      "type": "string",
+      "enum": [
+       "NOT_REQUESTED",
+       "PENDING",
+       "READY",
+       "FAILED",
+       "UNAVAILABLE"
+      ]
+     }
+    }
+   },
+   "DashboardResponse": {
+    "type": "object",
+    "properties": {
+     "organisationWide": {
+      "type": "boolean"
+     },
+     "totalRecords": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "byStatus": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     "expiringSoon": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "activeEmployees": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "pendingRegistrations": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "activeModules": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "byDepartment": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NamedCount"
+      }
+     },
+     "byType": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NamedCount"
+      }
+     },
+     "topModules": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NamedCount"
+      }
+     },
+     "monthlySubmissions": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NamedCount"
+      }
+     },
+     "recentRecords": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/TrainingRecordResponse"
+      }
+     }
+    }
+   },
+   "NamedCount": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "total": {
+      "type": "integer",
+      "format": "int64"
+     }
+    }
+   },
+   "AssistantStatus": {
+    "type": "object",
+    "properties": {
+     "mode": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     }
+    }
+   },
+   "AiUsageResponse": {
+    "type": "object",
+    "properties": {
+     "days": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "calls": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "inputTokens": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "outputTokens": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "estimatedCostUsd": {
+      "type": "number"
+     },
+     "unpricedCalls": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "tokensLast24Hours": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "dailyTokenBudget": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "breakdown": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/AiUsageRow"
+      }
+     }
+    }
+   },
+   "AiUsageRow": {
+    "type": "object",
+    "properties": {
+     "feature": {
+      "type": "string",
+      "enum": [
+       "ASSISTANT",
+       "RECOMMENDATION_EXPLANATION",
+       "ROADMAP_NARRATIVE",
+       "WORKFORCE_INSIGHT"
+      ]
+     },
+     "provider": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     },
+     "outcome": {
+      "type": "string",
+      "enum": [
+       "SUCCESS",
+       "FAILED",
+       "REJECTED",
+       "FALLBACK"
+      ]
+     },
+     "calls": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "inputTokens": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "outputTokens": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "estimatedCostUsd": {
+      "type": "number"
+     },
+     "pricedCalls": {
+      "type": "integer",
+      "format": "int64"
+     }
+    }
+   },
+   "AiStatusResponse": {
+    "type": "object",
+    "properties": {
+     "assistant": {
+      "$ref": "#/components/schemas/AssistantStatus"
+     },
+     "generation": {
+      "$ref": "#/components/schemas/Generation"
+     }
+    }
+   },
+   "Generation": {
+    "type": "object",
+    "properties": {
+     "available": {
+      "type": "boolean"
+     },
+     "provider": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "securitySchemes": {
+   "bearer": {
+    "type": "http",
+    "scheme": "bearer",
+    "bearerFormat": "JWT"
+   }
+  }
+ }
+}

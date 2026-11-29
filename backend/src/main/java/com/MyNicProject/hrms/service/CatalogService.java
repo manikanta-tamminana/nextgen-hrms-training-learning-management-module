@@ -30,6 +30,8 @@ public class CatalogService {
     private final MandatoryTrainingRepository mandatoryTraining;
     private final EnrollmentRepository enrollments;
     private final ModulePrerequisiteRepository prerequisites;
+    private final RecommendationRepository recommendations;
+    private final LearningRoadmapRepository roadmaps;
 
     // ---------------------------------------------------------- departments
 
@@ -113,8 +115,12 @@ public class CatalogService {
     // ---------------------------------------------------------- instructors
 
     @Transactional(readOnly = true)
-    public List<InstructorResponse> instructors() {
-        return instructors.findAllByOrderByNameAsc().stream().map(InstructorResponse::from).toList();
+    /** @param includeContact whether the caller may see instructors' email addresses */
+    public List<InstructorResponse> instructors(boolean includeContact) {
+        return instructors.findAllByOrderByNameAsc().stream()
+                .map(InstructorResponse::from)
+                .map(i -> includeContact ? i : i.withoutContact())
+                .toList();
     }
 
     public InstructorResponse createInstructor(InstructorRequest request) {
@@ -180,6 +186,8 @@ public class CatalogService {
                 "Training records refer to this module. Mark it inactive instead");
         requireUnused(mandatoryTraining.existsByModuleId(id) || enrollments.existsByModuleId(id),
                 "Rules or enrollments use this module. Mark it inactive instead");
+        requireUnused(recommendations.existsByModuleId(id) || roadmaps.usesModule(id),
+                "Saved recommendations or roadmaps mention this module. Mark it inactive instead");
         requireUnused(prerequisites.existsByPrerequisiteId(id),
                 "Other courses require this one. Remove that prerequisite first, or mark this module inactive");
         modules.delete(module);

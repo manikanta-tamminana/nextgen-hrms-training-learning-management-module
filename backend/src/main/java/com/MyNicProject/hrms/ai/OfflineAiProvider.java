@@ -7,6 +7,9 @@ import com.MyNicProject.hrms.ai.tool.ToolSession;
 import com.MyNicProject.hrms.dto.OrganisationGapResponse;
 import com.MyNicProject.hrms.entity.AssignmentStatus;
 import com.MyNicProject.hrms.entity.DisplayStatus;
+import com.MyNicProject.hrms.entity.ReviewStatus;
+import com.MyNicProject.hrms.entity.SkillEvidence;
+import com.MyNicProject.hrms.learning.CourseState;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -29,6 +32,10 @@ public class OfflineAiProvider implements AiProvider {
     private static final Pattern NAMED_EMPLOYEE =
             Pattern.compile("(?i)\\b(?:of|for)\\s+(?:employee\\s+)?([a-z][a-z0-9-]*\\d[a-z0-9-]*)\\b");
     private static final Pattern RECOMMENDATION = Pattern.compile("recommend|suggest");
+    private static final Pattern ROADMAP = Pattern.compile("road ?map|learning (?:plan|path)");
+    private static final Pattern WHO_NEEDS = Pattern.compile("(?:who|which employees?|which people).*\\bneed");
+    private static final Pattern COURSE_PRIORITY = Pattern.compile(
+            "(?:modules?|courses?|training).*(?:priorit|address|largest.*gap|most.*gap)|priorit.*(?:modules?|courses?)");
     private static final Pattern NEXT_COURSE =
             Pattern.compile("should i (?:complete|take|do|attend|study|learn)|(?:my )?next (?:course|training|module)");
     private static final Pattern SKILLS = Pattern.compile("skill|competenc|\\bgaps?\\b");
@@ -50,15 +57,17 @@ public class OfflineAiProvider implements AiProvider {
     private static final String OWN_EXAMPLES = """
             - What are my biggest skill gaps?
             - What skills are required for my job role?
-            - Which training modules should I complete next?""";
+            - Which training modules should I complete next?
+            - Why was this course recommended?
+            - Show my learning roadmap.""";
     private static final String OFFICER_EXAMPLES = """
             - Which department has the largest skill gap?
             - Which skills require the most attention?
             - What percentage of employees completed mandatory training?
             - Which training modules have low completion rates?
+            - Which courses address the largest skill gaps?
+            - Who needs training in a named skill?
             - Which employees have completed their training?""";
-    private static final String NO_RECOMMENDATIONS =
-            "Course recommendations are not available yet, so no course has been recommended.";
 
     @Override
     public String mode() {
@@ -71,18 +80,31 @@ public class OfflineAiProvider implements AiProvider {
     }
 
     @Override
-    public String reply(String systemPrompt, List<ChatTurn> history, String message, ToolSession tools) {
+    public AiReply reply(String systemPrompt, List<ChatTurn> history, String message, ToolSession tools) {
+        return new AiReply(answerTo(message, tools), mode(), null);
+    }
+
+    private String answerTo(String message, ToolSession tools) {
         String text = message.toLowerCase(Locale.ROOT);
 
         Matcher number = RECORD_NUMBER.matcher(text);
         if (number.find()) {
             return describeRecord(tools, Long.parseLong(number.group(1)));
         }
-        if (RECOMMENDATION.matcher(text).find()) {
-            return NO_RECOMMENDATIONS + " Ask about your skill gaps or your assigned training instead.";
-        }
         if (NEXT_COURSE.matcher(text).find()) {
-            return trainingPlan(tools) + "\n" + NO_RECOMMENDATIONS + " This shows assigned training only.";
+            return "Assigned training:\n" + trainingPlan(tools) + "\n\n" + recommendations(tools, message);
+        }
+        if (RECOMMENDATION.matcher(text).find()) {
+            return recommendations(tools, message);
+        }
+        if (ROADMAP.matcher(text).find()) {
+            return roadmap(tools, message);
+        }
+        if (WHO_NEEDS.matcher(text).find() && !ABOUT_ME.matcher(text).find()) {
+            return whoNeeds(tools, text);
+        }
+        if (COURSE_PRIORITY.matcher(text).find() && !ABOUT_ME.matcher(text).find()) {
+            return coursePriorities(tools);
         }
         if (isHowTo(text)) {
             return help(tools, topicFor(text));
@@ -198,6 +220,15 @@ public class OfflineAiProvider implements AiProvider {
             String scope = "%d of %d employees have requirements. %s".formatted(
                     all.totals().employeesScored(), all.totals().employees(),
                     coverageNote(all.totals().coverage()));
+            if (text.contains("department") && text.contains("coverage")) {
+                return "Departments by share of required skills assessed, lowest first:\n"
+                        + all.departments().stream()
+                        .filter(d -> d.coverage() != null)
+                        .sorted(Comparator.comparingDouble(OrganisationGapResponse.DepartmentGap::coverage))
+                        .map(d -> "- %s: %s%% assessed (gap score %s%%)".formatted(
+                                departmentName(d.department()), number(d.coverage()), number(d.averageScore())))
+                        .collect(Collectors.joining("\n")) + "\n" + scope;
+            }
             if (text.contains("department")) {
                 return "Departments by average skill gap score, largest first:\n" + all.departments().stream()
                         .filter(d -> d.averageScore() != null)
@@ -240,6 +271,85 @@ public class OfflineAiProvider implements AiProvider {
                             r.jobRole() == null ? r.department() : r.department() == null ? r.jobRole()
                                     : r.jobRole() + " in " + r.department(),
                             r.skill(), r.requiredLevel(), r.importance()))
+                    .collect(Collectors.joining("\n"));
+        });
+    }
+
+    // ---------------------------------------------------------- recommendations and plans
+
+    private String recommendations(ToolSession tools, String message) {
+        return answer(tools.call("get_recommendations", subjectOf(message)), data -> {
+            var saved = (Suggestions) data;
+            if (saved.courses().isEmpty()) {
+                return "No course is recommended. " + saved.summary();
+            }
+            return "Saved recommendations for %s (generated %s%s):\n%s".formatted(
+                    saved.whose().equals("your own") ? "you" : saved.whose(), saved.generatedOn(),
+                    saved.outdated() ? ", and skills have changed since" : "",
+                    saved.courses().stream().limit(5)
+                            .map(c -> "%d. %s (%s): %s".formatted(c.rank(), c.module(),
+                                    c.review() == ReviewStatus.PROPOSED ? "awaiting review"
+                                            : c.review().name().toLowerCase(Locale.ROOT), c.reason()))
+                            .collect(Collectors.joining("\n")));
+        });
+    }
+
+    private String roadmap(ToolSession tools, String message) {
+        return answer(tools.call("get_learning_roadmap", subjectOf(message)), data -> {
+            var plan = (Roadmap) data;
+            String steps = plan.steps().stream()
+                    .map(s -> "%d. %s: %s".formatted(s.step(), s.module(), s.progress() == CourseState.NONE
+                            ? "not started" : s.progress().name().toLowerCase(Locale.ROOT).replace('_', ' ')))
+                    .collect(Collectors.joining("\n"));
+            return "Learning roadmap for %s (%d of %d steps completed):\n%s\n%s".formatted(
+                    plan.whose().equals("your own") ? "you" : plan.whose(), plan.completedSteps(),
+                    plan.steps().size(), steps, plan.overview());
+        });
+    }
+
+    private static Map<String, Object> subjectOf(String message) {
+        Matcher named = NAMED_EMPLOYEE.matcher(message);
+        return named.find() ? Map.of("employee_id", named.group(1)) : Map.of();
+    }
+
+    private String whoNeeds(ToolSession tools, String text) {
+        ToolOutcome organisation = tools.call("get_organisation_skill_gaps", Map.of());
+        if (organisation.isError()) {
+            return organisation.error() + ".";
+        }
+        var skill = ((OrganisationGaps) organisation.data()).skills().stream()
+                .filter(s -> text.contains(s.skill().toLowerCase(Locale.ROOT)))
+                .findFirst();
+        if (skill.isEmpty()) {
+            return "Name a required skill, for example: Who needs training in "
+                    + ((OrganisationGaps) organisation.data()).skills().stream()
+                    .findFirst().map(OrganisationGapResponse.SkillTotal::skill).orElse("a skill") + "?";
+        }
+        return answer(tools.call("find_employees_needing_skill", Map.of("skill", skill.get().skill())), data -> {
+            var need = (SkillNeed) data;
+            if (need.employees().isEmpty()) {
+                return "Nobody is below the required level in " + need.skill() + ".";
+            }
+            return "%d employee(s) are below the required level in %s:\n%s".formatted(need.totalNeeding(),
+                    need.skill(), need.employees().stream()
+                            .map(e -> "- %s (%s): level %d of %d%s".formatted(e.employeeId(),
+                                    departmentName(e.department()), e.currentLevel(), e.requiredLevel(),
+                                    e.assessment() == SkillEvidence.UNASSESSED
+                                            || e.assessment() == SkillEvidence.SELF_ONLY ? ", not assessed" : ""))
+                            .collect(Collectors.joining("\n")));
+        });
+    }
+
+    private String coursePriorities(ToolSession tools) {
+        return answer(tools.call("get_workforce_statistics", Map.of()), data -> {
+            var statistics = (WorkforceStatistics) data;
+            if (statistics.coursesByGapPointsClosed().isEmpty()) {
+                return "No offered course would close a skill gap at the moment.";
+            }
+            return "Courses by weighted gap points they could close:\n" + statistics.coursesByGapPointsClosed()
+                    .stream().limit(5)
+                    .map(c -> "- %s: %d gap points for %d employee(s)".formatted(
+                            c.module(), c.gapPoints(), c.employeesHelped()))
                     .collect(Collectors.joining("\n"));
         });
     }

@@ -118,4 +118,15 @@ public interface TrainingRecordRepository
             """)
     long countExpiringBetween(@Param("employeeId") String employeeId,
                               @Param("from") LocalDate from, @Param("to") LocalDate to);
+
+    /** Every approved certificate, expired or not. */
+    @Query("""
+            select new com.MyNicProject.hrms.repository.ApprovedCompletion(
+                r.employee.employeeId, r.module.id, r.issueDate)
+            from TrainingRecord r
+            where r.status = com.MyNicProject.hrms.entity.TrainingStatus.COMPLETED
+              and r.approvalStatus = com.MyNicProject.hrms.entity.ApprovalStatus.APPROVED
+              and r.issueDate is not null
+            """)
+    List<ApprovedCompletion> findApprovedCompletions();
 }

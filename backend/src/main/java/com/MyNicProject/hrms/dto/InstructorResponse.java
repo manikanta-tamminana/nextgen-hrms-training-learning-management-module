@@ -8,4 +8,8 @@ public record InstructorResponse(Long id, String name, String organization, Stri
         return new InstructorResponse(instructor.getId(), instructor.getName(),
                 instructor.getOrganization(), instructor.getEmail(), instructor.isActive());
     }
+
+    public InstructorResponse withoutContact() {
+        return new InstructorResponse(id, name, organization, null, active);
+    }
 }

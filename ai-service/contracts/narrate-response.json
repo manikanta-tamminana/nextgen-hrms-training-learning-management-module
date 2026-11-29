@@ -1,0 +1,16 @@
+{
+  "overview": "One step.",
+  "steps": [
+    {
+      "moduleId": 3,
+      "guidance": "Focus on payments."
+    }
+  ],
+  "meta": {
+    "provider": "claude",
+    "model": "claude-opus-5-5",
+    "promptVersion": "roadmap-v1",
+    "inputTokens": 900,
+    "outputTokens": 200
+  }
+}

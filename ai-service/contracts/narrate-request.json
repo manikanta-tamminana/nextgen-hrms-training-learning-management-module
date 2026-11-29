@@ -1,0 +1,34 @@
+{
+  "jobRole": null,
+  "startScore": 45.5,
+  "projectedScore": 31.8,
+  "targets": [
+    {
+      "skill": "Financial Rules",
+      "currentLevel": 2,
+      "requiredLevel": 4,
+      "projectedLevel": 3
+    }
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "moduleId": 3,
+      "title": "Financial Rules & Procedures",
+      "description": "",
+      "requiresFirst": [],
+      "closes": [
+        {
+          "skill": "Financial Rules",
+          "fromLevel": 2,
+          "toLevel": 3,
+          "points": 3
+        }
+      ],
+      "scoreAfter": 31.8
+    }
+  ],
+  "uncoveredSkills": [
+    "Financial Rules"
+  ]
+}

@@ -1,5 +1,8 @@
 package com.MyNicProject.hrms.service;
 
+import com.MyNicProject.hrms.security.CurrentUser;
+import com.MyNicProject.hrms.entity.AuditedType;
+import com.MyNicProject.hrms.entity.AuditAction;
 import com.MyNicProject.hrms.dto.PrerequisiteResponse;
 import com.MyNicProject.hrms.dto.PrerequisitesRequest;
 import com.MyNicProject.hrms.entity.ModulePrerequisite;
@@ -25,6 +28,7 @@ public class ModulePrerequisiteService {
 
     private final ModulePrerequisiteRepository prerequisites;
     private final TrainingModuleRepository modules;
+    private final AuditService audit;
 
     @Transactional(readOnly = true)
     public List<PrerequisiteResponse> list(Long moduleId) {
@@ -42,7 +46,7 @@ public class ModulePrerequisiteService {
                         Collectors.mapping(link -> link.getPrerequisite().getName(), Collectors.toList())));
     }
 
-    public List<PrerequisiteResponse> replace(Long moduleId, PrerequisitesRequest request) {
+    public List<PrerequisiteResponse> replace(CurrentUser officer, Long moduleId, PrerequisitesRequest request) {
         // First, so that the links read below cannot change before this change is saved.
         prerequisites.lockAgainstOtherChanges();
         TrainingModule module = module(moduleId);
@@ -78,6 +82,9 @@ public class ModulePrerequisiteService {
 
         prerequisites.deleteByModule(moduleId);
         prerequisites.saveAll(required.stream().map(other -> ModulePrerequisite.of(module, other)).toList());
+        audit.record(officer.employeeId(), AuditAction.PREREQUISITES_CHANGED, AuditedType.TRAINING_MODULE,
+                moduleId, null, "module=" + module.getName() + "; advised first="
+                        + required.stream().map(TrainingModule::getName).collect(Collectors.joining(", ")));
         return required.stream()
                 .sorted(Comparator.comparing(TrainingModule::getName).thenComparing(TrainingModule::getId))
                 .map(PrerequisiteResponse::from)

@@ -19,6 +19,8 @@ import java.util.Set;
 @Transactional
 public class SkillCatalogService {
 
+    private final RecommendationRunRepository recommendationRuns;
+    private final LearningRoadmapRepository roadmaps;
     private final JobRoleRepository jobRoles;
     private final SkillRepository skills;
     private final SkillRequirementRepository requirements;
@@ -94,6 +96,8 @@ public class SkillCatalogService {
         requireUnused(requirements.existsBySkillId(id) || moduleSkills.existsBySkillId(id)
                         || employeeSkills.existsBySkillId(id),
                 "Requirements, modules or employee ratings use this skill. Mark it inactive instead");
+        requireUnused(recommendationRuns.mentionsSkill(id) || roadmaps.mentionsSkill(id),
+                "Saved recommendations or roadmaps mention this skill. Mark it inactive instead");
         skills.delete(skill);
     }
 

@@ -20,6 +20,9 @@
 		<anthropic.version>3.14.0</anthropic.version>
 		<embedded-postgres.version>2.2.3</embedded-postgres.version>
 		<embedded-postgres-binaries.version>17.6.0</embedded-postgres-binaries.version>
+		<!-- Raises the version anthropic-java brings in: older ones have known vulnerabilities
+		     (GHSA-ccrj-gw8r-854m, GHSA-rcgg-9c38-7xpx). Remove once the SDK or Spring Boot catches up. -->
+		<opentelemetry.version>1.67.0</opentelemetry.version>
 	</properties>
 
 	<dependencyManagement>

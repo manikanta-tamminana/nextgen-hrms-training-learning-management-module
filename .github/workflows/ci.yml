@@ -23,6 +23,21 @@ jobs:
           cache: maven
       - run: ./mvnw -B verify
 
+  ai-service:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install uv==0.13.9
+      - run: uv sync --locked
+      # Uses a local stand-in for the model API; no key and no cost.
+      - run: uv run pytest
+
   frontend:
     runs-on: ubuntu-latest
     defaults:

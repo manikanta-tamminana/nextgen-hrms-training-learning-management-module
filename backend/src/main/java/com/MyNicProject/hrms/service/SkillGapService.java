@@ -1,6 +1,8 @@
 package com.MyNicProject.hrms.service;
 
 import com.MyNicProject.hrms.dto.OrganisationGapResponse;
+import com.MyNicProject.hrms.dto.PageResponse;
+import com.MyNicProject.hrms.dto.SkillCandidateResponse;
 import com.MyNicProject.hrms.dto.SkillGapResponse;
 import com.MyNicProject.hrms.dto.SkillProfileResponse;
 import com.MyNicProject.hrms.entity.Employee;
@@ -15,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -33,6 +36,7 @@ public class SkillGapService {
     private final SkillRequirementRepository requirements;
     private final EmployeeSkillRepository ratings;
     private final ModuleSkillRepository moduleSkills;
+    private final SkillRepository skills;
     private final Clock clock;
 
     public SkillGapResponse forEmployee(CurrentUser user, String employeeId) {
@@ -44,13 +48,42 @@ public class SkillGapService {
     }
 
     /**
-     * Loads everything once and works in memory: fine for one organisation, not for very large ones.
-     *
      * @param departmentId limit to one department, or null
      * @param jobRoleId    limit to one job role, or null
      */
     public OrganisationGapResponse organisation(CurrentUser user, Long departmentId, Long jobRoleId) {
-        // Checked here as well as on the endpoint, because the assistant calls this service directly.
+        return SkillGapCalculator.organisation(subjects(user, departmentId, jobRoleId));
+    }
+
+    /** People who need this skill, those furthest below first. Reporting officers only. */
+    public PageResponse<SkillCandidateResponse> candidates(CurrentUser user, Long skillId, boolean includeMet,
+                                                           int page, int size) {
+        if (!skills.existsById(skillId)) {
+            throw ApiException.notFound("Skill not found");
+        }
+        List<SkillCandidateResponse> all = subjects(user, null, null).stream()
+                .flatMap(subject -> subject.assessment().skills().stream()
+                        .filter(g -> g.skillId().equals(skillId) && (includeMet || g.gap() > 0))
+                        .map(g -> new SkillCandidateResponse(subject.employeeId(), subject.name(),
+                                subject.department(), subject.jobRole(), g.requiredLevel(), g.currentLevel(),
+                                g.gap(), g.importance(), g.gapPoints(), g.evidence())))
+                .sorted(Comparator.comparingInt(SkillCandidateResponse::gapPoints).reversed()
+                        .thenComparing(SkillCandidateResponse::name, String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(SkillCandidateResponse::employeeId))
+                .toList();
+        int length = Math.clamp(size, 1, 100);
+        int number = Math.max(page, 0);
+        int from = (int) Math.min((long) number * length, all.size());
+        return new PageResponse<>(all.subList(from, Math.min(from + length, all.size())), number, length,
+                all.size(), (all.size() + length - 1) / length);
+    }
+
+    /**
+     * Every counted employee with their assessment. Loads everything once and works in
+     * memory: fine for one organisation, not for very large ones.
+     */
+    public List<SkillGapCalculator.Subject> subjects(CurrentUser user, Long departmentId, Long jobRoleId) {
+        // Checked here as well as on the endpoints, because the assistant calls this service directly.
         if (!user.isAdmin()) {
             throw ApiException.forbidden("Only a reporting officer can see organisation figures");
         }
@@ -64,14 +97,13 @@ public class SkillGapService {
                 .collect(Collectors.groupingBy(EmployeeTrainingEvidence::employeeId,
                         Collectors.mapping(EmployeeTrainingEvidence::evidence, Collectors.toList())));
 
-        List<SkillGapCalculator.Subject> subjects = employees.findByAccountStatuses(counted).stream()
+        return employees.findByAccountStatuses(counted).stream()
                 .filter(e -> departmentId == null
                         || e.getDepartment() != null && departmentId.equals(e.getDepartment().getId()))
                 .filter(e -> jobRoleId == null
                         || e.getJobRole() != null && jobRoleId.equals(e.getJobRole().getId()))
                 .map(e -> subject(e, allRequirements, ratingsByEmployee, trainingByEmployee))
                 .toList();
-        return SkillGapCalculator.organisation(subjects);
     }
 
     private static SkillGapCalculator.Subject subject(

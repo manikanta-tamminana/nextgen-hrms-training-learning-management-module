@@ -1,5 +1,6 @@
-# Full stack: PostgreSQL, API and web server.
-#   cp .env.example .env    (set DB_PASSWORD, JWT_SECRET and the ADMIN_BOOTSTRAP_* values)
+# Full stack: PostgreSQL, API, AI service and web server.
+#   cp .env.example .env    (set DB_PASSWORD, JWT_SECRET and the ADMIN_BOOTSTRAP_* values;
+#                            set AI_SERVICE_SECRET to use the AI service)
 #   docker compose up --build
 name: nextgen-hrms
 
@@ -49,14 +50,48 @@ services:
       AI_EFFORT: ${AI_EFFORT-medium}
       AI_BASE_URL: ${AI_BASE_URL:-}
       AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-100}
+      # Inside Compose the service is reached by name, whatever .env says for local runs.
+      AI_SERVICE_URL: http://ai:8000
+      AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:-}
+      AI_GENERATION_DAILY_LIMIT: ${AI_GENERATION_DAILY_LIMIT:-30}
+      AI_DAILY_TOKEN_BUDGET: ${AI_DAILY_TOKEN_BUDGET:-0}
+      AI_PRICE_INPUT_PER_MTOK: ${AI_PRICE_INPUT_PER_MTOK:-0}
+      AI_PRICE_OUTPUT_PER_MTOK: ${AI_PRICE_OUTPUT_PER_MTOK:-0}
     volumes:
       - certificates:/app/uploads/certificates
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.0\r\n\r\n' >&3 && grep -q UP <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 40s
     restart: unless-stopped
+
+  # Writes text with a model. It has no database access, and the HRMS works without it,
+  # so nothing waits for it to start.
+  ai:
+    build: ./ai-service
+    environment:
+      AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:-}
+      AI_SERVICE_PROVIDER: ${AI_SERVICE_PROVIDER:-auto}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-claude-opus-5-5}
+      AI_EFFORT: ${AI_EFFORT-medium}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Not published: only the API can reach it.
 
   web:
     build: ./frontend
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     ports:
       # Local only. Put a TLS-terminating proxy in front before exposing it.
       - "127.0.0.1:${WEB_PORT:-8081}:80"

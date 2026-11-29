@@ -8,6 +8,9 @@ uploads/
 # build output and dependencies
 target/
 node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
 dist/
 coverage/
 

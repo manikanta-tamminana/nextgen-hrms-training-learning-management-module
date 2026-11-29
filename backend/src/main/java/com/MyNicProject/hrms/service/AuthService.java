@@ -1,5 +1,10 @@
 package com.MyNicProject.hrms.service;
 
+import java.time.Clock;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
+import com.MyNicProject.hrms.entity.AuditedType;
+import com.MyNicProject.hrms.entity.AuditAction;
 import com.MyNicProject.hrms.config.AppProperties;
 import com.MyNicProject.hrms.dto.*;
 import com.MyNicProject.hrms.entity.AccountStatus;
@@ -25,6 +30,8 @@ import java.util.UUID;
 public class AuthService {
 
     private static final String BAD_CREDENTIALS = "Invalid employee ID or password";
+    private static final Duration KNOWN_FOR = Duration.ofDays(30);
+    private static final int MAX_KNOWN_ADDRESSES = 10_000;
 
     private final EmployeeRepository employees;
     private final DepartmentRepository departments;
@@ -33,12 +40,22 @@ public class AuthService {
     private final TokenService tokens;
     private final RateLimiter rateLimiter;
     private final AppProperties properties;
+    private final AuditService audit;
+    private final Clock clock;
+    /**
+     * Network addresses that recently signed in to an account, with the time that
+     * knowledge ends. Held in memory: after a restart it is simply learned again.
+     */
+    private final Map<String, Long> knownAddresses = new ConcurrentHashMap<>();
     /** Compared against when the account is unknown, so both cases take the same time. */
     private final String decoyHash;
 
     public AuthService(EmployeeRepository employees, DepartmentRepository departments,
                        PasswordEncoder passwordEncoder, PasswordPolicy passwordPolicy,
-                       TokenService tokens, RateLimiter rateLimiter, AppProperties properties) {
+                       TokenService tokens, RateLimiter rateLimiter, AppProperties properties,
+                       AuditService audit, Clock clock) {
+        this.audit = audit;
+        this.clock = clock;
         this.employees = employees;
         this.departments = departments;
         this.passwordEncoder = passwordEncoder;
@@ -59,8 +76,13 @@ public class AuthService {
         String account = id.toLowerCase(Locale.ROOT);
         rateLimiter.check("login-pair:" + clientAddress + "|" + account,
                 properties.security().loginPerFiveMinutesPerAddressAndAccount(), Duration.ofMinutes(5));
-        rateLimiter.check("login-id:" + account,
-                properties.security().loginPerFiveMinutesPerAccount(), Duration.ofMinutes(5));
+        // Guesses from many addresses are limited per account. An address that has signed in to this
+        // account before is exempt, so strangers can not lock the owner out of their usual place.
+        String known = clientAddress + "|" + account;
+        if (knownAddresses.getOrDefault(known, 0L) <= clock.millis()) {
+            rateLimiter.check("login-id:" + account,
+                    properties.security().loginPerFiveMinutesPerAccount(), Duration.ofMinutes(5));
+        }
 
         Employee employee = employees.findWithDepartment(id).orElse(null);
         String hash = employee == null || employee.getPasswordHash() == null
@@ -78,7 +100,24 @@ public class AuthService {
         if (employee.getAccountStatus() != AccountStatus.ACTIVE) {
             throw ApiException.unauthorized(BAD_CREDENTIALS);
         }
+        remember(known);
         return session(employee);
+    }
+
+    private void remember(String addressAndAccount) {
+        long now = clock.millis();
+        if (knownAddresses.size() >= MAX_KNOWN_ADDRESSES) {
+            knownAddresses.values().removeIf(until -> until <= now);
+            if (knownAddresses.size() >= MAX_KNOWN_ADDRESSES) {
+                knownAddresses.clear();
+            }
+        }
+        knownAddresses.put(addressAndAccount, now + KNOWN_FOR.toMillis());
+    }
+
+    /** Used by tests. */
+    public void forgetKnownAddresses() {
+        knownAddresses.clear();
     }
 
     @Transactional
@@ -108,6 +147,7 @@ public class AuthService {
         employee.setPasswordHash(passwordEncoder.encode(request.password()));
         employee.setAccountStatus(AccountStatus.PENDING);
         employees.save(employee);
+        audit.record(id, AuditAction.ACCOUNT_REGISTERED, AuditedType.EMPLOYEE, id, id, null);
         log.info("Registration received for employee '{}'", id);
     }
 
@@ -131,6 +171,7 @@ public class AuthService {
         passwordPolicy.check(employeeId, request.newPassword());
         employee.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         employee.revokeTokens();
+        audit.record(employeeId, AuditAction.PASSWORD_CHANGED, AuditedType.EMPLOYEE, employeeId, employeeId, null);
         log.info("Password changed for '{}'", employeeId);
         return session(employee);
     }

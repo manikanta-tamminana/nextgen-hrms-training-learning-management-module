@@ -1,5 +1,7 @@
 package com.MyNicProject.hrms.service;
 
+import com.MyNicProject.hrms.entity.AuditedType;
+import com.MyNicProject.hrms.entity.AuditAction;
 import com.MyNicProject.hrms.dto.*;
 import com.MyNicProject.hrms.entity.*;
 import com.MyNicProject.hrms.exception.ApiException;
@@ -32,6 +34,7 @@ public class EmployeeService {
     private final JobRoleRepository jobRoles;
     private final PasswordEncoder passwordEncoder;
     private final PasswordPolicy passwordPolicy;
+    private final AuditService audit;
 
     @Transactional(readOnly = true)
     public PageResponse<EmployeeResponse> search(String query, Long departmentId, AccountStatus accountStatus,
@@ -66,7 +69,7 @@ public class EmployeeService {
         return EmployeeResponse.from(require(employeeId));
     }
 
-    public EmployeeResponse create(EmployeeCreateRequest request) {
+    public EmployeeResponse create(CurrentUser actor, EmployeeCreateRequest request) {
         String id = request.employeeId().trim();
         if (employees.existsById(id)) {
             throw ApiException.conflict("An employee with this ID already exists");
@@ -76,14 +79,19 @@ public class EmployeeService {
         employee.setName(request.name().trim());
         employee.setDepartment(department(request.departmentId()));
         employee.setJobRole(jobRole(request.jobRoleId(), null));
-        return EmployeeResponse.from(employees.save(employee));
+        Employee saved = employees.save(employee);
+        audit.record(actor.employeeId(), AuditAction.EMPLOYEE_CREATED, AuditedType.EMPLOYEE, id, id, null);
+        return EmployeeResponse.from(saved);
     }
 
-    public EmployeeResponse update(String employeeId, EmployeeUpdateRequest request) {
+    public EmployeeResponse update(CurrentUser actor, String employeeId, EmployeeUpdateRequest request) {
         Employee employee = require(employeeId);
+        String before = placement(employee);
         employee.setName(request.name().trim());
         employee.setDepartment(department(request.departmentId()));
         employee.setJobRole(jobRole(request.jobRoleId(), employee.getJobRole()));
+        audit.record(actor.employeeId(), AuditAction.EMPLOYEE_UPDATED, AuditedType.EMPLOYEE, employeeId,
+                employeeId, "from " + before + " to " + placement(employee));
         return EmployeeResponse.from(employee);
     }
 
@@ -92,6 +100,8 @@ public class EmployeeService {
         requireStatus(employee, AccountStatus.PENDING, "Only pending registrations can be approved");
         employee.setRole(role);
         employee.setAccountStatus(AccountStatus.ACTIVE);
+        audit.record(admin.employeeId(), AuditAction.ACCOUNT_APPROVED, AuditedType.EMPLOYEE, employeeId,
+                employeeId, "role=" + role);
         log.info("'{}' approved '{}' as {}", admin.employeeId(), employeeId, role);
         return EmployeeResponse.from(employee);
     }
@@ -102,6 +112,8 @@ public class EmployeeService {
         employee.setAccountStatus(AccountStatus.REJECTED);
         employee.setPasswordHash(null);
         employee.revokeTokens();
+        audit.record(admin.employeeId(), AuditAction.ACCOUNT_REJECTED, AuditedType.EMPLOYEE, employeeId,
+                employeeId, null);
         log.info("'{}' rejected the registration of '{}'", admin.employeeId(), employeeId);
         return EmployeeResponse.from(employee);
     }
@@ -114,6 +126,8 @@ public class EmployeeService {
         employee.setRole(request.role());
         employee.setAccountStatus(AccountStatus.ACTIVE);
         employee.revokeTokens();
+        audit.record(admin.employeeId(), AuditAction.ACCOUNT_PROVISIONED, AuditedType.EMPLOYEE, employeeId,
+                employeeId, "role=" + request.role());
         log.info("'{}' set up a login for '{}' as {}", admin.employeeId(), employeeId, request.role());
         return EmployeeResponse.from(employee);
     }
@@ -123,8 +137,15 @@ public class EmployeeService {
         requireStatus(employee, AccountStatus.ACTIVE, "Only active accounts can be disabled");
         employee.setAccountStatus(AccountStatus.DISABLED);
         employee.revokeTokens();
+        audit.record(admin.employeeId(), AuditAction.ACCOUNT_DISABLED, AuditedType.EMPLOYEE, employeeId,
+                employeeId, null);
         log.info("'{}' disabled '{}'", admin.employeeId(), employeeId);
         return EmployeeResponse.from(employee);
+    }
+
+    private static String placement(Employee employee) {
+        return "department=" + (employee.getDepartment() == null ? "none" : employee.getDepartment().getName())
+                + ", job role=" + (employee.getJobRole() == null ? "none" : employee.getJobRole().getName());
     }
 
     private Employee require(String employeeId) {

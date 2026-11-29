@@ -1,0 +1,19 @@
+{
+  "findings": [
+    {
+      "title": "Check assessment",
+      "interpretation": "Coverage is 66.7%.",
+      "suggestedAction": "Verify levels.",
+      "factIds": [
+        "org.skills"
+      ]
+    }
+  ],
+  "meta": {
+    "provider": "claude",
+    "model": "claude-opus-5-5",
+    "promptVersion": "insights-v1",
+    "inputTokens": 900,
+    "outputTokens": 200
+  }
+}

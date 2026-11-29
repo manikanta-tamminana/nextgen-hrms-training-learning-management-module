@@ -36,6 +36,8 @@ class EmployeeSkillServiceTest {
     private EmployeeSkillRepository ratings;
     @Mock
     private ModuleSkillRepository moduleSkills;
+    @Mock
+    private AuditService audit;
 
     private EmployeeSkillService service;
 
@@ -45,7 +47,7 @@ class EmployeeSkillServiceTest {
     @BeforeEach
     void create() {
         Clock clock = Clock.fixed(Instant.parse("2026-01-15T10:00:00Z"), ZoneOffset.UTC);
-        service = new EmployeeSkillService(employees, skills, requirements, ratings, moduleSkills, clock);
+        service = new EmployeeSkillService(employees, skills, requirements, ratings, moduleSkills, audit, clock);
     }
 
     @Test

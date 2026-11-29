@@ -1,5 +1,7 @@
 package com.MyNicProject.hrms.service;
 
+import com.MyNicProject.hrms.entity.AuditedType;
+import com.MyNicProject.hrms.entity.AuditAction;
 import com.MyNicProject.hrms.dto.*;
 import com.MyNicProject.hrms.entity.*;
 import com.MyNicProject.hrms.exception.ApiException;
@@ -53,6 +55,7 @@ public class TrainingRecordService {
     private final TrainingModuleRepository modules;
     private final InstructorRepository instructors;
     private final CertificateStorage storage;
+    private final AuditService audit;
     private final Clock clock;
 
     /** Builds a safe page request: only known sort keys, bounded size. */
@@ -106,7 +109,11 @@ public class TrainingRecordService {
         if (completed) {
             attach(record, storage.store(file));
         }
-        return response(records.saveAndFlush(record));
+        TrainingRecord saved = records.saveAndFlush(record);
+        audit.record(user.employeeId(), AuditAction.RECORD_CREATED, AuditedType.TRAINING_RECORD, saved.getId(),
+                user.employeeId(), "module=" + saved.getModule().getName() + "; status=" + saved.getStatus()
+                        + (completed ? "; certificate=" + saved.getCertificateNumber() : ""));
+        return response(saved);
     }
 
     public TrainingRecordResponse update(CurrentUser user, Long id, TrainingRecordUpdateRequest request) {
@@ -148,6 +155,9 @@ public class TrainingRecordService {
         attach(record, storage.store(file));
         records.flush();
         storage.deleteAfterCommit(previousFile);
+        audit.record(user.employeeId(), AuditAction.CERTIFICATE_SUBMITTED, AuditedType.TRAINING_RECORD, id,
+                user.employeeId(), "certificate=" + record.getCertificateNumber()
+                        + "; issued=" + record.getIssueDate());
         return response(record);
     }
 
@@ -179,6 +189,10 @@ public class TrainingRecordService {
         record.setReviewedBy(employees.getReferenceById(admin.employeeId()));
         record.setReviewedAt(LocalDateTime.now(clock));
         records.flush();
+        audit.record(admin.employeeId(), request.decision() == ApprovalStatus.APPROVED
+                        ? AuditAction.RECORD_APPROVED : AuditAction.RECORD_REJECTED,
+                AuditedType.TRAINING_RECORD, id, record.getEmployee().getEmployeeId(),
+                "certificate=" + record.getCertificateNumber() + (remarks == null ? "" : "; remarks=" + remarks));
         log.info("'{}' marked training record {} as {}", admin.employeeId(), id, request.decision());
         return response(record);
     }
@@ -191,9 +205,13 @@ public class TrainingRecordService {
             throw ApiException.conflict("An approved record cannot be deleted");
         }
         String file = record.getFilePath();
+        String summary = "module=" + record.getModule().getName() + "; status=" + record.getStatus()
+                + "; approval=" + record.getApprovalStatus();
         records.delete(record);
         records.flush();
         storage.deleteAfterCommit(file);
+        audit.record(user.employeeId(), AuditAction.RECORD_DELETED, AuditedType.TRAINING_RECORD, id,
+                user.employeeId(), summary);
         log.info("'{}' deleted training record {}", user.employeeId(), id);
     }
 

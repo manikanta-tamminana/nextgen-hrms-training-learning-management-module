@@ -1,7 +1,11 @@
 package com.MyNicProject.hrms.ai.tool;
 
 import com.MyNicProject.hrms.dto.*;
+import com.MyNicProject.hrms.entity.AccountStatus;
 import com.MyNicProject.hrms.entity.AssignmentStatus;
+import com.MyNicProject.hrms.entity.ReviewStatus;
+import com.MyNicProject.hrms.learning.CourseState;
+import com.MyNicProject.hrms.learning.Readiness;
 import com.MyNicProject.hrms.entity.DisplayStatus;
 import com.MyNicProject.hrms.entity.SkillEvidence;
 import com.MyNicProject.hrms.security.CurrentUser;
@@ -9,6 +13,9 @@ import com.MyNicProject.hrms.service.CatalogService;
 import com.MyNicProject.hrms.service.DashboardService;
 import com.MyNicProject.hrms.service.EmployeeService;
 import com.MyNicProject.hrms.service.ModulePrerequisiteService;
+import com.MyNicProject.hrms.service.RecommendationService;
+import com.MyNicProject.hrms.service.RoadmapService;
+import com.MyNicProject.hrms.service.WorkforceMetricsService;
 import com.MyNicProject.hrms.service.SkillCatalogService;
 import com.MyNicProject.hrms.service.SkillGapService;
 import com.MyNicProject.hrms.service.TrainingAssignmentService;
@@ -47,11 +54,18 @@ public class HrmsToolbox {
     private final SkillCatalogService skills;
     private final TrainingAssignmentService assignments;
     private final ModulePrerequisiteService prerequisites;
+    private final RecommendationService recommendations;
+    private final RoadmapService roadmaps;
+    private final WorkforceMetricsService workforce;
 
     public HrmsToolbox(TrainingRecordService records, DashboardService dashboard,
                        CatalogService catalog, EmployeeService employees, SkillGapService gaps,
                        SkillCatalogService skills, TrainingAssignmentService assignments,
-                       ModulePrerequisiteService prerequisites) {
+                       ModulePrerequisiteService prerequisites, RecommendationService recommendations,
+                       RoadmapService roadmaps, WorkforceMetricsService workforce) {
+        this.recommendations = recommendations;
+        this.roadmaps = roadmaps;
+        this.workforce = workforce;
         this.prerequisites = prerequisites;
         this.gaps = gaps;
         this.skills = skills;
@@ -110,6 +124,23 @@ public class HrmsToolbox {
                         "The skill levels required of job roles and departments (reporting officers only).",
                         Map.of("job_role", string("Part of a job role name")), List.of(), true,
                         this::requirements),
+                tool("get_recommendations",
+                        "The saved course recommendations of one person, ranked, with the reason for each. "
+                                + "Without employee_id it is the signed-in user. This does not create new ones.",
+                        Map.of("employee_id", string("Exact employee ID")), List.of(), false,
+                        this::savedRecommendations),
+                tool("get_learning_roadmap",
+                        "The saved learning roadmap of one person with today's progress. "
+                                + "Without employee_id it is the signed-in user.",
+                        Map.of("employee_id", string("Exact employee ID")), List.of(), false, this::roadmap),
+                tool("get_workforce_statistics",
+                        "Employee numbers by account state and department, courses that would close the most "
+                                + "skill gap, and skills no course can close (reporting officers only).",
+                        Map.of(), List.of(), true, this::workforceStatistics),
+                tool("find_employees_needing_skill",
+                        "Employees below the required level of one skill (reporting officers only).",
+                        Map.of("skill", string("Skill name or part of it")), List.of("skill"), true,
+                        this::employeesNeeding),
                 tool("get_help", "Step-by-step instructions for using this HRMS.",
                         Map.of("topic", choice("Help topic", names(HelpTopic.values()))), List.of("topic"),
                         false, this::help));
@@ -166,7 +197,7 @@ public class HrmsToolbox {
             case "training_types" -> catalog.trainingTypes().stream()
                     .filter(TrainingTypeResponse::active).map(TrainingTypeResponse::name).toList();
             // Email addresses are left out.
-            case "instructors" -> catalog.instructors().stream()
+            case "instructors" -> catalog.instructors(false).stream()
                     .filter(InstructorResponse::active).map(InstructorResponse::name).toList();
             default -> throw new IllegalArgumentException(
                     "'kind' must be departments, training_types or instructors");
@@ -239,6 +270,62 @@ public class HrmsToolbox {
                 .map(r -> new Requirement(r.skill(), r.department(), r.jobRole(), r.requiredLevel(),
                         importance(r.importance())))
                 .toList();
+    }
+
+    private Object savedRecommendations(CurrentUser user, ToolArguments arguments) {
+        String employeeId = subject(user, arguments);
+        var run = recommendations.latest(user, employeeId);
+        List<Suggested> courses = run.recommendations().stream()
+                .map(r -> new Suggested(r.rank(), r.module(), r.score(), r.readiness(), r.requiresFirst(),
+                        r.explanation(), r.status()))
+                .toList();
+        return new Suggestions(whose(user, employeeId), run.createdAt().toLocalDate(), run.outdated(),
+                run.summary(), courses);
+    }
+
+    private Object roadmap(CurrentUser user, ToolArguments arguments) {
+        String employeeId = subject(user, arguments);
+        var plan = roadmaps.latest(user, employeeId);
+        List<PlanStep> steps = plan.steps().stream()
+                .map(s -> new PlanStep(s.step(), s.module(), s.progress(), s.milestone()))
+                .toList();
+        return new Roadmap(whose(user, employeeId), plan.createdAt().toLocalDate(), plan.status(),
+                plan.overview(), plan.currentScore(), plan.completedSteps(), steps);
+    }
+
+    private Object workforceStatistics(CurrentUser user, ToolArguments arguments) {
+        var metrics = workforce.metrics(user);
+        return new WorkforceStatistics(metrics.employeesByStatus(),
+                metrics.departmentsByGap().stream()
+                        .map(d -> new DepartmentSize(d.department(), d.employees()))
+                        .toList(),
+                metrics.courseImpact().stream().limit(MAX_ROWS).toList(), metrics.skillsCoursesCannotClose());
+    }
+
+    private Object employeesNeeding(CurrentUser user, ToolArguments arguments) {
+        String name = arguments.text("skill");
+        if (name == null) {
+            throw new IllegalArgumentException("'skill' is required");
+        }
+        String needle = name.toLowerCase(Locale.ROOT);
+        List<SkillResponse> matches = skills.skills().stream()
+                .filter(s -> s.name().toLowerCase(Locale.ROOT).contains(needle))
+                .toList();
+        SkillResponse skill = matches.stream().filter(s -> s.name().equalsIgnoreCase(name)).findFirst()
+                .orElseGet(() -> {
+                    if (matches.size() != 1) {
+                        throw new IllegalArgumentException(matches.isEmpty()
+                                ? "No skill has that name"
+                                : "Several skills match: " + String.join(", ",
+                                matches.stream().map(SkillResponse::name).toList()));
+                    }
+                    return matches.get(0);
+                });
+        var page = gaps.candidates(user, skill.id(), false, 0, MAX_ROWS);
+        return new SkillNeed(skill.name(), page.totalElements(), page.items().stream()
+                .map(c -> new Needing(c.employeeId(), c.department(), c.requiredLevel(), c.currentLevel(),
+                        c.evidence()))
+                .toList());
     }
 
     // ---------------------------------------------------------- helpers
@@ -360,5 +447,36 @@ public class HrmsToolbox {
 
     public record Requirement(String skill, String department, String jobRole, int requiredLevel,
                               String importance) {
+    }
+
+    public record Suggestions(String whose, LocalDate generatedOn, boolean outdated, String summary,
+                              List<Suggested> courses) {
+    }
+
+    public record Suggested(int rank, String module, double score, Readiness readiness, List<String> advisedFirst,
+                            String reason, ReviewStatus review) {
+    }
+
+    public record Roadmap(String whose, LocalDate generatedOn, ReviewStatus review, String overview,
+                          Double currentGapScore, int completedSteps, List<PlanStep> steps) {
+    }
+
+    public record PlanStep(int step, String module, CourseState progress, String milestone) {
+    }
+
+    public record WorkforceStatistics(Map<AccountStatus, Long> employeesByAccountState,
+                                      List<DepartmentSize> departments,
+                                      List<WorkforceMetricsResponse.CourseImpact> coursesByGapPointsClosed,
+                                      List<WorkforceMetricsResponse.CourseShortfall> skillsCoursesCannotClose) {
+    }
+
+    public record DepartmentSize(String department, int employees) {
+    }
+
+    public record SkillNeed(String skill, long totalNeeding, List<Needing> employees) {
+    }
+
+    public record Needing(String employeeId, String department, int requiredLevel, int currentLevel,
+                          SkillEvidence assessment) {
     }
 }

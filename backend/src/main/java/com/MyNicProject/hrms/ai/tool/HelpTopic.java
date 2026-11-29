@@ -38,7 +38,8 @@ public enum HelpTopic {
             "A self-rating is shown to reporting officers but does not count until a level is verified.",
             "Reporting officers verify levels from an employee's page; approved, unexpired training also counts.",
             "The gap score is the weighted share of requirements not yet met: 0% means all are met.",
-            "Coverage is the share of required skills with a verified level or approved training.")),
+            "Coverage is the share of required skills with a verified level or approved training.",
+            "Recommendations rank real courses by how much of your gap they close; a roadmap orders them.")),
     CATALOG("Managing modules, types, instructors and departments", List.of(
             "Reporting officers manage these under 'Catalog'.",
             "Items already used in records cannot be deleted; mark modules, types or instructors inactive instead."));

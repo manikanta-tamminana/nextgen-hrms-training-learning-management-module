@@ -1,0 +1,16 @@
+{
+  "summary": "One course helps.",
+  "items": [
+    {
+      "moduleId": 3,
+      "explanation": "It raises Financial Rules to level 3."
+    }
+  ],
+  "meta": {
+    "provider": "claude",
+    "model": "claude-opus-5-5",
+    "promptVersion": "explain-v1",
+    "inputTokens": 900,
+    "outputTokens": 200
+  }
+}

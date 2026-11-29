@@ -1,5 +1,7 @@
 package com.MyNicProject.hrms.service;
 
+import com.MyNicProject.hrms.entity.AuditedType;
+import com.MyNicProject.hrms.entity.AuditAction;
 import com.MyNicProject.hrms.dto.*;
 import com.MyNicProject.hrms.dto.ComplianceResponse.Group;
 import com.MyNicProject.hrms.dto.ComplianceResponse.Overdue;
@@ -37,6 +39,7 @@ public class TrainingAssignmentService {
     private final EmployeeRepository employees;
     private final DepartmentRepository departments;
     private final JobRoleRepository jobRoles;
+    private final AuditService audit;
     private final Clock clock;
 
     // ---------------------------------------------------------- rules
@@ -51,17 +54,33 @@ public class TrainingAssignmentService {
         rule.setCreatedBy(employees.getReferenceById(officer.employeeId()));
         rule.setCreatedAt(LocalDateTime.now(clock));
         apply(rule, request);
-        return MandatoryTrainingResponse.from(rules.save(rule));
+        MandatoryTraining saved = rules.save(rule);
+        audit.record(officer.employeeId(), AuditAction.TRAINING_RULE_CREATED, AuditedType.TRAINING_RULE,
+                saved.getId(), null, describe(saved));
+        return MandatoryTrainingResponse.from(saved);
     }
 
-    public MandatoryTrainingResponse updateRule(Long id, MandatoryTrainingRequest request) {
+    public MandatoryTrainingResponse updateRule(CurrentUser officer, Long id, MandatoryTrainingRequest request) {
         MandatoryTraining rule = rule(id);
         apply(rule, request);
+        audit.record(officer.employeeId(), AuditAction.TRAINING_RULE_UPDATED, AuditedType.TRAINING_RULE,
+                id, null, describe(rule));
         return MandatoryTrainingResponse.from(rule);
     }
 
-    public void deleteRule(Long id) {
-        rules.delete(rule(id));
+    public void deleteRule(CurrentUser officer, Long id) {
+        MandatoryTraining rule = rule(id);
+        String description = describe(rule);
+        rules.delete(rule);
+        audit.record(officer.employeeId(), AuditAction.TRAINING_RULE_DELETED, AuditedType.TRAINING_RULE,
+                id, null, description);
+    }
+
+    private static String describe(MandatoryTraining rule) {
+        return "module=" + rule.getModule().getName()
+                + "; department=" + (rule.getDepartment() == null ? "all" : rule.getDepartment().getName())
+                + "; job role=" + (rule.getJobRole() == null ? "all" : rule.getJobRole().getName())
+                + "; days=" + rule.getDueWithinDays() + "; active=" + rule.isActive();
     }
 
     private void apply(MandatoryTraining rule, MandatoryTrainingRequest request) {
@@ -141,6 +160,8 @@ public class TrainingAssignmentService {
         enrollment.setAssignedBy(employee(user.employeeId()));
         enrollment.setCreatedAt(LocalDateTime.now(clock));
         enrollments.saveAndFlush(enrollment);
+        audit.record(user.employeeId(), AuditAction.ENROLLMENT_CREATED, AuditedType.ENROLLMENT, enrollment.getId(),
+                employeeId, "module=" + module.getName() + "; due=" + request.dueDate());
         log.info("'{}' enrolled '{}' in module {}", user.employeeId(), employeeId, module.getId());
         return planFor(employee);
     }
@@ -153,6 +174,8 @@ public class TrainingAssignmentService {
         if (!user.isAdmin() && !enrollment.isSelfChosen()) {
             throw ApiException.forbidden("Only a reporting officer can cancel assigned training");
         }
+        audit.record(user.employeeId(), AuditAction.ENROLLMENT_CANCELLED, AuditedType.ENROLLMENT, enrollmentId,
+                enrollment.getEmployee().getEmployeeId(), "module=" + enrollment.getModule().getName());
         enrollments.delete(enrollment);
         log.info("'{}' cancelled enrollment {}", user.employeeId(), enrollmentId);
     }

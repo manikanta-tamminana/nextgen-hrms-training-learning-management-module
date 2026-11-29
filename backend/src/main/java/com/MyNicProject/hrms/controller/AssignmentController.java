@@ -37,16 +37,17 @@ public class AssignmentController {
 
     @PutMapping("/mandatory-training/{id}")
     @PreAuthorize(ADMIN)
-    public MandatoryTrainingResponse updateRule(@PathVariable Long id,
+    public MandatoryTrainingResponse updateRule(@AuthenticationPrincipal CurrentUser officer,
+                                                @PathVariable Long id,
                                                 @Valid @RequestBody MandatoryTrainingRequest request) {
-        return assignments.updateRule(id, request);
+        return assignments.updateRule(officer, id, request);
     }
 
     @DeleteMapping("/mandatory-training/{id}")
     @PreAuthorize(ADMIN)
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteRule(@PathVariable Long id) {
-        assignments.deleteRule(id);
+    public void deleteRule(@AuthenticationPrincipal CurrentUser officer, @PathVariable Long id) {
+        assignments.deleteRule(officer, id);
     }
 
     /** Reporting officers may read anyone; employees only themselves. */

@@ -1,5 +1,7 @@
 package com.MyNicProject.hrms.service;
 
+import com.MyNicProject.hrms.entity.AuditedType;
+import com.MyNicProject.hrms.entity.AuditAction;
 import com.MyNicProject.hrms.dto.SkillProfileResponse;
 import com.MyNicProject.hrms.entity.Employee;
 import com.MyNicProject.hrms.entity.EmployeeSkill;
@@ -31,6 +33,7 @@ public class EmployeeSkillService {
     private final SkillRequirementRepository requirements;
     private final EmployeeSkillRepository ratings;
     private final ModuleSkillRepository moduleSkills;
+    private final AuditService audit;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -63,6 +66,8 @@ public class EmployeeSkillService {
             rating.setVerifiedBy(level == null ? null : employees.getReferenceById(officer.employeeId()));
             rating.setVerifiedAt(level == null ? null : LocalDateTime.now(clock));
         });
+        audit.record(officer.employeeId(), AuditAction.SKILL_VERIFIED, AuditedType.EMPLOYEE, employeeId,
+                employeeId, "skill=" + skillId + "; level=" + (level == null ? "removed" : level));
         log.info("'{}' set the verified level of skill {} for '{}' to {}",
                 officer.employeeId(), skillId, employeeId, level);
         return build(employee);
