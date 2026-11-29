@@ -6,7 +6,7 @@ import { delay, OPEN_ASSISTANT_EVENT } from '../../utils/motion.js'
 
 const HISTORY_LIMIT = 20
 const MESSAGE_LIMIT = 2000
-const HISTORY_CHARS = 8000
+const HISTORY_CHARS = 4000
 
 function suggestions(isAdmin) {
   return [

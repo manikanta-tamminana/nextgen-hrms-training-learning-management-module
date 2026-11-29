@@ -28,7 +28,9 @@ public record TrainingRecordResponse(
         LocalDateTime reviewedAt,
         boolean hasCertificate,
         String fileName,
-        LocalDateTime createdAt) {
+        LocalDateTime createdAt,
+        /** Changes on every update; a review must quote it. */
+        long version) {
 
     public static TrainingRecordResponse from(TrainingRecord record, LocalDate today) {
         return from(record, today, null);
@@ -60,6 +62,7 @@ public record TrainingRecordResponse(
                 record.getReviewedAt(),
                 record.getFilePath() != null,
                 record.getFileName(),
-                record.getCreatedAt());
+                record.getCreatedAt(),
+                record.getVersion());
     }
 }

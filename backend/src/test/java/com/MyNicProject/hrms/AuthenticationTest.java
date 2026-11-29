@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -85,6 +85,66 @@ class AuthenticationTest extends IntegrationTest {
                 "departmentId", department, "password", "attacker-password")))
                 .andExpect(status().isConflict());
         login("ADM-1", PASSWORD).andExpect(status().isOk());
+    }
+
+    @Test
+    void anIdAlreadyInTheDirectoryCannotBeClaimed() throws Exception {
+        employee("DIR-1", Role.USER, AccountStatus.NO_ACCOUNT);
+        Long department = departments.findAllByOrderByNameAsc().get(0).getId();
+        mvc.perform(jsonRequest(post("/api/auth/register"), Map.of("employeeId", "DIR-1", "name", "Someone Else",
+                        "departmentId", department, "password", "outsider-password")))
+                .andExpect(status().isConflict());
+        var directory = employees.findById("DIR-1").orElseThrow();
+        assertEquals(AccountStatus.NO_ACCOUNT, directory.getAccountStatus());
+        assertNull(directory.getPasswordHash());
+
+        // The officer's route still works.
+        String admin = signedIn("ADM-1", Role.ADMIN);
+        mvc.perform(jsonRequest(put("/api/employees/DIR-1/account").header("Authorization", admin),
+                Map.of("password", "Given-by-officer-1", "role", "USER"))).andExpect(status().isOk());
+        login("DIR-1", "Given-by-officer-1").andExpect(status().isOk());
+    }
+
+    @Test
+    void aRejectedApplicantMayRegisterAgain() throws Exception {
+        employee("P-1", Role.USER, AccountStatus.REJECTED);
+        Long department = departments.findAllByOrderByNameAsc().get(0).getId();
+        mvc.perform(jsonRequest(post("/api/auth/register"), Map.of("employeeId", "P-1", "name", "Second Try",
+                        "departmentId", department, "password", "A-long-password")))
+                .andExpect(status().isAccepted());
+    }
+
+    @Test
+    void oneAddressGuessingCannotLockOutTheOwner() throws Exception {
+        employee("E-1", Role.USER, AccountStatus.ACTIVE);
+        for (int i = 0; i < 10; i++) {
+            loginFrom("198.51.100.1", "E-1", "wrong-password").andExpect(status().isUnauthorized());
+        }
+        for (int i = 0; i < 60; i++) {
+            loginFrom("198.51.100.1", "E-1", "wrong-password").andExpect(status().isTooManyRequests());
+        }
+        loginFrom("203.0.113.7", "E-1", PASSWORD).andExpect(status().isOk());
+    }
+
+    @Test
+    void guessingFromManyAddressesIsStillLimitedPerAccount() throws Exception {
+        employee("E-1", Role.USER, AccountStatus.ACTIVE);
+        for (int address = 1; address <= 5; address++) {
+            for (int i = 0; i < 10; i++) {
+                loginFrom("198.51.100." + address, "E-1", "wrong-password")
+                        .andExpect(status().isUnauthorized());
+            }
+        }
+        loginFrom("203.0.113.7", "E-1", PASSWORD).andExpect(status().isTooManyRequests());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions loginFrom(String address, String id, String password)
+            throws Exception {
+        return mvc.perform(jsonRequest(post("/api/auth/login"), Map.of("employeeId", id, "password", password))
+                .with(request -> {
+                    request.setRemoteAddr(address);
+                    return request;
+                }));
     }
 
     @Test

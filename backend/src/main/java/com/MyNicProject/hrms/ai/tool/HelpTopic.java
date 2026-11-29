@@ -29,6 +29,7 @@ public enum HelpTopic {
             "Expired: an approved certificate whose expiry date has passed.")),
     ACCOUNTS("Accounts and access", List.of(
             "New employees choose 'Create an account' on the sign-in page.",
+            "If your employee ID is already in the directory, ask a reporting officer to set up your sign-in.",
             "A reporting officer approves the registration and assigns a role.",
             "Change your password from your profile page.",
             "If you forget your password, ask a reporting officer to set a new one.")),

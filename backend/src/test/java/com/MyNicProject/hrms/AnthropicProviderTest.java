@@ -5,6 +5,9 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
@@ -24,6 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * proves the request format, the tool loop and the fallback. It does NOT prove
  * anything about a live model's answers.
  */
+@ExtendWith(OutputCaptureExtension.class)
 class AnthropicProviderTest extends IntegrationTest {
 
     private static final Deque<Reply> REPLIES = new ConcurrentLinkedDeque<>();
@@ -102,6 +106,30 @@ class AnthropicProviderTest extends IntegrationTest {
                 .andExpect(jsonPath("$.mode").value("offline"))
                 .andExpect(jsonPath("$.notice").value(containsString("unavailable")))
                 .andExpect(jsonPath("$.reply").value(containsString("0 training record")));
+    }
+
+    @Test
+    void sendsOnlyRecentHistoryAndLogsTokenUse(CapturedOutput output) throws Exception {
+        String user = signedIn("E-1", Role.USER);
+        REPLIES.add(new Reply(200, message("tool_use",
+                "{\"type\":\"tool_use\",\"id\":\"t1\",\"name\":\"get_training_summary\",\"input\":{}}")));
+        REPLIES.add(new Reply(200, message("end_turn", "{\"type\":\"text\",\"text\":\"Done\"}")));
+        List<Map<String, String>> history = new ArrayList<>();
+        for (int turn = 1; turn <= 6; turn++) {
+            history.add(Map.of("role", turn % 2 == 1 ? "user" : "assistant",
+                    "content", "turn-" + turn + "-" + "x".repeat(3_900)));
+        }
+
+        post_("/api/assistant/chat", user, Map.of("message", "secret question text", "history", history))
+                .andExpect(status().isOk());
+
+        String sent = RECEIVED.get(0).body();
+        // 12,000 characters hold three turns; the oldest of those is the assistant's and is dropped too.
+        assertTrue(sent.contains("turn-5-") && sent.contains("turn-6-"));
+        assertFalse(sent.contains("turn-1-") || sent.contains("turn-2-") || sent.contains("turn-3-"));
+        assertTrue(output.getOut().contains("AI usage for 'E-1': model claude-opus-5-5, 2 call(s), "
+                + "input tokens 2, output tokens 2"));
+        assertFalse(output.getOut().contains("secret question text"));
     }
 
     @Test

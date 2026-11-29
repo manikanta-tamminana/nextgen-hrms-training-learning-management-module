@@ -24,7 +24,7 @@ function Detail({ label, children }) {
   )
 }
 
-function RecordView({ record, onChange }) {
+function RecordView({ record, onChange, onStale }) {
   const { user, isAdmin } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
@@ -103,7 +103,7 @@ function RecordView({ record, onChange }) {
           )}
           {reviewable && (
             <div className="mt-5 border-t border-line pt-4">
-              <ReviewForm record={record} onSaved={onChange} />
+              <ReviewForm record={record} onSaved={onChange} onStale={onStale} />
             </div>
           )}
           {isAdmin && owner && record.status === 'COMPLETED' && (
@@ -145,7 +145,7 @@ export default function RecordDetailPage() {
         {(data) => (
           <>
             <Progress key={data.displayStatus} record={data} />
-            <RecordView record={data} onChange={record.setData} />
+            <RecordView record={data} onChange={record.setData} onStale={record.reload} />
           </>
         )}
       </AsyncContent>

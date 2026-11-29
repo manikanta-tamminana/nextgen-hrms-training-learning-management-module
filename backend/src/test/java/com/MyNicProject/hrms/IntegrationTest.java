@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -64,6 +65,9 @@ public abstract class IntegrationTest {
     protected PasswordEncoder passwordEncoder;
     @Autowired
     protected RateLimiter rateLimiter;
+    /** The application's own clock, so tests agree with it about "today" in any server zone. */
+    @Autowired
+    protected Clock clock;
 
     private static String cachedHash;
 
@@ -139,7 +143,7 @@ public abstract class IntegrationTest {
         data.put("status", status);
         if (certificateNumber != null) {
             data.put("certificateNumber", certificateNumber);
-            data.put("issueDate", LocalDate.now().minusDays(1).toString());
+            data.put("issueDate", LocalDate.now(clock).minusDays(1).toString());
         }
         return data;
     }
@@ -164,6 +168,16 @@ public abstract class IntegrationTest {
     protected long createdId(ResultActions result) throws Exception {
         String body = result.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return ((Number) JsonPath.read(body, "$.id")).longValue();
+    }
+
+    /** A review decision quoting the record's current version. */
+    protected Map<String, Object> decision(long recordId, String decision, String remarks) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("decision", decision);
+        body.put("remarks", remarks);
+        body.put("version", jdbc.queryForObject(
+                "select version from training_record where record_id = ?", Long.class, recordId));
+        return body;
     }
 
     private static EmbeddedPostgres startPostgres() {

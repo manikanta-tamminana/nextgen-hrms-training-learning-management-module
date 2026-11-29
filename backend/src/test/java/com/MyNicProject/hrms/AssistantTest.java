@@ -25,7 +25,8 @@ class AssistantTest extends IntegrationTest {
         String user = signedIn("E-1", Role.USER);
         String admin = signedIn("ADM-1", Role.ADMIN);
         long id = createdId(createRecord(user, recordData("COMPLETED", "C-1"), pdf()));
-        post_("/api/training-records/" + id + "/review", admin, Map.of("decision", "APPROVED"));
+        post_("/api/training-records/" + id + "/review", admin, decision(id, "APPROVED", null))
+                .andExpect(status().isOk());
 
         ask(admin, "How many training records are currently available?")
                 .andExpect(jsonPath("$.reply").value(containsString("1 training record")));

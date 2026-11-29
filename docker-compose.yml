@@ -35,6 +35,9 @@ services:
       # The address people type into the browser.
       FRONTEND_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:${WEB_PORT:-8081}}
       FORWARD_HEADERS_STRATEGY: native
+      APP_TIME_ZONE: ${APP_TIME_ZONE:-Asia/Kolkata}
+      # Also for timestamps and logs.
+      TZ: ${APP_TIME_ZONE:-Asia/Kolkata}
       FILE_UPLOAD_DIR: /app/uploads/certificates
       ADMIN_BOOTSTRAP_ID: ${ADMIN_BOOTSTRAP_ID:-}
       ADMIN_BOOTSTRAP_NAME: ${ADMIN_BOOTSTRAP_NAME:-System Administrator}
@@ -45,6 +48,7 @@ services:
       AI_MODEL: ${AI_MODEL:-claude-opus-5-5}
       AI_EFFORT: ${AI_EFFORT-medium}
       AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-100}
     volumes:
       - certificates:/app/uploads/certificates
     restart: unless-stopped

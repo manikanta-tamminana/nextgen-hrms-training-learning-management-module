@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -23,7 +24,7 @@ class TrainingRecordWorkflowTest extends IntegrationTest {
         String admin = signedIn("ADM-1", Role.ADMIN);
         long id = createdId(createRecord(user, recordData("IN_PROGRESS", null), null));
 
-        post_("/api/training-records/" + id + "/review", admin, Map.of("decision", "APPROVED"))
+        post_("/api/training-records/" + id + "/review", admin, decision(id, "APPROVED", null))
                 .andExpect(status().isConflict());
 
         submit(user, id, "CERT-1").andExpect(status().isOk())
@@ -35,10 +36,10 @@ class TrainingRecordWorkflowTest extends IntegrationTest {
                                 "certificateNumber", "SWAPPED", "issueDate", "2025-01-01")))
                 .andExpect(status().isConflict());
 
-        post_("/api/training-records/" + id + "/review", admin, Map.of("decision", "INVALID"))
+        post_("/api/training-records/" + id + "/review", admin, decision(id, "INVALID", null))
                 .andExpect(status().isBadRequest());
         post_("/api/training-records/" + id + "/review", admin,
-                Map.of("decision", "INVALID", "remarks", "Unreadable scan"))
+                decision(id, "INVALID", "Unreadable scan"))
                 .andExpect(jsonPath("$.displayStatus").value("REJECTED"))
                 .andExpect(jsonPath("$.adminRemarks").value("Unreadable scan"))
                 .andExpect(jsonPath("$.reviewedBy").value("Name ADM-1"));
@@ -48,7 +49,7 @@ class TrainingRecordWorkflowTest extends IntegrationTest {
                 .andExpect(jsonPath("$.adminRemarks").isEmpty());
         assertFalse(Files.exists(UPLOADS.resolve(firstFile)), "replaced file is removed");
 
-        post_("/api/training-records/" + id + "/review", admin, Map.of("decision", "APPROVED"))
+        post_("/api/training-records/" + id + "/review", admin, decision(id, "APPROVED", null))
                 .andExpect(jsonPath("$.displayStatus").value("COMPLETED"));
         mvc.perform(jsonRequest(put("/api/training-records/" + id).header("Authorization", user),
                         Map.of("moduleId", moduleId, "instructorId", instructorId)))
@@ -131,11 +132,11 @@ class TrainingRecordWorkflowTest extends IntegrationTest {
         createRecord(user, noNumber, pdf()).andExpect(status().isBadRequest());
 
         var future = recordData("COMPLETED", "C-3");
-        future.put("issueDate", LocalDate.now().plusDays(1).toString());
+        future.put("issueDate", LocalDate.now(clock).plusDays(1).toString());
         createRecord(user, future, pdf()).andExpect(status().isBadRequest());
 
         var backwards = recordData("COMPLETED", "C-4");
-        backwards.put("expiryDate", LocalDate.now().minusYears(1).toString());
+        backwards.put("expiryDate", LocalDate.now(clock).minusYears(1).toString());
         createRecord(user, backwards, pdf()).andExpect(status().isBadRequest());
 
         var unknownModule = recordData("IN_PROGRESS", null);
@@ -151,7 +152,7 @@ class TrainingRecordWorkflowTest extends IntegrationTest {
     void administratorsCannotApproveTheirOwnRecord() throws Exception {
         String admin = signedIn("ADM-1", Role.ADMIN);
         long id = createdId(createRecord(admin, recordData("COMPLETED", "A-1"), pdf()));
-        post_("/api/training-records/" + id + "/review", admin, Map.of("decision", "APPROVED"))
+        post_("/api/training-records/" + id + "/review", admin, decision(id, "APPROVED", null))
                 .andExpect(status().isForbidden());
     }
 
@@ -162,7 +163,8 @@ class TrainingRecordWorkflowTest extends IntegrationTest {
         createdId(createRecord(user, recordData("IN_PROGRESS", null), null));
         long expiring = createdId(createRecord(user, recordData("COMPLETED", "OLD-1"), pdf()));
         createdId(createRecord(user, recordData("COMPLETED", "NEW_1"), pdf()));
-        post_("/api/training-records/" + expiring + "/review", admin, Map.of("decision", "APPROVED"));
+        post_("/api/training-records/" + expiring + "/review", admin, decision(expiring, "APPROVED", null))
+                .andExpect(status().isOk());
         jdbc.update("update training_record set issue_date = current_date - 10, "
                 + "expiry_date = current_date - 1 where record_id = ?", expiring);
 
@@ -219,11 +221,44 @@ class TrainingRecordWorkflowTest extends IntegrationTest {
         createRecord(user, recordData("IN_PROGRESS", null), null).andExpect(status().isBadRequest());
     }
 
+    @Test
+    void aDecisionAppliesOnlyToWhatTheOfficerSaw() throws Exception {
+        String user = signedIn("E-1", Role.USER);
+        String admin = signedIn("ADM-1", Role.ADMIN);
+        long id = createdId(createRecord(user, recordData("COMPLETED", "SEEN-1"), pdf()));
+        post_("/api/training-records/" + id + "/review", admin, decision(id, "INVALID", "Blurry"))
+                .andExpect(status().isOk());
+        Map<String, Object> onScreen = decision(id, "APPROVED", null);
+
+        // The employee replaces the certificate while the officer still has the old one open.
+        submit(user, id, "SWAPPED-1").andExpect(status().isOk());
+
+        post_("/api/training-records/" + id + "/review", admin, onScreen)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("changed")));
+        get_("/api/training-records/" + id, admin).andExpect(jsonPath("$.displayStatus").value("UNDER_REVIEW"));
+        post_("/api/training-records/" + id + "/review", admin, decision(id, "APPROVED", null))
+                .andExpect(status().isOk());
+        post_("/api/training-records/" + id + "/review", admin, Map.of("decision", "APPROVED"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.version").exists());
+    }
+
+    @Test
+    void todayIsDecidedByTheConfiguredZoneNotTheServers() throws Exception {
+        ZoneId india = ZoneId.of("Asia/Kolkata");
+        assertEquals(india, clock.getZone());
+        String user = signedIn("E-1", Role.USER);
+        var data = recordData("COMPLETED", "TODAY-1");
+        data.put("issueDate", LocalDate.now(india).toString());
+        createRecord(user, data, pdf()).andExpect(status().isCreated());
+    }
+
     private org.springframework.test.web.servlet.ResultActions submit(String token, long id, String number)
             throws Exception {
         return mvc.perform(multipart("/api/training-records/" + id + "/certificate")
                 .file(dataPart(Map.of("certificateNumber", number,
-                        "issueDate", LocalDate.now().toString())))
+                        "issueDate", LocalDate.now(clock).toString())))
                 .file(pdf()).header("Authorization", token));
     }
 

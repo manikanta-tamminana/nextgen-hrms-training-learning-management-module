@@ -23,6 +23,10 @@ public class RateLimiter {
     private final Map<String, Window> windows = new ConcurrentHashMap<>();
 
     public void check(String key, int limit, Duration period) {
+        check(key, limit, period, "Too many attempts. Please wait a few minutes and try again");
+    }
+
+    public void check(String key, int limit, Duration period, String refusal) {
         long now = clock.millis();
         if (windows.size() > CLEANUP_THRESHOLD) {
             windows.values().removeIf(window -> window.endsAt() <= now);
@@ -32,7 +36,7 @@ public class RateLimiter {
                         ? new Window(1, now + period.toMillis())
                         : new Window(current.count() + 1, current.endsAt()));
         if (window.count() > limit) {
-            throw ApiException.tooManyRequests("Too many attempts. Please wait a few minutes and try again");
+            throw ApiException.tooManyRequests(refusal);
         }
     }
 

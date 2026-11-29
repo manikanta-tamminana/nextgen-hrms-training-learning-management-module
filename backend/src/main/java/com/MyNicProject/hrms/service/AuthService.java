@@ -54,7 +54,12 @@ public class AuthService {
         String id = request.employeeId().trim();
         rateLimiter.check("login-ip:" + clientAddress,
                 properties.security().loginPerMinutePerIp(), Duration.ofMinutes(1));
-        rateLimiter.check("login-id:" + id.toLowerCase(Locale.ROOT),
+        // Order matters: once one address is blocked it stops using up the account's allowance,
+        // so a single address can not lock the owner out.
+        String account = id.toLowerCase(Locale.ROOT);
+        rateLimiter.check("login-pair:" + clientAddress + "|" + account,
+                properties.security().loginPerFiveMinutesPerAddressAndAccount(), Duration.ofMinutes(5));
+        rateLimiter.check("login-id:" + account,
                 properties.security().loginPerFiveMinutesPerAccount(), Duration.ofMinutes(5));
 
         Employee employee = employees.findWithDepartment(id).orElse(null);
@@ -85,19 +90,20 @@ public class AuthService {
         Department department = departments.findById(request.departmentId())
                 .orElseThrow(() -> ApiException.badRequest("Unknown department"));
 
+        // An ID the system already knows can not be claimed from the public form: the
+        // reviewer would see the real employee's details beside a stranger's password.
+        // The only exception is trying again after a rejected registration.
         Employee employee = employees.findById(id).orElse(null);
+        if (employee != null && employee.getAccountStatus() != AccountStatus.REJECTED) {
+            throw ApiException.conflict(
+                    "This employee ID cannot be registered here. Ask a reporting officer to set up your sign-in");
+        }
         if (employee == null) {
             employee = new Employee();
             employee.setEmployeeId(id);
-            employee.setName(request.name().trim());
-            employee.setDepartment(department);
-        } else if (employee.getAccountStatus() == AccountStatus.REJECTED) {
-            employee.setName(request.name().trim());
-            employee.setDepartment(department);
-        } else if (employee.getAccountStatus() != AccountStatus.NO_ACCOUNT) {
-            throw ApiException.conflict("An account for this employee ID already exists or is awaiting approval");
         }
-        // For a NO_ACCOUNT employee the directory name and department are kept.
+        employee.setName(request.name().trim());
+        employee.setDepartment(department);
         employee.setRole(Role.USER);
         employee.setPasswordHash(passwordEncoder.encode(request.password()));
         employee.setAccountStatus(AccountStatus.PENDING);

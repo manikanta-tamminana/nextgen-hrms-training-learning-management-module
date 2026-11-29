@@ -158,6 +158,11 @@ public class TrainingRecordService {
         if (record.getEmployee().getEmployeeId().equals(admin.employeeId())) {
             throw ApiException.forbidden("You cannot review your own training record");
         }
+        // A decision applies only to what was on screen. The @Version column covers
+        // changes made while this transaction is running.
+        if (record.getVersion() != request.version()) {
+            throw ApiException.conflict("This record changed after you opened it. Check it again before deciding");
+        }
         if (record.getStatus() != TrainingStatus.COMPLETED) {
             throw ApiException.conflict("Only completed training can be reviewed");
         }

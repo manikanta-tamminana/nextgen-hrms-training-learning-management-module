@@ -19,7 +19,7 @@ const RECORD = {
   id: 7, employeeId: 'E-1', employeeName: 'Asha', department: 'Agriculture', moduleId: 1, moduleName: 'Cyber Security',
   trainingType: 'Refresher', instructorId: 1, instructorName: 'Cell', status: 'COMPLETED', approvalStatus: 'WAITING',
   displayStatus: 'UNDER_REVIEW', issueDate: '2026-01-02', expiryDate: null, certificateNumber: 'C-1', remarks: null,
-  adminRemarks: null, reviewedBy: null, reviewedAt: null, hasCertificate: true, fileName: 'c.pdf', createdAt: '2026-01-02T10:00:00',
+  adminRemarks: null, reviewedBy: null, reviewedAt: null, hasCertificate: true, fileName: 'c.pdf', createdAt: '2026-01-02T10:00:00', version: 3,
 }
 
 const CATALOG = {
@@ -105,6 +105,23 @@ describe('role based screens', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Explain why')
     expect(requests.some((r) => r.method === 'POST')).toBe(false)
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
+  })
+
+  it('quotes the version it reviewed, and reloads when the record has changed', async () => {
+    let loads = 0
+    const requests = signedInAs(OFFICER, {
+      'GET /api/training-records/7': () => {
+        loads += 1
+        return json(loads === 1 ? RECORD : { ...RECORD, version: 4, fileName: 'replaced.pdf' })
+      },
+      'POST /api/training-records/7/review': () => json({ detail: 'This record changed after you opened it.' }, 409),
+    })
+    const user = userEvent.setup()
+    open('/records/7')
+    await user.click(await screen.findByRole('button', { name: 'Approve' }))
+    expect(await screen.findByRole('button', { name: 'replaced.pdf' })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('changed after you opened it')
+    expect(JSON.parse(requests.find((r) => r.method === 'POST').body).version).toBe(3)
   })
 
   it('lets the owner delete only after confirming', async () => {

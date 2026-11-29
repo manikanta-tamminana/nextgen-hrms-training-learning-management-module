@@ -42,18 +42,32 @@ public class AssistantService {
     public ChatResponse chat(CurrentUser user, ChatRequest request) {
         rateLimiter.check("assistant:" + user.employeeId(),
                 properties.ai().messagesPerMinute(), Duration.ofMinutes(1));
+        rateLimiter.check("assistant-day:" + user.employeeId(),
+                properties.ai().messagesPerDay(), Duration.ofDays(1),
+                "You have reached today's assistant limit. Please try again tomorrow");
+        List<ChatTurn> history = newest(request.history(), properties.ai().maxHistoryChars());
         ToolSession tools = toolbox.sessionFor(user);
         try {
-            String reply = provider.reply(systemPrompt(user), request.history(), request.message(), tools);
+            String reply = provider.reply(systemPrompt(user), history, request.message(), tools);
             return new ChatResponse(reply, provider.mode(), null, tools.toolsUsed());
         } catch (AiUnavailableException e) {
             log.warn("AI provider unavailable: {}", e.getMessage());
             ToolSession fallbackTools = toolbox.sessionFor(user);
-            String reply = offline.reply("", request.history(), request.message(), fallbackTools);
+            String reply = offline.reply("", history, request.message(), fallbackTools);
             return new ChatResponse(reply, offline.mode(),
                     "The AI model is unavailable right now, so this is a basic built-in answer.",
                     fallbackTools.toolsUsed());
         }
+    }
+
+    /** The most recent turns that fit the budget, in their original order. */
+    private static List<ChatTurn> newest(List<ChatTurn> turns, int characters) {
+        int start = turns.size();
+        int used = 0;
+        while (start > 0 && used + turns.get(start - 1).content().length() <= characters) {
+            used += turns.get(--start).content().length();
+        }
+        return turns.subList(start, turns.size());
     }
 
     private String systemPrompt(CurrentUser user) {

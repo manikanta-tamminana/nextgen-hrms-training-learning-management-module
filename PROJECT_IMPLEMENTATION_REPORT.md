@@ -6,7 +6,7 @@ This report explains what the project was, what it is now, and why each importan
 
 **Status**
 
-* Backend (40 tests), frontend (22 tests) and a 20-step browser scenario pass.
+* Backend (49 tests), frontend (23 tests) and a 20-step browser scenario pass.
 * The AI integration has **not** been tested against the live Claude service. It was tested against a local imitation of the API.
 
 **Contents:** [1 Original project](#1-original-project-analysis) · [2 Original architecture](#2-original-architecture) · [3 Problems](#3-problems-identified) · [4 Documentation comparison](#4-documentation-comparison) · [5 Final architecture](#5-final-architecture) · [6 Folders](#6-final-folder-structure) · [7 Removed](#7-files-removed-and-why) · [8 Created](#8-files-created) · [9 Modified](#9-files-modified) · [10 Backend](#10-backend-implementation) · [11 Frontend](#11-frontend-implementation) · [12 Database](#12-database-architecture) · [13 Security](#13-authentication-and-security) · [14 Chatbot](#14-ai-chatbot-architecture) · [15 API](#15-api-endpoints) · [16 Dependencies](#16-dependencies) · [17 Environment](#17-environment-variables-and-setup) · [18 Frontend](#18-running-the-frontend) · [19 Backend](#19-running-the-backend) · [20 Database](#20-database-setup) · [21 AI setup](#21-configuring-the-chatbot) · [22 Testing](#22-testing-and-results) · [23 Limitations](#23-known-limitations-and-incomplete-items) · [24 Deployment](#24-deployment) · [25 Future](#25-future-improvements)
@@ -197,7 +197,9 @@ Most were also moved into `backend/` or `frontend/`.
 
 **Transactions.** A service method either fully succeeds or leaves nothing behind. Files are not part of a database transaction, so `CertificateStorage` removes a newly saved file if the transaction rolls back, and deletes an old file only after commit.
 
-**Optimistic locking.** `TrainingRecord.version` makes a conflicting simultaneous update fail with 409 instead of silently overwriting.
+**Two kinds of stale data.** `TrainingRecord.version` makes simultaneous updates fail with 409 instead of silently overwriting. A review must also quote the version the officer was looking at, so a certificate replaced after the page was opened cannot be approved unseen.
+
+**Time zone.** "Today" comes from the configured organisation zone (`APP_TIME_ZONE`, India by default), not from wherever the server runs.
 
 **Search.** `TrainingRecordSpecifications` builds the `WHERE` clause from whichever filters are present. Only listed sort fields are accepted, page size is capped at 100, and `%` and `_` typed by a user are treated as ordinary characters.
 
@@ -320,9 +322,9 @@ sequenceDiagram
 | Tokens | HMAC-SHA256 JWT with Spring Security's own support. Role is **not** trusted from the token |
 | Revocation | Disabling an account or changing a password bumps `token_version`, ending sessions at once |
 | Authorization | URL rules, `@PreAuthorize`, and ownership checks inside services |
-| Registration | New accounts cannot sign in until approved; an existing account cannot be taken over |
+| Registration | New accounts cannot sign in until approved. An ID already in the system cannot be registered, except to retry a rejected request; an officer sets up those logins |
 | Enumeration | Same sign-in error and timing for unknown ID and wrong password |
-| Rate limits | Sign-in (per address and account), registration, password change, chat |
+| Rate limits | Sign-in (per address, per address and account, and a higher account-wide cap), registration, password change, chat (per minute and per day) |
 | Files | Type decided by file content, random names, path confined to the upload folder, download requires permission |
 | Injection | Parameterised queries only; React escapes all output |
 | CSRF | Not applicable: the token is sent in a header, never as a cookie |
@@ -372,7 +374,7 @@ This pattern is called **tool use** (or function calling): the model never touch
 * Passwords, file paths, remarks, certificate numbers and instructor emails are never given to the model. Leaving remarks out also removes an easy route for **prompt injection** (hostile text in data).
 * Conversation history comes from the browser and is treated as untrusted. Forging it grants nothing.
 * Replies are displayed as text, never as HTML.
-* Limits: 20 messages a minute, 2,000 characters, 20 history turns, 5 tool rounds, a timeout.
+* Limits: 20 messages a minute and 100 in 24 hours, 2,000 characters per message, 20 history turns of up to 4,000 characters, only the newest 12,000 characters of history passed on, 5 tool rounds and a timeout. Token use is logged without message text.
 
 **Configurable provider.** `AiProvider` is an interface with two implementations: `AnthropicAiProvider` (official Java SDK) and `OfflineAiProvider` (keyword matching). The model is a setting. Another vendor means one new class and one line in `AiProviderConfig`; only Claude is implemented.
 
@@ -398,7 +400,7 @@ Run with `API_DOCS_ENABLED=true` for interactive documentation at `/swagger-ui.h
 | `PUT /api/training-records/{id}` | Edit while in progress or rejected | Owner |
 | `POST /api/training-records/{id}/certificate` | Submit or replace certificate | Owner |
 | `GET /api/training-records/{id}/certificate` | Download | Owner or officer |
-| `POST /api/training-records/{id}/review` | `APPROVED` or `INVALID` | Officer, not own |
+| `POST /api/training-records/{id}/review` | `decision` (`APPROVED` or `INVALID`), `remarks`, and the record’s `version` | Officer, not own |
 | `DELETE /api/training-records/{id}` | Delete record and file | Owner |
 | `GET /api/employees` | Search directory | Officer |
 | `GET /api/employees/{id}` | Profile | Officer or self |
@@ -444,12 +446,14 @@ Lombok is kept (now actually used). `npm audit fix` resolved all reported fronte
 | `JWT_SECRET` | random per start | 32+ characters; required in `prod` |
 | `JWT_TTL` | `8h` | Token lifetime |
 | `FRONTEND_ORIGIN` | `http://localhost:5173` | Comma-separate several |
+| `APP_TIME_ZONE` | `Asia/Kolkata` | Decides what "today" is |
 | `FILE_UPLOAD_DIR` | `uploads/certificates` | Relative to the working folder |
 | `ADMIN_BOOTSTRAP_ID`, `_NAME`, `_PASSWORD` | empty | First administrator |
 | `AI_PROVIDER` | `auto` | `auto`, `anthropic`, `offline` |
 | `AI_API_KEY` | empty | Server only |
 | `AI_MODEL` | `claude-opus-5-5` | |
 | `AI_EFFORT` | `medium` | Empty if the model has no effort setting |
+| `AI_DAILY_LIMIT` | `100` | Messages per user in 24 hours |
 | `AI_BASE_URL`, `AI_TIMEOUT` | empty, `60s` | |
 | `SPRING_PROFILES_ACTIVE` | none | `prod` or `demo` |
 | `DEMO_PASSWORD` | empty | `demo` profile only |
@@ -518,8 +522,8 @@ Set spending limits in the provider console. Before using real employee data, ch
 
 | Check | Result |
 |---|---|
-| Backend `./mvnw clean package` | **40 / 40 pass** |
-| Frontend `npm run lint` / `npm test` / `npm run build` | clean / **22 / 22 pass** / builds |
+| Backend `./mvnw clean package` | **49 / 49 pass**, also with the server clock set to UTC-12 |
+| Frontend `npm run lint` / `npm test` / `npm run build` | clean / **23 / 23 pass** / builds |
 | Browser scenario, production build | **20 / 20 steps**, no console errors |
 | Same on Vite dev server | 20 / 20 |
 | Same on Docker Compose with nginx (demo profile) | 20 / 20 |
@@ -529,11 +533,12 @@ Set spending limits in the provider console. Before using real employee data, ch
 
 | Backend test class | Tests | Covers |
 |---|---|---|
-| `AuthenticationTest` | 14 | Sign-in, registration, revocation, rate limit, CORS, headers |
-| `TrainingRecordWorkflowTest` | 10 | Workflow, files, path traversal, rules, search, catalog |
+| `AuthenticationTest` | 18 | Sign-in, registration and ID claims, revocation, lockout and rate limits, CORS, headers |
+| `TrainingRecordWorkflowTest` | 12 | Workflow, stale reviews, time zone, files, path traversal, rules, search, catalog |
 | `AuthorizationTest` | 5 | Roles and ownership |
 | `AssistantTest` | 5 | Example questions, data isolation, input limits |
-| `AnthropicProviderTest` | 4 | Request format, tool loop, fallback, refusal, loop limit (**imitation API**) |
+| `AnthropicProviderTest` | 5 | Request format, tool loop, history trimming, token log, fallback, refusal (**imitation API**) |
+| `AssistantDailyLimitTest` | 2 | Daily allowance, oversized history |
 | `LegacyMigrationTest` | 2 | Upgrading both old schema generations without losing rows |
 
 **Bugs that testing caught and that were fixed:** a dashboard query PostgreSQL rejected; sideways scrolling on phones (twice); records editable while under review (found in review); two questions the basic assistant answered wrongly.
@@ -544,8 +549,8 @@ Set spending limits in the provider console. Before using real employee data, ch
 
 ### Limitations of the software
 
-* Rate limits live in memory: they reset on restart and are per server.
-* Someone who knows an employee ID can block that account's sign-in for a few minutes by failing repeatedly.
+* Rate limits, including the daily assistant allowance, live in memory: they reset on restart and are per server.
+* Someone who knows an employee ID and uses several network addresses can still block that account’s sign-in for a few minutes.
 * Registration reveals whether an ID already has an account.
 * No refresh tokens, email, self-service password reset, or multi-factor authentication.
 * No malware scanning of uploads. Files are on local disk, so several servers would need shared storage.

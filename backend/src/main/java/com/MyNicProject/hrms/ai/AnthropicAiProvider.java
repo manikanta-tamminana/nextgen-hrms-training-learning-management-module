@@ -10,6 +10,7 @@ import com.anthropic.core.JsonValue;
 import com.anthropic.errors.AnthropicException;
 import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.models.beta.messages.*;
+import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.*;
@@ -20,6 +21,7 @@ import java.util.stream.Collectors;
  * ask the model, run the tools it requests (with the user's permissions), send
  * the results back, repeat until it answers in words.
  */
+@Slf4j
 public class AnthropicAiProvider implements AiProvider {
 
     /** Models that accept server-side refusal fallbacks. */
@@ -72,9 +74,11 @@ public class AnthropicAiProvider implements AiProvider {
         addHistory(request, history);
         request.addUserMessage(message);
 
+        Usage usage = new Usage();
         try {
             for (int round = 0; round <= settings.maxToolRounds(); round++) {
                 BetaMessage response = client.beta().messages().create(request.build());
+                usage.add(response);
                 BetaStopReason stop = response.stopReason().orElse(null);
                 if (BetaStopReason.REFUSAL.equals(stop)) {
                     return "I can't help with that request. Try asking about training records or how to use the HRMS.";
@@ -96,6 +100,33 @@ public class AnthropicAiProvider implements AiProvider {
             throw new AiUnavailableException("provider returned HTTP " + e.statusCode(), e);
         } catch (AnthropicException e) {
             throw new AiUnavailableException("provider request failed (" + e.getClass().getSimpleName() + ")", e);
+        } finally {
+            usage.log(tools.user().employeeId());
+        }
+    }
+
+    /** Tokens used to answer one question, across all tool rounds. No message text is logged. */
+    private final class Usage {
+
+        private int calls;
+        private long input;
+        private long output;
+
+        private void add(BetaMessage response) {
+            calls++;
+            var used = response.usage();
+            // Cached input is reported separately; it still counts towards usage.
+            input += used.inputTokens()
+                    + used.cacheCreationInputTokens().orElse(0L)
+                    + used.cacheReadInputTokens().orElse(0L);
+            output += used.outputTokens();
+        }
+
+        private void log(String employeeId) {
+            if (calls > 0) {
+                log.info("AI usage for '{}': model {}, {} call(s), input tokens {}, output tokens {}",
+                        employeeId, settings.model(), calls, input, output);
+            }
         }
     }
 

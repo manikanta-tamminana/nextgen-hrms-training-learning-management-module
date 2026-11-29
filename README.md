@@ -10,7 +10,7 @@ This is an internship / portfolio project. It is not an official government syst
 
 | Employees | Reporting officers (administrators) |
 |---|---|
-| Register and wait for approval | Approve or reject registrations, reset or disable logins |
+| Register and wait for approval (IDs already in the directory get a login from an officer) | Approve or reject registrations, reset or disable logins |
 | Record training as *In progress* or *Completed* | See all records, search, filter, sort |
 | Upload a certificate (PDF, PNG, JPEG, 5 MB) | Download certificates; approve them or mark them invalid with a reason |
 | Follow the status, correct a rejected certificate | Manage departments, modules, training types and instructors |
@@ -106,8 +106,9 @@ Everything is set through environment variables; see [.env.example](.env.example
 | `JWT_SECRET` | Signs sign-in tokens, 32+ characters. Required in the `prod` profile |
 | `ADMIN_BOOTSTRAP_ID`, `ADMIN_BOOTSTRAP_PASSWORD` | First administrator, used only while none exists |
 | `FRONTEND_ORIGIN` | Browser origin allowed by CORS |
+| `APP_TIME_ZONE` | Decides what "today" is (default `Asia/Kolkata`) |
 | `FILE_UPLOAD_DIR` | Where certificates are stored (relative to `backend/`) |
-| `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_EFFORT` | Assistant |
+| `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_EFFORT`, `AI_DAILY_LIMIT` | Assistant |
 | `API_DOCS_ENABLED=true` | Swagger UI at `/swagger-ui.html` |
 
 ## The assistant
@@ -126,8 +127,8 @@ In AI mode, questions and the data needed to answer them are sent to the provide
 ## Tests
 
 ```bash
-cd backend && ./mvnw verify       # 40 tests on a throw-away embedded PostgreSQL
-cd frontend && npm run lint && npm test && npm run build    # 22 tests
+cd backend && ./mvnw verify       # 49 tests on a throw-away embedded PostgreSQL
+cd frontend && npm run lint && npm test && npm run build    # 23 tests
 ```
 
 ## Security notes

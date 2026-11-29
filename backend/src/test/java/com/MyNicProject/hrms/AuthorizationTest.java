@@ -28,7 +28,7 @@ class AuthorizationTest extends IntegrationTest {
                 .andExpect(status().isForbidden());
         mvc.perform(delete("/api/training-modules/" + moduleId).header("Authorization", user))
                 .andExpect(status().isForbidden());
-        post_("/api/training-records/1/review", user, Map.of("decision", "APPROVED"))
+        post_("/api/training-records/1/review", user, Map.of("decision", "APPROVED", "version", 0))
                 .andExpect(status().isForbidden());
     }
 

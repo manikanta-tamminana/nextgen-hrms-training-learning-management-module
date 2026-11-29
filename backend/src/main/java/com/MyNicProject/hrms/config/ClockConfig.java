@@ -10,7 +10,7 @@ public class ClockConfig {
 
     /** Injected wherever "today" matters, so tests can reason about dates. */
     @Bean
-    Clock clock() {
-        return Clock.systemDefaultZone();
+    Clock clock(AppProperties properties) {
+        return Clock.system(properties.timeZone());
     }
 }
