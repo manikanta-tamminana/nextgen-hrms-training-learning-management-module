@@ -1,6 +1,7 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 
-const CONTROL = 'w-full rounded-md border bg-white px-3 py-2 text-sm text-ink placeholder:text-muted/60 disabled:cursor-not-allowed disabled:bg-canvas'
+const CONTROL = 'w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-ink shadow-sm transition-all duration-200 placeholder:text-muted/60 hover:border-brand-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:bg-canvas'
 
 /**
  * Label, control, hint and error wired together for screen readers.
@@ -29,10 +30,39 @@ export function Field({ label, error, hint, required, className = '', children }
   )
 }
 
-export function TextField({ label, error, hint, required, className, ...input }) {
+/** A text input with an optional leading icon. Passwords get a reveal button and a Caps Lock hint. */
+export function TextField({ label, error, hint, required, className, icon: Icon, type = 'text', ...input }) {
+  const secret = type === 'password'
+  const [revealed, setRevealed] = useState(false)
+  const [capsLock, setCapsLock] = useState(false)
+  const watchCapsLock = (event) => setCapsLock(Boolean(event.getModifierState?.('CapsLock')))
+
   return (
     <Field label={label} error={error} hint={hint} required={required} className={className}>
-      {(attributes) => <input type="text" {...attributes} {...input} />}
+      {(attributes) => (
+        <>
+          <div className="group relative">
+            <input
+              type={secret && revealed ? 'text' : type}
+              {...attributes}
+              {...input}
+              {...(secret ? { onKeyDown: watchCapsLock, onKeyUp: watchCapsLock } : {})}
+              className={`${attributes.className} ${Icon ? 'pl-10' : ''} ${secret ? 'pr-11' : ''}`}
+            />
+            {Icon && <Icon aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted transition-colors group-focus-within:text-brand-500" />}
+            {secret && (
+              <button
+                type="button" onClick={() => setRevealed((value) => !value)}
+                aria-label={revealed ? 'Hide characters' : 'Show characters'} aria-pressed={revealed}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted transition-colors hover:bg-canvas hover:text-brand-700"
+              >
+                {revealed ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
+              </button>
+            )}
+          </div>
+          {secret && capsLock && <p role="status" className="animate-slide-down text-xs font-semibold text-amber-700">Caps Lock is on</p>}
+        </>
+      )}
     </Field>
   )
 }
@@ -61,5 +91,5 @@ export function SelectField({ label, error, hint, required, className, options, 
 
 export function FormError({ message }) {
   if (!message) return null
-  return <p role="alert" className="rounded-md border border-rose-300 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-900">{message}</p>
+  return <p role="alert" className="animate-shake rounded-lg border border-rose-300 bg-rose-50 px-3 py-2.5 text-sm font-medium text-rose-900">{message}</p>
 }

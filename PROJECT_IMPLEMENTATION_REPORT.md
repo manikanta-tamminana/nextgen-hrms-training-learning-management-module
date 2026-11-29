@@ -147,7 +147,7 @@ The frontend stays in JavaScript: converting to TypeScript was not needed to mee
 | `components/JsonPreview.jsx` | Debug panel showing raw form data |
 | `data/trainingData.json` | Mock data; the app uses the API |
 | `components/{Header,Hero,Footer,FaqAccordion,BackToTop,TrainingForm,TrainingCards}.jsx`, `pages/Home.jsx`, `services/trainingService.js` | Replaced by the new interface |
-| `assets/` (`hero.png`, `react.svg`, `vite.svg`, `meity_logo.svg`, `nic_logo.svg`, two Tripura logos), `public/icons.svg`, `public/tripura_logo.png` | Unused after the redesign; about 2 MB. A 40 KB `emblem.png` replaces the logo |
+| `assets/` (`hero.png`, `react.svg`, `vite.svg`, `meity_logo.svg`, `nic_logo.svg`, two Tripura logos), `public/icons.svg`, `public/tripura_logo.png` | Unused after the redesign; about 2 MB. A smaller `emblem.png` replaces the logo |
 | `App.css`, `src/index.css` | Empty, or replaced by `styles/index.css` |
 | `config/CorsConfig.java` | CORS is configured in `SecurityConfig` |
 | Old `TrainingRecordService`, `TrainingRecordController`, `HrmsApplicationTests`, `application-test.properties` | Rewritten (same class names for the first two) with new tests |
@@ -220,8 +220,8 @@ Most were also moved into `backend/` or `frontend/`.
 * **Filters live in the URL**, so a filtered list can be bookmarked.
 * **Route guards only hide screens.** The server is what enforces access; anyone can edit JavaScript in their own browser.
 * **Accessibility:** labelled fields with linked error text, keyboard-friendly native dialogs, a skip link, status shown by icon and text as well as colour, reduced-motion support. No formal accessibility audit was run.
-* **Charts** are plain HTML and CSS with every value printed, so no chart library is needed.
-* Framer Motion was removed to keep the interface calm and the bundle smaller (about 97 KB of compressed JavaScript).
+* **Charts** (donut, trend line, bars) are hand-written SVG and CSS, so no chart library is needed. Every value is printed, and status legends link to the filtered list.
+* **Motion and interaction** use CSS only: staggered entrances, counting numbers, animated charts, hover effects, a record progress tracker, a password reveal and strength meter, and **quick search** (`Ctrl`/`⌘` + `K`). People who ask their system for reduced motion get a still interface. There is no animation library, and the script is about 105 KB compressed.
 
 ## 12. Database architecture
 

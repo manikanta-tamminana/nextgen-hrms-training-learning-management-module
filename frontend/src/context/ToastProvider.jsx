@@ -8,6 +8,8 @@ const STYLES = {
   info: { icon: Info, className: 'border-brand-100 bg-brand-50 text-brand-900' },
 }
 
+const DURATION = { success: 4500, error: 8000, info: 4500 }
+
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
   const nextId = useRef(0)
@@ -20,7 +22,7 @@ export function ToastProvider({ children }) {
     nextId.current += 1
     const toastId = nextId.current
     setToasts((current) => [...current.slice(-2), { id: toastId, kind, message }])
-    setTimeout(() => dismiss(toastId), kind === 'error' ? 8000 : 4500)
+    setTimeout(() => dismiss(toastId), DURATION[kind])
   }, [dismiss])
 
   const api = useMemo(() => ({
@@ -39,13 +41,15 @@ export function ToastProvider({ children }) {
             <div
               key={toast.id}
               role={toast.kind === 'error' ? 'alert' : 'status'}
-              className={`pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-lg border p-3 text-sm font-medium shadow-lg ${className}`}
+              className={`animate-slide-down pointer-events-auto relative flex w-full max-w-md items-start gap-3 overflow-hidden rounded-xl border p-3.5 text-sm font-semibold shadow-lift ${className}`}
             >
               <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
               <span className="grow">{toast.message}</span>
               <button type="button" onClick={() => dismiss(toast.id)} aria-label="Dismiss notification" className="rounded p-0.5 hover:bg-black/5">
                 <X aria-hidden className="size-4" />
               </button>
+              {/* Shows how long the message will stay. */}
+              <span aria-hidden className="animate-countdown absolute inset-x-0 bottom-0 h-1 bg-current opacity-25" style={{ animationDuration: `${DURATION[toast.kind]}ms` }} />
             </div>
           )
         })}

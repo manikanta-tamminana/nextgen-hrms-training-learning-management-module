@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Bot, MessageCircle, RotateCcw, Send, X } from 'lucide-react'
 import { assistantApi } from '../../api/index.js'
 import { useAuth } from '../../context/auth-context.js'
+import { delay, OPEN_ASSISTANT_EVENT } from '../../utils/motion.js'
 
 const HISTORY_LIMIT = 20
 const MESSAGE_LIMIT = 2000
@@ -27,6 +28,13 @@ export default function AssistantWidget() {
   const log = useRef(null)
   const input = useRef(null)
   const launcher = useRef(null)
+
+  // Other screens (dashboard, quick search) can open the chat.
+  useEffect(() => {
+    const show = () => setOpen(true)
+    window.addEventListener(OPEN_ASSISTANT_EVENT, show)
+    return () => window.removeEventListener(OPEN_ASSISTANT_EVENT, show)
+  }, [])
 
   // Stop an unfinished request when the user signs out.
   useEffect(() => () => pending.current?.abort(), [])
@@ -93,9 +101,10 @@ export default function AssistantWidget() {
     return (
       <button
         ref={launcher} type="button" onClick={() => setOpen(true)}
-        className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-accent-400 p-3.5 text-sm font-bold text-ink shadow-lg hover:bg-accent-500 sm:bottom-5 sm:right-5 sm:px-5 sm:py-3"
+        className="animate-pop group fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-gradient-to-r from-accent-300 to-accent-400 p-4 text-sm font-bold text-brand-950 shadow-xl shadow-accent-500/40 transition-all duration-300 hover:-translate-y-1 hover:scale-105 hover:shadow-2xl sm:bottom-5 sm:right-5 sm:px-5 sm:py-3.5"
       >
-        <MessageCircle aria-hidden className="size-5" /> <span className="sr-only sm:not-sr-only">Ask the assistant</span>
+        <span aria-hidden className="animate-ping-soft pointer-events-none absolute inset-0 rounded-full border-2 border-accent-400" />
+        <MessageCircle aria-hidden className="size-5 transition-transform group-hover:-rotate-12" /> <span className="sr-only sm:not-sr-only">Ask the assistant</span>
       </button>
     )
   }
@@ -104,10 +113,13 @@ export default function AssistantWidget() {
     <section
       role="dialog" aria-label="HRMS assistant"
       onKeyDown={(event) => event.key === 'Escape' && close()}
-      className="fixed inset-x-2 bottom-2 top-2 z-50 flex flex-col overflow-hidden rounded-xl border border-line bg-white shadow-2xl sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(36rem,calc(100vh-2.5rem))] sm:w-[24rem]"
+      className="animate-pop fixed inset-x-2 bottom-2 top-2 z-50 flex origin-bottom-right flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-2xl sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(38rem,calc(100vh-2.5rem))] sm:w-[25rem]"
     >
-      <header className="flex items-center gap-3 bg-brand-900 px-4 py-3 text-white">
-        <Bot aria-hidden className="size-5" />
+      <header className="flex items-center gap-3 bg-gradient-to-r from-brand-950 to-brand-600 px-4 py-3.5 text-white">
+        <span className="relative flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-accent-300 to-accent-400 text-brand-950">
+          <Bot aria-hidden className="size-5" />
+          <span aria-hidden className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-brand-900 bg-emerald-400" />
+        </span>
         <div className="grow leading-tight">
           <h2 className="text-sm font-bold">HRMS assistant</h2>
           <p className="text-xs text-white/70">
@@ -126,20 +138,20 @@ export default function AssistantWidget() {
         {messages.length === 0 && (
           <div className="space-y-2">
             <p className="text-sm text-muted">Ask about training records, modules or how to use the HRMS. Try:</p>
-            {suggestions(isAdmin).map((text) => (
-              <button key={text} type="button" onClick={() => send(text, [])} className="block w-full rounded-lg border border-line bg-white px-3 py-2 text-left text-sm hover:border-brand-500">
+            {suggestions(isAdmin).map((text, index) => (
+              <button key={text} type="button" onClick={() => send(text, [])} style={delay(100 + index * 70)} className="animate-rise block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-left text-sm font-medium shadow-sm transition-all hover:translate-x-1 hover:border-accent-400 hover:shadow-md">
                 {text}
               </button>
             ))}
           </div>
         )}
         {messages.map((message, index) => (
-          <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+          <div key={index} className={`animate-pop flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div
-              className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${
+              className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm ${
                 message.role === 'user'
-                  ? 'bg-brand-700 text-white'
-                  : message.failed ? 'border border-rose-300 bg-rose-50 text-rose-900' : 'border border-line bg-white'
+                  ? 'rounded-br-md bg-gradient-to-br from-brand-600 to-brand-700 text-white'
+                  : message.failed ? 'rounded-bl-md border border-rose-300 bg-rose-50 text-rose-900' : 'rounded-bl-md border border-line bg-white'
               }`}
             >
               {message.notice && <p className="mb-1 text-xs font-semibold text-amber-700">{message.notice}</p>}
@@ -151,7 +163,12 @@ export default function AssistantWidget() {
             </div>
           </div>
         ))}
-        {sending && <p role="status" className="text-xs text-muted">The assistant is thinking…</p>}
+        {sending && (
+          <p role="status" className="animate-pop flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-md border border-line bg-white px-4 py-3">
+            {[0, 1, 2].map((dot) => <span key={dot} aria-hidden className="animate-dot size-2 rounded-full bg-brand-500" style={delay(dot * 150)} />)}
+            <span className="sr-only">The assistant is thinking…</span>
+          </p>
+        )}
       </div>
 
       <form onSubmit={submit} className="border-t border-line p-3">
@@ -163,9 +180,9 @@ export default function AssistantWidget() {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) submit(event)
             }}
             aria-label="Message the assistant" placeholder="Type your question…"
-            className="grow resize-none rounded-md border border-line px-3 py-2 text-sm"
+            className="grow resize-none rounded-xl border border-line px-3 py-2 text-sm transition-all focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15"
           />
-          <button type="submit" disabled={!draft.trim() || sending} aria-label="Send message" className="rounded-md bg-brand-700 p-2.5 text-white disabled:opacity-50">
+          <button type="submit" disabled={!draft.trim() || sending} aria-label="Send message" className="rounded-xl bg-gradient-to-br from-brand-600 to-brand-700 p-3 text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg active:scale-95 disabled:translate-y-0 disabled:opacity-50">
             <Send aria-hidden className="size-4" />
           </button>
         </div>

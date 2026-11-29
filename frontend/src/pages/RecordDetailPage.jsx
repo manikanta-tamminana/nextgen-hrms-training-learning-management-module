@@ -10,6 +10,7 @@ import ConfirmDialog from '../components/ui/ConfirmDialog.jsx'
 import { Card, PageHeader, StatusBadge } from '../components/ui/display.jsx'
 import { AsyncContent } from '../components/ui/feedback.jsx'
 import CertificateForm from '../features/records/CertificateForm.jsx'
+import Progress from '../features/records/Progress.jsx'
 import ReviewForm from '../features/records/ReviewForm.jsx'
 import { saveBlob } from '../utils/download.js'
 import { formatDate } from '../utils/format.js'
@@ -140,7 +141,14 @@ export default function RecordDetailPage() {
   return (
     <>
       <PageHeader title={`Training record #${id}`} actions={<Button to="/records" variant="secondary" icon={ArrowLeft}>All records</Button>} />
-      <AsyncContent state={record}>{(data) => <RecordView record={data} onChange={record.setData} />}</AsyncContent>
+      <AsyncContent state={record}>
+        {(data) => (
+          <>
+            <Progress key={data.displayStatus} record={data} />
+            <RecordView record={data} onChange={record.setData} />
+          </>
+        )}
+      </AsyncContent>
     </>
   )
 }

@@ -8,11 +8,12 @@ import Button from '../components/ui/Button.jsx'
 import { Badge, Card, PageHeader } from '../components/ui/display.jsx'
 import { AsyncContent, EmptyState } from '../components/ui/feedback.jsx'
 import { Pagination, SortableTh, Table, Td, Th } from '../components/ui/table.jsx'
+import Avatar from '../components/ui/Avatar.jsx'
 import EmployeeActions from '../features/employees/EmployeeActions.jsx'
 import EmployeeFormModal from '../features/employees/EmployeeFormModal.jsx'
 import { ACCOUNT_STATUS, ROLE_LABEL } from '../utils/constants.js'
 
-const CONTROL = 'rounded-md border border-line bg-white px-3 py-2 text-sm'
+const CONTROL = 'rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-sm transition-all hover:border-brand-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15'
 
 export default function EmployeesPage() {
   const [params, setParams] = useSearchParams()
@@ -46,7 +47,7 @@ export default function EmployeesPage() {
             <button
               key={value} type="button" aria-pressed={accountStatus === value}
               onClick={() => setParams(value ? { accountStatus: value } : {}, { replace: true })}
-              className={`rounded-md px-3 py-1.5 text-sm font-semibold ${accountStatus === value ? 'bg-brand-700 text-white' : 'text-muted hover:bg-canvas'}`}
+              className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 ${accountStatus === value ? 'bg-gradient-to-r from-brand-700 to-brand-600 text-white shadow-md' : 'text-muted hover:bg-canvas'}`}
             >
               {label}
             </button>
@@ -82,8 +83,13 @@ export default function EmployeesPage() {
                   return (
                     <tr key={employee.employeeId} className="hover:bg-canvas/60">
                       <Td>
-                        <Link to={`/employees/${encodeURIComponent(employee.employeeId)}`} className="font-semibold text-brand-700 hover:underline">{employee.name}</Link>
-                        <span className="block text-xs text-muted">{employee.employeeId}</span>
+                        <span className="flex items-center gap-3">
+                          <Avatar name={employee.name} />
+                          <span>
+                            <Link to={`/employees/${encodeURIComponent(employee.employeeId)}`} className="font-semibold text-brand-700 hover:underline">{employee.name}</Link>
+                            <span className="block text-xs text-muted">{employee.employeeId}</span>
+                          </span>
+                        </span>
                       </Td>
                       <Td>{employee.department ?? '—'}</Td>
                       <Td>{employee.accountStatus === 'ACTIVE' ? ROLE_LABEL[employee.role] : '—'}</Td>

@@ -11,16 +11,19 @@ import { AsyncContent, EmptyState } from '../../components/ui/feedback.jsx'
 import { Pagination, SortableTh, Table, Td, Th } from '../../components/ui/table.jsx'
 import { STATUS } from '../../utils/constants.js'
 import { formatDate } from '../../utils/format.js'
+import { delay } from '../../utils/motion.js'
+import Avatar from '../../components/ui/Avatar.jsx'
 
-const FILTER_CONTROL = 'rounded-md border border-line bg-white px-3 py-2 text-sm'
+const FILTER_CONTROL = 'rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-sm transition-all hover:border-brand-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15'
 const SELECT = `${FILTER_CONTROL} w-full sm:w-auto sm:max-w-[16rem]`
 
 function RecordCards({ records, showEmployee }) {
   return (
     <ul className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3">
-      {records.map((record) => (
-        <li key={record.id}>
-          <Link to={`/records/${record.id}`} className="flex h-full flex-col gap-2 rounded-lg border border-line p-4 hover:border-brand-500 hover:shadow-sm">
+      {records.map((record, index) => (
+        <li key={record.id} className="animate-rise" style={delay(index * 45)}>
+          <Link to={`/records/${record.id}`} className="group relative flex h-full flex-col gap-2 overflow-hidden rounded-xl border border-line p-4 transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-300 hover:shadow-lift">
+            <span aria-hidden className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-accent-400 to-accent-300 transition-transform duration-300 group-hover:scale-x-100" />
             <div className="flex items-start justify-between gap-2">
               <span className="text-xs font-semibold text-muted">#{record.id}</span>
               <StatusBadge status={record.displayStatus} />
@@ -60,8 +63,13 @@ function RecordTable({ records, showEmployee, sort, direction, onSort }) {
         <tr key={record.id} className="hover:bg-canvas/60">
           {showEmployee && (
             <Td>
-              <span className="block font-semibold">{record.employeeName}</span>
-              <span className="block text-xs text-muted">{record.employeeId} · {record.department ?? 'No department'}</span>
+              <span className="flex items-start gap-3">
+                <Avatar name={record.employeeName} size="sm" />
+                <span>
+                  <span className="block font-semibold">{record.employeeName}</span>
+                  <span className="block text-xs text-muted">{record.employeeId} · {record.department ?? 'No department'}</span>
+                </span>
+              </span>
             </Td>
           )}
           <Td>
@@ -93,6 +101,14 @@ export default function RecordList({ fixed = {}, showEmployee, emptyTitle = 'No 
   const [view, setView] = useState('table')
   const [search, setSearch] = useState(params.get('q') ?? '')
   const debouncedSearch = useDebouncedValue(search)
+
+  // Quick search can change the address while this list is open; the box follows it.
+  const addressSearch = params.get('q') ?? ''
+  const [seenSearch, setSeenSearch] = useState(addressSearch)
+  if (addressSearch !== seenSearch) {
+    setSeenSearch(addressSearch)
+    if (addressSearch !== debouncedSearch.trim()) setSearch(addressSearch)
+  }
 
   const options = useAsync(async (signal) => {
     const [modules, departments] = await Promise.all([

@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { CheckCircle2 } from 'lucide-react'
+import { CheckCircle2, IdCard, Lock, ShieldCheck, UserRound } from 'lucide-react'
 import { authApi } from '../api/index.js'
 import { useAuth } from '../context/auth-context.js'
 import { useAsync } from '../hooks/useAsync.js'
 import AuthLayout from '../layouts/AuthLayout.jsx'
 import Button from '../components/ui/Button.jsx'
 import { FormError, SelectField, TextField } from '../components/ui/form.jsx'
+import PasswordStrength from '../components/ui/PasswordStrength.jsx'
 import { EMPLOYEE_ID_PATTERN, passwordError } from '../utils/validation.js'
 
 const EMPTY = { employeeId: '', name: '', departmentId: '', password: '', confirm: '' }
@@ -70,15 +71,16 @@ export default function RegisterPage() {
     <AuthLayout title="Create an account" subtitle="A reporting officer approves new accounts." footer={backToSignIn}>
       <form onSubmit={submit} noValidate className="space-y-4">
         <FormError message={formError ?? departments.error?.message} />
-        <TextField label="Employee ID" name="employeeId" value={values.employeeId} onChange={change} error={errors.employeeId} autoComplete="username" required />
-        <TextField label="Full name" name="name" value={values.name} onChange={change} error={errors.name} autoComplete="name" maxLength={150} required />
+        <TextField label="Employee ID" icon={IdCard} name="employeeId" value={values.employeeId} onChange={change} error={errors.employeeId} autoComplete="username" required />
+        <TextField label="Full name" icon={UserRound} name="name" value={values.name} onChange={change} error={errors.name} autoComplete="name" maxLength={150} required />
         <SelectField
           label="Department" name="departmentId" value={values.departmentId} onChange={change} error={errors.departmentId} required
           placeholder={departments.loading ? 'Loading…' : 'Select department'}
           options={(departments.data ?? []).map((d) => ({ value: d.id, label: d.name }))}
         />
-        <TextField label="Password" name="password" type="password" value={values.password} onChange={change} error={errors.password} hint="At least 8 characters" autoComplete="new-password" required />
-        <TextField label="Confirm password" name="confirm" type="password" value={values.confirm} onChange={change} error={errors.confirm} autoComplete="new-password" required />
+        <TextField label="Password" icon={Lock} name="password" type="password" value={values.password} onChange={change} error={errors.password} hint="At least 8 characters" autoComplete="new-password" required />
+        <PasswordStrength password={values.password} />
+        <TextField label="Confirm password" icon={ShieldCheck} name="confirm" type="password" value={values.confirm} onChange={change} error={errors.confirm} autoComplete="new-password" required />
         <Button type="submit" loading={busy} className="w-full">Submit registration</Button>
       </form>
     </AuthLayout>

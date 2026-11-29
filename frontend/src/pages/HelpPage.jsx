@@ -25,8 +25,8 @@ export default function HelpPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card title="Frequently asked questions" className="lg:col-span-2" bodyClassName="divide-y divide-line">
           {QUESTIONS.map(([question, answer]) => (
-            <details key={question} className="group px-5 py-3">
-              <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
+            <details key={question} className="group px-5 py-3.5 transition-colors hover:bg-brand-50/60 open:bg-brand-50/60">
+              <summary className="text-sm font-semibold transition-colors marker:text-accent-500 group-hover:text-brand-700">{question}</summary>
               <p className="mt-2 text-sm text-muted">{answer}</p>
             </details>
           ))}

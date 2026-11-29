@@ -17,7 +17,7 @@ export default function CatalogPage() {
           <button
             key={s.id} type="button" aria-pressed={s.id === section.id}
             onClick={() => setParams({ tab: s.id }, { replace: true })}
-            className={`rounded-md px-3 py-1.5 text-sm font-semibold ${s.id === section.id ? 'bg-brand-700 text-white' : 'bg-white text-muted hover:text-ink'}`}
+            className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 ${s.id === section.id ? 'bg-gradient-to-r from-brand-700 to-brand-600 text-white shadow-md' : 'bg-white text-muted hover:text-ink'}`}
           >
             {s.title}
           </button>

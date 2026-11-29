@@ -5,6 +5,8 @@ import { useToast } from '../context/toast-context.js'
 import Button from '../components/ui/Button.jsx'
 import { Card, PageHeader } from '../components/ui/display.jsx'
 import { FormError, TextField } from '../components/ui/form.jsx'
+import Avatar from '../components/ui/Avatar.jsx'
+import PasswordStrength from '../components/ui/PasswordStrength.jsx'
 import { ROLE_LABEL } from '../utils/constants.js'
 import { passwordError } from '../utils/validation.js'
 
@@ -46,6 +48,13 @@ export default function ProfilePage() {
       <PageHeader title="My profile" />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card title="Details" className="self-start">
+          <div className="mb-5 flex items-center gap-4">
+            <Avatar name={user.name} size="lg" />
+            <div>
+              <p className="text-lg font-bold">{user.name}</p>
+              <p className="text-sm text-muted">{ROLE_LABEL[user.role]}</p>
+            </div>
+          </div>
           <dl className="space-y-3 text-sm">
             {[['Name', user.name], ['Employee ID', user.employeeId], ['Department', user.department ?? '—'], ['Role', ROLE_LABEL[user.role]]].map(([label, value]) => (
               <div key={label} className="flex justify-between gap-4 border-b border-line pb-2">
@@ -60,6 +69,7 @@ export default function ProfilePage() {
             <FormError message={formError} />
             <TextField label="Current password" name="currentPassword" type="password" autoComplete="current-password" value={values.currentPassword} onChange={change} error={errors.currentPassword} required />
             <TextField label="New password" name="newPassword" type="password" autoComplete="new-password" value={values.newPassword} onChange={change} error={errors.newPassword} hint="At least 8 characters" required />
+            <PasswordStrength password={values.newPassword} />
             <TextField label="Confirm new password" name="confirm" type="password" autoComplete="new-password" value={values.confirm} onChange={change} error={errors.confirm} required />
             <Button type="submit" icon={KeyRound} loading={busy}>Change password</Button>
           </form>
