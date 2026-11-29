@@ -1,0 +1,22 @@
+import { AlertTriangle, CheckCircle2, Clock, Hourglass, XCircle } from 'lucide-react'
+
+export const STATUS = {
+  IN_PROGRESS: { label: 'In progress', tone: 'info', icon: Hourglass, color: 'var(--color-series)' },
+  UNDER_REVIEW: { label: 'Under review', tone: 'warning', icon: Clock, color: 'var(--color-status-warning)' },
+  COMPLETED: { label: 'Completed', tone: 'success', icon: CheckCircle2, color: 'var(--color-status-good)' },
+  REJECTED: { label: 'Rejected', tone: 'danger', icon: XCircle, color: 'var(--color-status-critical)' },
+  EXPIRED: { label: 'Expired', tone: 'serious', icon: AlertTriangle, color: 'var(--color-status-serious)' },
+}
+
+export const ACCOUNT_STATUS = {
+  ACTIVE: { label: 'Active', tone: 'success' },
+  PENDING: { label: 'Pending approval', tone: 'warning' },
+  REJECTED: { label: 'Rejected', tone: 'danger' },
+  DISABLED: { label: 'Disabled', tone: 'neutral' },
+  NO_ACCOUNT: { label: 'No login', tone: 'neutral' },
+}
+
+export const ROLE_LABEL = { ADMIN: 'Reporting officer', USER: 'Employee' }
+
+export const MAX_FILE_BYTES = 5 * 1024 * 1024
+export const ACCEPTED_FILES = '.pdf,.png,.jpg,.jpeg'

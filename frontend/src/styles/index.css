@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/* Design tokens. Components use these names, never raw hex values. */
+@theme {
+  --color-brand-50: #eef4fb;
+  --color-brand-100: #d9e6f6;
+  --color-brand-500: #2a62ad;
+  --color-brand-600: #1f4e91;
+  --color-brand-700: #1a3a6b;
+  --color-brand-900: #12294f;
+  --color-accent-400: #f5a623;
+  --color-accent-500: #d98c0b;
+  --color-canvas: #f4f6fa;
+  --color-line: #dde3ee;
+  --color-ink: #171c2c;
+  --color-muted: #55607a;
+
+  /* Charts: one hue for magnitude; status colours always come with a label. */
+  --color-series: #257de0;
+  --color-status-good: #0a8f20;
+  --color-status-warning: #fbb315;
+  --color-status-serious: #e06f38;
+  --color-status-critical: #dc3c3d;
+
+  --font-sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+dialog {
+  margin: auto;
+}
+
+dialog::backdrop {
+  background: rgb(10 20 40 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

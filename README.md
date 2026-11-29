@@ -1,350 +1,141 @@
-# NextGen HRMS – Training & Learning Management Module
+# NextGen HRMS – Training & Learning Management
 
-## Overview
+A full-stack application for recording employee training, uploading certificates and having a reporting officer verify them, with a built-in assistant that answers questions about the data each person is allowed to see.
 
-The **NextGen HRMS – Training & Learning Management Module** is a full-stack web application developed as part of an HRMS internship project. The module enables employees to manage training records and certification details while providing a foundation for future HRMS functionalities.
+**Stack:** React 19 · Vite · Tailwind CSS 4 · Spring Boot 4 (Java 21) · PostgreSQL 17 · Flyway · Spring Security (JWT) · Claude (optional)
 
-The application follows a modern client-server architecture using **React.js** for the frontend, **Spring Boot** for the backend, and **PostgreSQL** for data persistence.
-
----
+This is an internship / portfolio project. It is not an official government system.
 
 ## Features
 
-### Employee Features
+| Employees | Reporting officers (administrators) |
+|---|---|
+| Register and wait for approval | Approve or reject registrations, reset or disable logins |
+| Record training as *In progress* or *Completed* | See all records, search, filter, sort |
+| Upload a certificate (PDF, PNG, JPEG, 5 MB) | Download certificates; approve them or mark them invalid with a reason |
+| Follow the status, correct a rejected certificate | Manage departments, modules, training types and instructors |
+| Personal dashboard | Organisation dashboard |
+| Ask the assistant about their own records | Ask the assistant about all records |
 
-* Submit training records
-* Upload training certificate details
-* Track training status
-* View submitted training information
-* Search and filter training records
-
-### Training Management Features
-
-* Training module management
-* Employee training tracking
-* Certificate record management
-* Status monitoring (Completed, In Progress, Under Review, Expired)
-* Department-wise training organization
-
-### System Features
-
-* REST API Integration
-* PostgreSQL Database Integration
-* Responsive User Interface
-* Real-time Data Fetching
-* Form Validation
-* Dynamic Search & Filtering
-* Grid and Table View Support
-
----
-
-## Tech Stack
-
-### Frontend
-
-* React.js
-* Vite
-* JavaScript (ES6+)
-* Tailwind CSS
-* Framer Motion
-* Lucide React Icons
-
-### Backend
-
-* Spring Boot 4
-* Java 21
-* Spring Data JPA
-* REST APIs
-
-### Database
-
-* PostgreSQL
-
-### Development Tools
-
-* Git
-* GitHub
-* VS Code
-* Maven
-* Postman
-
-## Local configuration and setup
-
-Copy `.env.example` values into your shell or IDE run configuration. Spring Boot does not load `.env` files automatically; export the `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `FRONTEND_ORIGIN`, and `FILE_UPLOAD_DIR` variables before starting the backend. Keep the real values in a local, untracked `.env` file or your deployment secret store. The frontend reads `VITE_API_BASE_URL` at build time.
-
-Create a PostgreSQL database named `hrms` (or update `DB_URL`), then start the backend from the repository root with `mvn spring-boot:run`. Start the frontend with `npm install` and `npm run dev`; run its production build with `npm run build` and lint with `npm run lint`. Backend tests run with `mvn test`.
-
-Certificate uploads accept PDF, PNG, and JPEG files up to 5 MB. Files are written under `FILE_UPLOAD_DIR` using generated filenames. The current REST API has no authentication or authorization; certificate and employee data endpoints must only be exposed in a trusted development environment until access control is implemented.
-
----
-
-## System Architecture
+Record statuses:
 
 ```text
-React Frontend
-       │
-       ▼
-Spring Boot REST APIs
-       │
-       ▼
-PostgreSQL Database
+In progress ──submit certificate──▶ Under review ──approve──▶ Completed ──expiry date passes──▶ Expired
+                                        ▲    └──mark invalid──▶ Rejected
+                                        └──────submit corrected certificate──────┘
 ```
 
----
-
-## Implemented REST APIs
-
-### Fetch All Training Records
-
-```http
-GET /api/certificates/all
-```
-
-Returns all available training records.
-
----
-
-### Save Training Record
-
-```http
-POST /api/certificates/save
-```
-
-Stores employee training information and certificate details.
-
----
-
-### Get Employee Training Records
-
-```http
-GET /api/certificates/employee/{employeeId}
-```
-
-Fetches training records for a specific employee.
-
----
-
-### Download Certificate
-
-```http
-GET /api/certificates/download/{recordId}
-```
-
-Downloads or previews a stored certificate document.
-
----
-
-## Database Design
-
-### Entities
-
-#### Employee
-
-* Employee ID
-* Employee Name
-* Department
-
-#### Department
-
-* Department ID
-* Department Name
-
-#### Training Module
-
-* Module ID
-* Module Name
-* Training Type
-
-#### Training Record
-
-* Record ID
-* Employee Reference
-* Module Reference
-* Certificate Number
-* Instructor Name
-* Issue Date
-* Status
-* Remarks
-* Uploaded Certificate Details
-
----
-
-## Project Structure
+## Project layout
 
 ```text
-src
-│
-├── assets
-│   ├── hero.png
-│   ├── meity_logo.svg
-│   ├── nic_logo.svg
-│   ├── tripura_logo.png
-│   └── tripura_logo.svg
-│
-├── components
-│   ├── BackToTop.jsx
-│   ├── FaqAccordion.jsx
-│   ├── Footer.jsx
-│   ├── Header.jsx
-│   ├── Hero.jsx
-│   ├── JsonPreview.jsx
-│   ├── TrainingCards.jsx
-│   └── TrainingForm.jsx
-│
-├── data
-│   └── trainingData.json
-│
-├── pages
-│   └── Home.jsx
-│
-├── services
-│   └── trainingService.js
-│
-├── App.jsx
-├── App.css
-├── index.css
-└── main.jsx
-
-Backend
-│
-├── controller
-│   └── TrainingRecordController.java
-│
-├── entity
-│   ├── Department.java
-│   ├── Employee.java
-│   ├── TrainingModule.java
-│   └── TrainingRecord.java
-│
-├── repository
-│   ├── DepartmentRepository.java
-│   ├── EmployeeRepository.java
-│   ├── TrainingModuleRepository.java
-│   └── TrainingRecordRepository.java
-│
-├── service
-│   └── TrainingRecordService.java
-│
-└── HrmsApplication.java
+backend/    Spring Boot API        (controller → service → repository)
+frontend/   React single-page app  (pages, features, components, api)
+docs/       Phase 0 audit of the original project
+scripts/    run-backend.sh
+docker-compose.yml, .env.example
+PROJECT_IMPLEMENTATION_REPORT.md   how and why it is built this way
 ```
 
----
+## Quick start (local)
 
-## Setup Instructions
-
-### Clone Repository
+Requirements: JDK 21, Node.js 22 or newer, PostgreSQL 15 or newer.
 
 ```bash
-git clone https://github.com/manikanta-tamminana/Training_Module_of_NextGen_HRMS.git
-cd Training_Module_of_NextGen_HRMS
-```
+# 1. Database (new installation)
+createuser --pwprompt hrms_user
+createdb --owner hrms_user hrms
 
----
+# 2. Settings
+cp .env.example .env          # set DB_USERNAME, DB_PASSWORD, JWT_SECRET, ADMIN_BOOTSTRAP_*
 
-### Frontend Setup
+# 3. API on http://localhost:8080
+export JAVA_HOME=/path/to/jdk-21     # macOS Homebrew: /opt/homebrew/opt/openjdk@21
+./scripts/run-backend.sh
 
-Install dependencies:
-
-```bash
-npm install
-```
-
-Run development server:
-
-```bash
+# 4. Web app on http://localhost:5173 (second terminal)
+cd frontend
+npm ci
 npm run dev
 ```
 
-Frontend runs at:
+Sign in with the administrator ID and password you put in `.env`. Then add at least one instructor under **Training catalog**; employees need one to create a record.
 
-```text
-http://localhost:5173
-```
+### Try it with sample data
 
----
-
-### Backend Setup
-
-Configure PostgreSQL database credentials inside:
-
-```text
-src/main/resources/application.properties
-```
-
-Run backend:
+Use an empty database and add these to `.env`:
 
 ```bash
-./mvnw spring-boot:run
+SPRING_PROFILES_ACTIVE=demo
+DEMO_PASSWORD=pick-a-demo-password
 ```
 
-Backend runs at:
+Accounts: `DEMO-ADMIN` (reporting officer), `DEMO-101` to `DEMO-104` (employees), `DEMO-105` (awaiting approval). All use `DEMO_PASSWORD`. All names and records are fictional.
 
-```text
-http://localhost:8080
+## Upgrading an existing database
+
+Flyway upgrades databases created by the earlier prototypes automatically on first start. Rows are kept; old columns are left in place.
+
+1. Back up first: `pg_dump -d hrms -Fc -f hrms-backup.dump`
+2. Set `DB_USERNAME` to the **owner of the existing tables** (the upgrade alters them). Check with `psql -d hrms -c '\dt'`.
+3. Start the backend.
+
+An existing administrator keeps their password. If it was ever a default or shared password, change it on the **My profile** page. If nobody knows it:
+
+```sql
+UPDATE employee SET account_status = 'DISABLED' WHERE employee_id = '<admin-employee-id>';
 ```
 
----
+then set `ADMIN_BOOTSTRAP_ID` to that ID with a new `ADMIN_BOOTSTRAP_PASSWORD`, and restart.
 
-## Current Progress
+## Run with Docker
 
-### Completed
+```bash
+cp .env.example .env     # set DB_PASSWORD, JWT_SECRET, ADMIN_BOOTSTRAP_ID, ADMIN_BOOTSTRAP_PASSWORD
+docker compose up --build
+```
 
-* React Frontend Development
-* Spring Boot Backend Development
-* PostgreSQL Integration
-* REST API Integration
-* Training Submission Form
-* Dynamic Record Fetching
-* Employee & Training Data Modeling
-* Search Functionality
-* Status Filtering
-* Responsive UI
-* Training Record Persistence
+Open <http://localhost:8081>. The database and certificates live in named volumes. The port is bound to this machine only; put a TLS proxy in front before exposing it.
 
-### In Progress
+## Configuration
 
-* Record Deletion API
-* Enhanced Validation
-* Role-Based Access Control
-* Authentication & Authorization
+Everything is set through environment variables; see [.env.example](.env.example). The important ones:
 
----
+| Variable | Purpose |
+|---|---|
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | PostgreSQL connection |
+| `JWT_SECRET` | Signs sign-in tokens, 32+ characters. Required in the `prod` profile |
+| `ADMIN_BOOTSTRAP_ID`, `ADMIN_BOOTSTRAP_PASSWORD` | First administrator, used only while none exists |
+| `FRONTEND_ORIGIN` | Browser origin allowed by CORS |
+| `FILE_UPLOAD_DIR` | Where certificates are stored (relative to `backend/`) |
+| `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_EFFORT` | Assistant |
+| `API_DOCS_ENABLED=true` | Swagger UI at `/swagger-ui.html` |
 
-## Future Enhancements
+## The assistant
 
-* User Authentication
-* Role-Based Access Control
-* Employee Dashboard
-* Analytics & Reporting
-* Certificate File Management
-* Leave Management Module
-* Attendance Management Module
-* Performance Management Module
-* Notification System
+Without an API key it runs in **basic mode**: keyword matching over the same data, clearly labelled in the chat window. To use Claude, put a key in `.env` and restart:
 
----
+```bash
+AI_API_KEY=your-key
+AI_MODEL=claude-opus-5-5
+```
 
-## Learning Outcomes
+In AI mode, questions and the data needed to answer them are sent to the provider. The assistant can only read, and only what the signed-in user may see.
 
-Through this project, the following concepts were implemented and practiced:
+> The Claude integration is tested against a local stand-in for the API. It has **not** been tested against the live service.
 
-* React Components & Props
-* State Management using useState
-* React Hooks
-* REST API Integration
-* Spring Boot Development
-* JPA & Hibernate
-* PostgreSQL Database Design
-* Full Stack Application Development
-* Git & GitHub Workflow
+## Tests
 
----
+```bash
+cd backend && ./mvnw verify       # 40 tests on a throw-away embedded PostgreSQL
+cd frontend && npm run lint && npm test && npm run build    # 22 tests
+```
+
+## Security notes
+
+BCrypt password hashes, signed expiring tokens re-checked against the database on every request, role and ownership checks on the server, rate limits on sign-in, registration and chat, content-based file validation, and no secrets in the code. Details and known limits are in the [implementation report](PROJECT_IMPLEMENTATION_REPORT.md#13-authentication-and-security).
 
 ## Author
 
-**Manikanta Tamminana**
+**Manikanta Tamminana** · [github.com/manikanta-tamminana](https://github.com/manikanta-tamminana)
 
-Intern – NextGen HRMS Project
-
-GitHub:
-https://github.com/manikanta-tamminana
+The sign-in, approval and review workflow builds on earlier prototypes of this module and their contributors.

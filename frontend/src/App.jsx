@@ -1,0 +1,53 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { AuthProvider } from './context/AuthProvider.jsx'
+import { ToastProvider } from './context/ToastProvider.jsx'
+import { RequireAdmin, RequireAuth } from './components/RouteGuards.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
+import AppLayout from './layouts/AppLayout.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import RegisterPage from './pages/RegisterPage.jsx'
+import DashboardPage from './pages/DashboardPage.jsx'
+import RecordsPage from './pages/RecordsPage.jsx'
+import RecordFormPage from './pages/RecordFormPage.jsx'
+import RecordDetailPage from './pages/RecordDetailPage.jsx'
+import ReviewQueuePage from './pages/ReviewQueuePage.jsx'
+import EmployeesPage from './pages/EmployeesPage.jsx'
+import EmployeeDetailPage from './pages/EmployeeDetailPage.jsx'
+import CatalogPage from './pages/CatalogPage.jsx'
+import HelpPage from './pages/HelpPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <ToastProvider>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route element={<RequireAuth />}>
+              <Route element={<AppLayout />}>
+                <Route index element={<DashboardPage />} />
+                <Route path="records" element={<RecordsPage />} />
+                <Route path="records/new" element={<RecordFormPage />} />
+                <Route path="records/:id" element={<RecordDetailPage />} />
+                <Route path="records/:id/edit" element={<RecordFormPage />} />
+                <Route path="catalog" element={<CatalogPage />} />
+                <Route path="help" element={<HelpPage />} />
+                <Route path="profile" element={<ProfilePage />} />
+                <Route element={<RequireAdmin />}>
+                  <Route path="review" element={<ReviewQueuePage />} />
+                  <Route path="employees" element={<EmployeesPage />} />
+                  <Route path="employees/:employeeId" element={<EmployeeDetailPage />} />
+                </Route>
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+            </Route>
+            <Route path="*" element={<Navigate to="/login" replace />} />
+          </Routes>
+        </AuthProvider>
+      </ToastProvider>
+    </ErrorBoundary>
+  )
+}
