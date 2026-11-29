@@ -2,6 +2,18 @@
 
 Dates and entries follow the Git history.
 
+## 30 November 2026 – Release audit
+
+### Added
+* Tests for successful catalog changes, deletions, rule changes and roadmap re-reading, and for the sign-in page.
+* CI starts the Docker Compose stack, runs the browser checks, recreates the backend and stops the AI service.
+
+### Fixed
+* Docker Compose now passes the sign-in limit and AI time and size limits from `.env` to the services.
+
+### Changed
+* Newer versions of the CI actions; `.claude/` is ignored by Git.
+
 ## 29 November 2026 – Finalisation
 
 ### Changed

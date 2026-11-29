@@ -1,6 +1,6 @@
 # AI Architecture Audit
 
-NextGen HRMS – Training and Learning Management Module. Last updated 29 November 2026. Detail is in the [implementation report](../PROJECT_IMPLEMENTATION_REPORT.md).
+NextGen HRMS – Training and Learning Management Module. Last updated 30 November 2026. Detail is in the [implementation report](../PROJECT_IMPLEMENTATION_REPORT.md).
 
 ## 1. State at the first AI audit (commit `94ff38c`)
 
@@ -29,7 +29,8 @@ NextGen HRMS – Training and Learning Management Module. Last updated 29 Novemb
 | Document retrieval (RAG) | Missing, by decision | No documents |
 | Screens for skill gaps, prerequisites and the assistant | Implemented and verified | Frontend tests, browser checks in Chrome |
 | Screens for recommendations, roadmaps, insights, history, AI usage | **Missing** | API contract provided |
-| Public deployment, CI run | Not done | Images build; containers of the current version not started |
+| Docker Compose and CI | Implemented and verified with the mock provider | Local stack; CI workflow |
+| Public deployment | Not done | – |
 
 ## 3. Previously reported defects, checked individually
 
@@ -91,4 +92,4 @@ Not built: no approved training documents exist, certificates must not be indexe
 
 ## 7. Evidence and its limits
 
-184 backend, 53 AI service and 120 frontend tests pass, and the browser journey passes with the mock provider and with no model. The full chain was exercised earlier with the Claude provider against a local stand-in and in Docker Compose; those two runs were not repeated for the current version. Recommendation relevance on 15 invented, developer-labelled cases: first choice 13 of 15, top-three precision 0.98. **None of this shows how good a live model's text is**, and nothing here shows production readiness.
+189 backend, 53 AI service and 123 frontend tests pass, and the browser journey passes with the mock provider and with no model. The full chain was exercised earlier with the Claude provider against a local stand-in and in Docker Compose; those two runs were not repeated for the current version. Recommendation relevance on 15 invented, developer-labelled cases: first choice 13 of 15, top-three precision 0.98. **None of this shows how good a live model's text is**, and nothing here shows production readiness.

@@ -22,5 +22,6 @@ logs/
 .vscode/*
 !.vscode/extensions.json
 .idea/
+.claude/
 *.iml
 *.sw?

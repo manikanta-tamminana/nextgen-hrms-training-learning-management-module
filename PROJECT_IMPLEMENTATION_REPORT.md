@@ -1,7 +1,7 @@
 # Project Implementation Report
 
 **NextGen HRMS – Training and Learning Management Module**
-Last updated 29 November 2026
+Last updated 30 November 2026
 
 This report explains what the project was, what it is now, how each part works and why it was built that way. It began during an HRMS internship associated with NIC, Tripura State Centre; it is not an official government system. Which requirement belongs to which period is set out in [requirement traceability](docs/REQUIREMENT_TRACEABILITY.md).
 
@@ -9,11 +9,11 @@ This report explains what the project was, what it is now, how each part works a
 
 | Area | State |
 |---|---|
-| Backend | 184 tests pass on a throw-away PostgreSQL |
+| Backend | 189 tests pass on a throw-away PostgreSQL |
 | AI service | 53 tests pass, using a local stand-in for the model API |
 | Model integration | **Never run against a live model** (no API key was available) |
-| Frontend | 120 tests, lint and build pass; browser checks in Chrome pass |
-| Docker Compose | An earlier version was checked end to end. For the current version the images build, but containers could not be started |
+| Frontend | 123 tests, lint and build pass; browser checks in Chrome pass |
+| Docker Compose | Checked end to end with the mock AI provider; CI repeats this on every push to `main` |
 | Screens | Redesigned. **No screens** yet for recommendations, roadmaps, workforce insights, history or AI usage (section 15) |
 | Production use | None. This is a portfolio project, not an official government system |
 
@@ -350,6 +350,8 @@ The assistant and AI usage are described in sections 22–24.
 
 A React app: `api/` (one client and endpoint functions), `context/`, `hooks/`, `layouts/`, `pages/`, `features/`, `components/`, `styles/`, SVG charts. Route guards only hide screens; the server enforces access. It talks to the backend only through `/api` with the user's token.
 
+**Sign-in page:** it carries no emblem; registration, the sidebar and the loading indicator do. Its footer links to password help and registration; Contact Us, Terms of Use and About This Website say "Not available yet" (`signin.test.jsx`).
+
 **How it was built:** the interface was redesigned in a separate work stream around supplied reference designs, then connected and checked against the real backend. It follows the references closely in layout and style; it is not a pixel-exact copy. `contracts.test.js` compares every API function with `docs/openapi.json`, and `e2e/` drives the screens in Chrome.
 
 | Backend feature | Screen |
@@ -670,26 +672,28 @@ The two misses are real trade-offs of the formula:
 | Rate limits | Sign-in, registration, password, chat, generation |
 | Secrets | Environment only; the AI secret must differ from the sign-in secret; examples are placeholders |
 | Errors and logs | No internals returned; no bodies, passwords or model text logged |
-| Dependencies | Java and Python runtime packages checked against OSV: two advisories found and fixed; `npm audit` reported none |
+| Dependencies | Two advisories found earlier were fixed. On 30 November 2026 OSV reported none for 221 Java and Python packages (including test packages), and `npm audit` none |
 | Containers | Unprivileged users; AI container read-only, no extra capabilities, no published port |
 
 **Recommended for the repository owner:** enable secret scanning and branch protection. See also section 38.
 
 ## 29. Testing performed and results
 
-Run on 29 November 2026 on a clean copy of the code.
+Run on 29 and 30 November 2026.
 
 | Check | Result |
 |---|---|
-| `./mvnw clean verify` | **184 / 184** |
+| `./mvnw clean verify` | **189 / 189** |
 | `uv run pytest` (AI service) | **53 / 53** |
 | `ruff check --select F,E9,B --ignore B008 app tests` | passes |
-| `npm test` (frontend) | **120 / 120** |
+| `npm test` (frontend) | **123 / 123** |
 | `npm run lint`, `npm run build` | pass |
 | `npm audit` (frontend and browser checks) | no advisories reported |
 | Browser journey, mock AI provider, with database checks | **23 / 23** |
 | Browser journey, no model (basic mode) | **23 / 23** |
 | Every page, both roles, 390 / 768 / 1440 px, keyboard | **10 / 10** |
+| Docker Compose, new database, mock AI provider | containers healthy; journey 23 / 23, pages 10 / 10 |
+| README setup on a fresh clone with a new database role | API, web app and AI service started; first officer signed in |
 | New database `V1`–`V11`; upgrade of a copy of an existing pre-Flyway database | pass; rows kept, original untouched |
 | Upgrade of old schemas, including rows that break newer rules | `LegacyMigrationTest` |
 | Build and tests from a folder whose name contains spaces | pass |
@@ -697,14 +701,16 @@ Run on 29 November 2026 on a clean copy of the code.
 | Java test group | Tests |
 |---|---|
 | Accounts, authorization, API surface | 29 |
-| Records, officer records, assignments, skills, gaps, prerequisites, database rules, upgrades | 75 |
+| Records, officer records, catalog changes, assignments, skills, gaps, prerequisites, database rules, upgrades | 80 |
 | Assistant (basic mode, direct provider, daily limit) | 18 |
 | Recommendations, roadmaps, workforce, audit and privacy, AI service integration | 35 |
 | Planning rules, evaluation, contracts, grounding | 27 |
 
-**Earlier checks, not repeated for the current version:** Spring Boot → AI service → stand-in model API (56 / 56), the same with the mock provider (56 / 56), the full stack in Docker Compose through nginx (57 / 57), and stopping and restarting the AI service in Docker. The automated Java and Python tests for these paths were run.
+`ApiSurfaceTest` checks who may call each of the 93 operations and sends them unexpected input. `CatalogChangeTest` covers successful changes and deletions.
 
-**Not tested:** a live model, containers of the current version, load or performance, penetration testing, browsers other than Chrome, screen readers, the CI workflow (it runs only after a push), Linux on x86 hardware.
+**Earlier checks, not repeated:** Spring Boot → AI service (Claude provider) → stand-in model API, end to end (56 / 56). The automated Java and Python tests for that path were run.
+
+**Not tested:** a live model, upgrading an existing database inside Docker, load or performance, penetration testing, browsers other than Chrome, screen readers.
 
 ## 30. Environment variables
 
@@ -802,7 +808,7 @@ Services: `db`, `backend`, `ai`, `web`. Only `web` is published, and only on thi
 5. Back up the database and the certificate volume, and practise restoring.
 6. For AI: add the key, set prices and a token budget, set a spending limit with the provider, and confirm you may send this data to it.
 
-Run **one** backend instance: rate limits, background jobs and startup recovery assume it. CI tests all three parts and deploys nothing. This setup has not been deployed to a public server, and the containers of the current version have not been started (section 29).
+Run **one** backend instance: rate limits, background jobs and startup recovery assume it. CI tests all three parts and deploys nothing. This setup has not been deployed to a public server.
 
 ## 38. Known limitations
 
@@ -820,7 +826,9 @@ Run **one** backend instance: rate limits, background jobs and startup recovery 
 * Officers approve or reject recommendations and roadmaps; they cannot edit them.
 * No email, self-service password reset, multi-factor sign-in or refresh tokens.
 * No malware scanning; certificates are on local disk.
-* The latest `frontend/nginx.conf` changes have not been run in a container.
+* In the sign-in footer, Contact Us, Terms of Use and About This Website have no pages yet.
+* Some foreign keys have no index of their own. At much larger volumes, add indexes where queries need them.
+* A database upgraded from the first version keeps an extra unique constraint on course names; it changes no behaviour.
 * An officer may enter a record and approve its certificate: both are audited, but no second person is required.
 * The officer’s employee list on the new-record form shows the first 100 staff.
 * The floating assistant button can cover content at some scroll positions.

@@ -50,6 +50,10 @@ services:
       AI_EFFORT: ${AI_EFFORT-medium}
       AI_BASE_URL: ${AI_BASE_URL:-}
       AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-100}
+      AI_TIMEOUT: ${AI_TIMEOUT:-60s}
+      AI_SERVICE_TIMEOUT: ${AI_SERVICE_TIMEOUT:-70s}
+      AI_ASSISTANT_TIME_BUDGET: ${AI_ASSISTANT_TIME_BUDGET:-90s}
+      LOGIN_LIMIT_PER_MINUTE: ${LOGIN_LIMIT_PER_MINUTE:-30}
       # Inside Compose the service is reached by name, whatever .env says for local runs.
       AI_SERVICE_URL: http://ai:8000
       AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:-}
@@ -78,6 +82,9 @@ services:
       AI_MODEL: ${AI_MODEL:-claude-opus-5-5}
       AI_EFFORT: ${AI_EFFORT-medium}
       AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-30}
+      AI_MAX_RETRIES: ${AI_MAX_RETRIES:-1}
+      AI_MAX_OUTPUT_TOKENS: ${AI_MAX_OUTPUT_TOKENS:-16000}
     read_only: true
     tmpfs:
       - /tmp

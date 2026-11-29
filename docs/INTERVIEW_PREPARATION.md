@@ -16,7 +16,7 @@ Design questions and answers about NextGen HRMS – Training and Learning Manage
 >
 > The model sits behind a stateless FastAPI service with no database access. Spring Boot sends it only what is needed, receives structured JSON, and rejects unknown course IDs, new numbers and links. If it is down, everything calculated still works.
 >
-> It has 184 Java, 53 Python and 120 frontend tests, and browser checks. It has not been run against a live model or real users.
+> It has 189 Java, 53 Python and 123 frontend tests, and browser checks. It has not been run against a live model or real users.
 
 ## 3. Architecture
 
@@ -175,11 +175,11 @@ RAG is **not** implemented. **Why?** No approved documents; certificates are pri
 
 ## 15. Testing and security questions
 
-**What gave you most confidence?** Comparing application totals with separate SQL; tests that fail when a safeguard is removed; a full chain with stand-ins; running in Docker with the AI service stopped.
+**What gave you most confidence?** Comparing application totals with separate SQL; tests that fail when a safeguard is removed; a full chain with stand-ins; running in Docker and with the AI service stopped.
 
 **Name a bug or weakness you found.** A certificate could be replaced between review and approval; strangers could lock an account; the basic assistant answered the wrong question; instructor emails reached all users. Each now has a fix and a test.
 
-**What is not tested?** A live model, containers of the current version, load, penetration, other browsers, screen readers, CI on GitHub.
+**What is not tested?** A live model, load, penetration, other browsers and screen readers.
 
 ## 16. Trade-off questions
 

@@ -36,7 +36,7 @@ What was part of the first version, what was added later and what is still missi
 | **Assistant** with 16 permission-checked, read-only tools | Model, or keyword-based basic mode |
 | AI limits, usage and cost estimates; audit history | Application rules |
 
-**Screens:** the web app covers accounts, records, certificate review, the catalog, skills, skill-gap analytics, prerequisites, assignments and the assistant. Recommendations, roadmaps, workforce insights, record history, audit events and AI usage **have no screens yet**: use the API ([contract](docs/FRONTEND_API_INTEGRATION.md)). The assistant can read saved recommendations and roadmaps but cannot create them.
+**Screens:** the web app covers accounts, records, certificate review, the catalog, skills, skill-gap analytics, prerequisites, assignments and the assistant. Recommendations, roadmaps, workforce insights, record history, audit events and AI usage **have no screens yet**: use the API ([contract](docs/FRONTEND_API_INTEGRATION.md)). The assistant can read saved recommendations and roadmaps but cannot create them. In the sign-in footer, **Contact Us**, **Terms of Use** and **About This Website** have no pages yet and say "Not available yet".
 
 > **Model status:** the AI features are tested against local stand-ins for the model API. They have **not** been run against a live model.
 
@@ -113,8 +113,8 @@ docker-compose.yml, .env.example, .github/workflows/ci.yml
 ## Installation
 
 ```bash
-git clone <repository address>
-cd <repository folder>
+git clone https://github.com/manikanta-tamminana/nextgen-hrms-training-learning-management-module.git
+cd nextgen-hrms-training-learning-management-module
 cp .env.example .env          # settings; .env is ignored by Git
 (cd frontend && npm ci)       # frontend packages
 ```
@@ -188,14 +188,14 @@ docker compose up --build
 
 Open <http://localhost:8081>. Only the web server is published, on this machine only; put an HTTPS proxy in front before exposing it.
 
-> **Verification status:** an earlier version of this setup was checked end to end. For the current version the images build, but the containers could not be started on the development machine, so it has not been verified.
+> **Verification status:** checked locally on 29 November 2026 with fictional data and the mock AI provider: all four containers healthy, browser journey 23/23, page checks 10/10. The [CI workflow](.github/workflows/ci.yml) repeats this on every push to `main`. It has not been run with a live model or on a public server.
 
 ## Testing
 
 ```bash
-cd backend && ./mvnw verify                  # 184 tests on a throw-away PostgreSQL
+cd backend && ./mvnw verify                  # 189 tests on a throw-away PostgreSQL
 cd ai-service && uv run pytest               # 53 tests, no key needed
-cd frontend && npm run lint && npm test && npm run build    # 120 tests
+cd frontend && npm run lint && npm test && npm run build    # 123 tests
 ```
 
 Browser checks against a running demo installation are described in [e2e/README.md](e2e/README.md): a 23-step journey and a check of every page for both roles at three screen widths.

@@ -1,6 +1,6 @@
 # Requirement traceability
 
-Checked on 29 November 2026.
+Checked on 30 November 2026.
 
 ## Sources and how to read this
 
@@ -31,20 +31,20 @@ Test names are Java classes in `backend/src/test/java/com/MyNicProject/hrms/` un
 | # | Requirement (source) | Origin | Implementation: main files and endpoints | Verification | Result and gap |
 |---|---|---|---|---|---|
 | 1 | Employee management (L); employee data model (R) | Partly first | `EmployeeService`, `EmployeeController`; `/api/employees/*`; `EmployeesPage`, `EmployeeDetailPage` | `AuthenticationTest`, `AuthorizationTest`, journey | **Pass.** June had the entity only; records created employees as a side effect |
-| 2 | Department management and department-wise organisation (L, R) | Partly first | `CatalogService`; `/api/departments`; catalog screen | `ApiSurfaceTest`, `DatabaseConstraintTest`, journey | **Pass.** June created departments from form text |
+| 2 | Department management and department-wise organisation (L, R) | Partly first | `CatalogService`; `/api/departments`; catalog screen | `CatalogChangeTest`, `ApiSurfaceTest`, journey | **Pass.** June created departments from form text |
 | 3 | Training records: submit, view (L, R) | First version | `TrainingRecordService`, `TrainingRecordController`; `/api/training-records`; records screens | `TrainingRecordWorkflowTest`, `app.test.jsx`, journey | **Pass** |
 | 4 | Search and filter records (R) | First version | Query parameters of `/api/training-records`; `RecordsPage` | `TrainingRecordWorkflowTest`, journey | **Pass** |
 | 5 | Grid and table views (R) | First version | `RecordsPage` and record components | `redesign.test.jsx`, page checks | **Pass** |
-| 6 | Training types (L); type as a text field (R) | Partly first | `training_type` table; `/api/training-types`; catalog screen | `ApiSurfaceTest`, journey | **Pass** |
-| 7 | Training modules (L, R) | Partly first | `training_module`; `/api/training-modules`; catalog screen | `ModulePrerequisiteTest`, journey | **Pass.** June created modules from form text |
-| 8 | Instructor management (L); instructor name as text (R) | Partly first | `instructor` table; `/api/instructors`; catalog screen | `AuditAndPrivacyTest`, `ApiSurfaceTest`, journey | **Pass** |
+| 6 | Training types (L); type as a text field (R) | Partly first | `training_type` table; `/api/training-types`; catalog screen | `CatalogChangeTest`, journey | **Pass** |
+| 7 | Training modules (L, R) | Partly first | `training_module`; `/api/training-modules`; catalog screen | `CatalogChangeTest`, `ModulePrerequisiteTest`, journey | **Pass.** June created modules from form text |
+| 8 | Instructor management (L); instructor name as text (R) | Partly first | `instructor` table; `/api/instructors`; catalog screen | `CatalogChangeTest`, `AuditAndPrivacyTest`, journey | **Pass** |
 | 9 | Status monitoring (L, R) | First version | `TrainingStatus`, `ApprovalStatus`, derived labels including *Expired* | `TrainingRecordWorkflowTest`, `utils.test.js` | **Pass.** June stored four statuses typed by the user; "Under review" and "Expired" are now derived from the approval and the dates |
 | 10 | Certificate management: upload and download (L, R) | First version | `CertificateStorage`; `POST /api/training-records/{id}/certificate`, `GET …/certificate` | `TrainingRecordWorkflowTest`, journey | **Pass** |
 | 11 | Certificate management: verification by a reporting officer (L; described in R `8c7a5d3`) | Later | `POST /api/training-records/{id}/review`; review queue | `TrainingRecordWorkflowTest`, journey | **Pass** |
 | 12 | Administrative training-record creation and management (L) | Later | `employeeId` on `POST /api/training-records`; `created_by` (migration V11); officer controls on record screens | `OfficerRecordTest`, `officer-records.test.jsx`, journey | **Pass.** Added 29 November 2026. See the note below |
 | 13 | Employee-facing functionality (L, R) | First version | Dashboard, records, my training, my skills, profile | `app.test.jsx`, journey, page checks | **Pass** |
 | 14 | Database schema and relationships (L, R) | First version | Flyway `V1`–`V11` | `LegacyMigrationTest`, `DatabaseConstraintTest`, upgrade of a copy of an existing database | **Pass** |
-| 15 | REST API (L, R) | First version | 93 operations in [openapi.json](openapi.json) | `ApiSurfaceTest` | **Pass.** The June paths under `/api/certificates` were replaced |
+| 15 | REST API (L, R) | First version | 93 operations in [openapi.json](openapi.json) | `ApiSurfaceTest`, `CatalogChangeTest` and the other Java tests | **Pass.** The June paths under `/api/certificates` were replaced |
 | 16 | React integration with the API (L, R) | First version | `frontend/src/api/` | `contracts.test.js`, journey | **Pass** for the screens that exist |
 | 17 | PostgreSQL persistence (L, R) | First version | Spring Data JPA repositories | All integration tests run on real PostgreSQL | **Pass** |
 | 18 | Form validation (R) | First version | Bean validation, service rules, database constraints | `ApiSurfaceTest`, `DatabaseConstraintTest` | **Pass** |
@@ -83,7 +83,7 @@ None of these should be described as part of the June internship work.
 | Assistant | `AssistantTest`, `AssistantInsightsTest`, journey | Partial: basic and test modes only were run; live model not verified |
 | AI limits and cost estimates | `AiServiceIntegrationTest`, `AssistantDailyLimitTest` | Partial: usage has no screen |
 | Redesigned interface | Frontend tests, page checks | Pass; an adaptation of reference designs, not a pixel-exact copy |
-| Docker Compose, CI workflow | Images build | Partial: containers not started for the current version; CI has not run |
+| Docker Compose, CI workflow | Local stack and browser checks; CI repeats them | Pass with the mock AI provider; not deployed |
 
 ## Not implemented
 
