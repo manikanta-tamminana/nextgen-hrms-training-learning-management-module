@@ -6,7 +6,7 @@ This report explains what the project was, what it is now, and why each importan
 
 **Status**
 
-* Backend (49 tests), frontend (23 tests) and a 20-step browser scenario pass.
+* Backend (63 tests) and frontend (27 tests) pass, as do the browser scenarios.
 * The AI integration has **not** been tested against the live Claude service. It was tested against a local imitation of the API.
 
 **Contents:** [1 Original project](#1-original-project-analysis) · [2 Original architecture](#2-original-architecture) · [3 Problems](#3-problems-identified) · [4 Documentation comparison](#4-documentation-comparison) · [5 Final architecture](#5-final-architecture) · [6 Folders](#6-final-folder-structure) · [7 Removed](#7-files-removed-and-why) · [8 Created](#8-files-created) · [9 Modified](#9-files-modified) · [10 Backend](#10-backend-implementation) · [11 Frontend](#11-frontend-implementation) · [12 Database](#12-database-architecture) · [13 Security](#13-authentication-and-security) · [14 Chatbot](#14-ai-chatbot-architecture) · [15 API](#15-api-endpoints) · [16 Dependencies](#16-dependencies) · [17 Environment](#17-environment-variables-and-setup) · [18 Frontend](#18-running-the-frontend) · [19 Backend](#19-running-the-backend) · [20 Database](#20-database-setup) · [21 AI setup](#21-configuring-the-chatbot) · [22 Testing](#22-testing-and-results) · [23 Limitations](#23-known-limitations-and-incomplete-items) · [24 Deployment](#24-deployment) · [25 Future](#25-future-improvements)
@@ -59,6 +59,7 @@ Frontend and backend shared one root folder. There was no authentication, no mig
 | Authentication and role-based access | Done |
 | Self-registration with approval (newest prototype) | Done |
 | Dashboard analytics, AI chatbot (this upgrade) | Done; live AI untested |
+| Job roles, skill profiles, required skill levels (skills upgrade) | Done. Gap scores, recommendations and training assignment are not built yet |
 | Leave, attendance, performance (listed as "future") | Not built: outside this module |
 
 ### Ambiguities and the decisions taken (all reversible)
@@ -201,6 +202,14 @@ Most were also moved into `backend/` or `frontend/`.
 
 **Time zone.** "Today" comes from the configured organisation zone (`APP_TIME_ZONE`, India by default), not from wherever the server runs.
 
+**Skills.** An employee has a *job role* (their job, separate from the login role). Requirements attach a level (1–5) and an importance to a job role, a department or both; training modules list the levels they teach. `SkillProfileCalculator` is plain Java that combines these:
+
+* where several requirements apply, the highest level and importance win;
+* the current level is the higher of the officer-verified level and the best level from approved, unexpired training;
+* self-ratings are shown but never counted.
+
+The current level is derived each time, so it cannot go stale. Changing what a module teaches therefore also changes what earlier certificates count for.
+
 **Search.** `TrainingRecordSpecifications` builds the `WHERE` clause from whichever filters are present. Only listed sort fields are accepted, page size is capped at 100, and `%` and `_` typed by a user are treated as ordinary characters.
 
 **N+1 queries** are avoided with `@EntityGraph`, which loads a record's employee, module and instructor in the same query.
@@ -215,7 +224,8 @@ Most were also moved into `backend/` or `frontend/`.
 | `/` | Dashboard | Signed in |
 | `/records`, `/records/new`, `/records/:id`, `/records/:id/edit` | List, create, detail, edit | Signed in (own data for employees) |
 | `/catalog`, `/help`, `/profile` | Reference data, help, password | Signed in (catalog editing: officers) |
-| `/review`, `/employees`, `/employees/:id` | Review queue, directory | Officers |
+| `/skills` | Own skill profile and self-rating | Signed in |
+| `/review`, `/employees`, `/employees/:id`, `/requirements` | Review queue, directory and skill verification, skill requirements | Officers |
 
 * **`api/client.js`** adds the token, converts errors to one `ApiError` type and signals an ended session.
 * **`useAsync`** gives every screen the same loading, error and retry behaviour and cancels outdated requests, so a slow old search cannot overwrite a newer one.
@@ -235,6 +245,35 @@ erDiagram
     TRAINING_TYPE ||--o{ TRAINING_MODULE : "classifies"
     TRAINING_MODULE ||--o{ TRAINING_RECORD : "is taken in"
     INSTRUCTOR |o--o{ TRAINING_RECORD : "teaches"
+    JOB_ROLE |o--o{ EMPLOYEE : "describes"
+    JOB_ROLE |o--o{ SKILL_REQUIREMENT : "needs"
+    DEPARTMENT |o--o{ SKILL_REQUIREMENT : "needs"
+    SKILL ||--o{ SKILL_REQUIREMENT : "is required"
+    SKILL ||--o{ MODULE_SKILL : "is taught"
+    TRAINING_MODULE ||--o{ MODULE_SKILL : "teaches"
+    SKILL ||--o{ EMPLOYEE_SKILL : "is rated"
+    EMPLOYEE ||--o{ EMPLOYEE_SKILL : "has"
+
+    SKILL_REQUIREMENT {
+        bigint requirement_id PK
+        bigint skill_id FK
+        bigint department_id FK
+        bigint job_role_id FK
+        int required_level
+        int importance
+    }
+    MODULE_SKILL {
+        bigint module_id FK
+        bigint skill_id FK
+        int level_taught
+    }
+    EMPLOYEE_SKILL {
+        string employee_id FK
+        bigint skill_id FK
+        int self_level
+        int verified_level
+        string verified_by FK
+    }
 
     DEPARTMENT {
         bigint department_id PK
@@ -292,12 +331,13 @@ erDiagram
 | `V1__legacy_baseline` | Creates the original tables, or adds missing legacy columns. No-op on a database created by the latest prototype |
 | `V2__normalise_and_harden` | New tables and columns, copies free text into them, repairs known bad values, adds constraints |
 | `V3__reference_data` | Adds the departments, types and modules from the original drop-downs, if missing |
+| `V4__skills` | Job roles, skills, requirements, module skills and employee ratings. Adds only |
 
 The strategy is **expand, then contract**. This release only expands: `training_module.training_type`, `training_record.instructor_name` and `employee.can_login` are kept (now optional) so nothing is lost. A later migration can drop them once the data has been checked.
 
 V2 changes some **values**: free-text statuses are mapped to the new ones (an unknown status becomes *In progress* with the original noted in the review remarks), blank certificate numbers become empty, and file paths stored in the wrong column are moved.
 
-Never edit a migration that has already run; add `V4__...` instead. Flyway rejects changed scripts.
+Never edit a migration that has already run; add a new numbered script instead. Flyway rejects changed scripts.
 
 ## 13. Authentication and security
 
@@ -409,6 +449,14 @@ Run with `API_DOCS_ENABLED=true` for interactive documentation at `/swagger-ui.h
 | `PUT /api/employees/{id}/account` | Set password and role | Officer, not self |
 | `GET /api/{departments,training-types,instructors,training-modules}` | Lists | Signed in |
 | `POST`, `PUT /{id}`, `DELETE /{id}` on those four | Manage catalog | Officer |
+| `GET /api/job-roles`, `GET /api/skills` | Lists | Signed in |
+| `POST`, `PUT /{id}`, `DELETE /{id}` on job roles and skills | Manage them | Officer |
+| `GET`, `POST /api/skill-requirements`; `PUT`, `DELETE /{id}` | Required levels | Officer |
+| `GET /api/training-modules/{id}/skills` | Skills a module teaches | Signed in |
+| `PUT /api/training-modules/{id}/skills` | Replace that list | Officer |
+| `GET /api/employees/{id}/skills` | Skill profile | Officer or self |
+| `PUT /api/employees/{id}/skills/{skillId}/self` | Self-rating (`level`, null clears) | Self |
+| `PUT /api/employees/{id}/skills/{skillId}/verified` | Verified level | Officer, not own |
 | `GET /api/assistant/status`, `POST /api/assistant/chat` | Assistant | Signed in |
 | `GET /actuator/health` | Health check | Public |
 
@@ -522,8 +570,9 @@ Set spending limits in the provider console. Before using real employee data, ch
 
 | Check | Result |
 |---|---|
-| Backend `./mvnw clean package` | **49 / 49 pass**, also with the server clock set to UTC-12 |
-| Frontend `npm run lint` / `npm test` / `npm run build` | clean / **23 / 23 pass** / builds |
+| Backend `./mvnw clean package` | **63 / 63 pass** |
+| Frontend `npm run lint` / `npm test` / `npm run build` | clean / **27 / 27 pass** / builds |
+| Skills browser scenario | 9 / 9 steps, including on-screen levels checked against a separate database query |
 | Browser scenario, production build | **20 / 20 steps**, no console errors |
 | Same on Vite dev server | 20 / 20 |
 | Same on Docker Compose with nginx (demo profile) | 20 / 20 |
@@ -539,6 +588,9 @@ Set spending limits in the provider console. Before using real employee data, ch
 | `AssistantTest` | 5 | Example questions, data isolation, input limits |
 | `AnthropicProviderTest` | 5 | Request format, tool loop, history trimming, token log, fallback, refusal (**imitation API**) |
 | `AssistantDailyLimitTest` | 2 | Daily allowance, oversized history |
+| `SkillTest` | 8 | Permissions, validation, overlapping requirements, which training counts, protected items |
+| `SkillProfileCalculatorTest` | 3 | Combining rules, without Spring |
+| `EmployeeSkillServiceTest` | 3 | Permission rules with Mockito mocks |
 | `LegacyMigrationTest` | 2 | Upgrading both old schema generations without losing rows |
 
 **Bugs that testing caught and that were fixed:** a dashboard query PostgreSQL rejected; sideways scrolling on phones (twice); records editable while under review (found in review); two questions the basic assistant answered wrongly.
@@ -560,6 +612,8 @@ Set spending limits in the provider console. Before using real employee data, ch
 * The basic assistant matches keywords; it does not understand follow-up questions.
 * AI replies are not streamed; a slow answer shows only "thinking". With retries and several tool rounds it can exceed the proxy's 3-minute limit.
 * The interface is English only and has no dark mode.
+* Skills show current and required levels; there are no gap scores, department summaries or recommendations yet, and the assistant knows nothing about skills.
+* Verifications keep only the latest value. Choosing "another skill" saves it at level 1 immediately.
 
 ## 24. Deployment
 
@@ -587,4 +641,4 @@ Set spending limits in the provider console. Before using real employee data, ch
 7. CSV export and richer reports.
 8. Shared rate limiting (Redis or the gateway).
 9. Commit the browser tests (Playwright) and run them in CI.
-10. `V4` migration to drop the legacy columns.
+10. A later migration to drop the legacy columns.

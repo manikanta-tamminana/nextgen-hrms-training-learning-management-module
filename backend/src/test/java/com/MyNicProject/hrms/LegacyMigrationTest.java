@@ -116,6 +116,9 @@ class LegacyMigrationTest {
 
         migrate("latest");
 
+        // The skills upgrade only adds structures.
+        assertEquals(0, count(jdbc, "skill"));
+        assertEquals(0, count(jdbc, "employee where job_role_id is not null"));
         assertEquals("ACTIVE", status(jdbc, "ADM-001"));
         assertEquals("PENDING", status(jdbc, "P-1"));
         assertEquals("hash", jdbc.queryForObject(

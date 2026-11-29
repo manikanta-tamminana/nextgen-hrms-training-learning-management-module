@@ -47,6 +47,19 @@ export const catalogApi = {
   trainingTypes: catalogResource('/training-types'),
   instructors: catalogResource('/instructors'),
   modules: catalogResource('/training-modules'),
+  jobRoles: catalogResource('/job-roles'),
+  skills: catalogResource('/skills'),
+}
+
+export const skillsApi = {
+  requirements: catalogResource('/skill-requirements'),
+  moduleSkills: (moduleId, signal) => request(`/training-modules/${id(moduleId)}/skills`, { signal }),
+  setModuleSkills: (moduleId, skills) =>
+    request(`/training-modules/${id(moduleId)}/skills`, { method: 'PUT', body: { skills } }),
+  profile: (employeeId, signal) => request(`/employees/${id(employeeId)}/skills`, { signal }),
+  /** kind is "self" or "verified"; a null level removes that rating. */
+  rate: (employeeId, skillId, kind, level) =>
+    request(`/employees/${id(employeeId)}/skills/${id(skillId)}/${kind}`, { method: 'PUT', body: { level } }),
 }
 
 export const dashboardApi = {

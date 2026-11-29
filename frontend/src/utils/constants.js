@@ -18,5 +18,19 @@ export const ACCOUNT_STATUS = {
 
 export const ROLE_LABEL = { ADMIN: 'Reporting officer', USER: 'Employee' }
 
+export const SKILL_LEVELS = [
+  { value: 1, label: '1 · Awareness' },
+  { value: 2, label: '2 · Basic' },
+  { value: 3, label: '3 · Working' },
+  { value: 4, label: '4 · Advanced' },
+  { value: 5, label: '5 · Expert' },
+]
+
+export const IMPORTANCE = {
+  3: { label: 'Essential', tone: 'serious' },
+  2: { label: 'Important', tone: 'info' },
+  1: { label: 'Useful', tone: 'neutral' },
+}
+
 export const MAX_FILE_BYTES = 5 * 1024 * 1024
 export const ACCEPTED_FILES = '.pdf,.png,.jpg,.jpeg'

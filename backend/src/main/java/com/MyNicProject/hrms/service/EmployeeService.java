@@ -5,6 +5,7 @@ import com.MyNicProject.hrms.entity.*;
 import com.MyNicProject.hrms.exception.ApiException;
 import com.MyNicProject.hrms.repository.DepartmentRepository;
 import com.MyNicProject.hrms.repository.EmployeeRepository;
+import com.MyNicProject.hrms.repository.JobRoleRepository;
 import com.MyNicProject.hrms.repository.SearchPatterns;
 import com.MyNicProject.hrms.security.CurrentUser;
 import jakarta.persistence.criteria.Predicate;
@@ -28,6 +29,7 @@ public class EmployeeService {
 
     private final EmployeeRepository employees;
     private final DepartmentRepository departments;
+    private final JobRoleRepository jobRoles;
     private final PasswordEncoder passwordEncoder;
     private final PasswordPolicy passwordPolicy;
 
@@ -73,6 +75,7 @@ public class EmployeeService {
         employee.setEmployeeId(id);
         employee.setName(request.name().trim());
         employee.setDepartment(department(request.departmentId()));
+        employee.setJobRole(jobRole(request.jobRoleId(), null));
         return EmployeeResponse.from(employees.save(employee));
     }
 
@@ -80,6 +83,7 @@ public class EmployeeService {
         Employee employee = require(employeeId);
         employee.setName(request.name().trim());
         employee.setDepartment(department(request.departmentId()));
+        employee.setJobRole(jobRole(request.jobRoleId(), employee.getJobRole()));
         return EmployeeResponse.from(employee);
     }
 
@@ -140,6 +144,18 @@ public class EmployeeService {
         if (employee.getAccountStatus() != expected) {
             throw ApiException.conflict(message);
         }
+    }
+
+    /** A retired job role stays on people who already have it but can not be newly given. */
+    private JobRole jobRole(Long id, JobRole current) {
+        if (id == null) {
+            return null;
+        }
+        JobRole jobRole = jobRoles.findById(id).orElseThrow(() -> ApiException.badRequest("Unknown job role"));
+        if (!jobRole.isActive() && (current == null || !current.getId().equals(id))) {
+            throw ApiException.badRequest("This job role is no longer in use");
+        }
+        return jobRole;
     }
 
     private Department department(Long id) {

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Search, Target, Trash2 } from 'lucide-react'
 import { useAuth } from '../../context/auth-context.js'
 import { useToast } from '../../context/toast-context.js'
 import { useAsync } from '../../hooks/useAsync.js'
@@ -21,6 +21,8 @@ export default function CatalogSection({ section }) {
   const [page, setPage] = useState(0)
   const [editing, setEditing] = useState(null) // an item, or 'new'
   const [deleting, setDeleting] = useState(null)
+  const [extra, setExtra] = useState(null)
+  const Extra = section.extraAction
 
   const remove = async () => {
     await section.api.remove(deleting.id)
@@ -70,6 +72,9 @@ export default function CatalogSection({ section }) {
                     {isAdmin && (
                       <Td>
                         <div className="flex justify-end gap-1.5">
+                          {Extra && (
+                            <Button variant="secondary" size="sm" icon={Target} onClick={() => setExtra(item)} aria-label={Extra.describe(item.name)}>{Extra.label}</Button>
+                          )}
                           <Button variant="secondary" size="sm" icon={Pencil} onClick={() => setEditing(item)} aria-label={`Edit ${item.name}`}>Edit</Button>
                           <Button variant="secondary" size="sm" icon={Trash2} onClick={() => setDeleting(item)} aria-label={`Delete ${item.name}`}>Delete</Button>
                         </div>
@@ -84,6 +89,7 @@ export default function CatalogSection({ section }) {
         }}
       </AsyncContent>
 
+      {extra && <Extra.Dialog item={extra} onClose={() => setExtra(null)} />}
       {editing && (
         <CatalogItemModal section={section} item={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={items.reload} />
       )}

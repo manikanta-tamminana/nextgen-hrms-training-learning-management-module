@@ -7,5 +7,6 @@ public record EmployeeCreateRequest(
         @Pattern(regexp = ValidationRules.EMPLOYEE_ID_PATTERN, message = ValidationRules.EMPLOYEE_ID_MESSAGE)
         String employeeId,
         @NotBlank(message = "Name is required") @Size(max = 150) String name,
-        @NotNull(message = "Department is required") Long departmentId) {
+        @NotNull(message = "Department is required") Long departmentId,
+        Long jobRoleId) {
 }

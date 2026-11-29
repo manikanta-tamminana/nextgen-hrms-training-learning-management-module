@@ -91,7 +91,10 @@ export default function EmployeesPage() {
                           </span>
                         </span>
                       </Td>
-                      <Td>{employee.department ?? '—'}</Td>
+                      <Td>
+                        {employee.department ?? '—'}
+                        {employee.jobRole && <span className="block text-xs text-muted">{employee.jobRole}</span>}
+                      </Td>
                       <Td>{employee.accountStatus === 'ACTIVE' ? ROLE_LABEL[employee.role] : '—'}</Td>
                       <Td><Badge tone={account.tone}>{account.label}</Badge></Td>
                       <Td><EmployeeActions employee={employee} departments={departmentList} onChanged={employees.reload} /></Td>

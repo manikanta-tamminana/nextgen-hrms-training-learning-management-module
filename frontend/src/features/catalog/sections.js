@@ -1,4 +1,5 @@
 import { catalogApi } from '../../api/index.js'
+import ModuleSkillsModal from '../skills/ModuleSkillsModal.jsx'
 
 /** Each catalog tab is described by data; CatalogSection renders all of them. */
 export const SECTIONS = [
@@ -11,6 +12,7 @@ export const SECTIONS = [
       { name: 'description', label: 'Description', type: 'textarea', maxLength: 1000 },
     ],
     hasActive: true,
+    extraAction: { label: 'Skills', describe: (name) => `Skills taught by ${name}`, Dialog: ModuleSkillsModal },
   },
   {
     id: 'types', title: 'Training types', singular: 'training type', api: catalogApi.trainingTypes,
@@ -39,5 +41,24 @@ export const SECTIONS = [
       { name: 'description', label: 'Description', type: 'textarea', maxLength: 500 },
     ],
     hasActive: false,
+  },
+  {
+    id: 'job-roles', title: 'Job roles', singular: 'job role', api: catalogApi.jobRoles,
+    columns: [{ key: 'name', label: 'Job role' }, { key: 'description', label: 'Description' }],
+    fields: [
+      { name: 'name', label: 'Name', required: true, maxLength: 100 },
+      { name: 'description', label: 'Description', type: 'textarea', maxLength: 500 },
+    ],
+    hasActive: true,
+  },
+  {
+    id: 'skills', title: 'Skills', singular: 'skill', api: catalogApi.skills,
+    columns: [{ key: 'name', label: 'Skill' }, { key: 'category', label: 'Category' }, { key: 'description', label: 'Description' }],
+    fields: [
+      { name: 'name', label: 'Name', required: true, maxLength: 100 },
+      { name: 'category', label: 'Category', maxLength: 100 },
+      { name: 'description', label: 'Description', type: 'textarea', maxLength: 500 },
+    ],
+    hasActive: true,
   },
 ]

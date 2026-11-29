@@ -7,6 +7,7 @@ const QUESTIONS = [
   ['Which files are accepted?', 'PDF, PNG and JPEG files up to 5 MB.'],
   ['Why can’t I edit or approve a record?', 'Only the owner can edit a record, and only while it is in progress or rejected. Reporting officers cannot review their own records.'],
   ['Registration says my employee ID cannot be registered.', 'Your ID is already known to the system. Ask a reporting officer to use “Set up login” on the Employees page.'],
+  ['How are my skill levels decided?', 'Your current level is the higher of the level a reporting officer verified and the level taught by your approved, unexpired training. Your own rating is shown but does not count.'],
   ['I forgot my password.', 'Ask a reporting officer to set a new login for you from the Employees page.'],
   ['What can the assistant do?', 'It answers questions about training records, modules and how to use this application. It only reads data you are allowed to see and cannot change anything.'],
 ]

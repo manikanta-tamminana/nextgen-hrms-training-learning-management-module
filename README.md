@@ -15,6 +15,7 @@ This is an internship / portfolio project. It is not an official government syst
 | Upload a certificate (PDF, PNG, JPEG, 5 MB) | Download certificates; approve them or mark them invalid with a reason |
 | Follow the status, correct a rejected certificate | Manage departments, modules, training types and instructors |
 | Personal dashboard | Organisation dashboard |
+| See required and current skill levels; rate yourself | Define job roles, skills and requirements; verify skill levels |
 | Ask the assistant about their own records | Ask the assistant about all records |
 
 Record statuses:
@@ -69,7 +70,7 @@ SPRING_PROFILES_ACTIVE=demo
 DEMO_PASSWORD=pick-a-demo-password
 ```
 
-Accounts: `DEMO-ADMIN` (reporting officer), `DEMO-101` to `DEMO-104` (employees), `DEMO-105` (awaiting approval). All use `DEMO_PASSWORD`. All names and records are fictional.
+Accounts: `DEMO-ADMIN` (reporting officer), `DEMO-101` to `DEMO-104` (employees), `DEMO-105` (awaiting approval). All use `DEMO_PASSWORD`. All names, records, job roles and skills are fictional. A new installation starts with no job roles or skills: add them under **Training catalog**, then set **Skill requirements**.
 
 ## Upgrading an existing database
 
@@ -127,8 +128,8 @@ In AI mode, questions and the data needed to answer them are sent to the provide
 ## Tests
 
 ```bash
-cd backend && ./mvnw verify       # 49 tests on a throw-away embedded PostgreSQL
-cd frontend && npm run lint && npm test && npm run build    # 23 tests
+cd backend && ./mvnw verify       # 63 tests on a throw-away embedded PostgreSQL
+cd frontend && npm run lint && npm test && npm run build    # 27 tests
 ```
 
 ## Security notes

@@ -17,13 +17,15 @@ import java.util.Optional;
 public interface EmployeeRepository extends JpaRepository<Employee, String>, JpaSpecificationExecutor<Employee> {
 
     @Override
-    @EntityGraph(attributePaths = "department")
+    @EntityGraph(attributePaths = {"department", "jobRole"})
     Page<Employee> findAll(Specification<Employee> specification, Pageable pageable);
 
-    @Query("select e from Employee e left join fetch e.department where e.employeeId = :id")
+    @Query("select e from Employee e left join fetch e.department left join fetch e.jobRole where e.employeeId = :id")
     Optional<Employee> findWithDepartment(@Param("id") String employeeId);
 
     boolean existsByDepartmentId(Long departmentId);
+
+    boolean existsByJobRoleId(Long jobRoleId);
 
     long countByRoleAndAccountStatus(Role role, AccountStatus accountStatus);
 

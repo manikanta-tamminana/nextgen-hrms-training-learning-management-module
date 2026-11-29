@@ -26,6 +26,7 @@ public class CatalogService {
     private final TrainingModuleRepository modules;
     private final EmployeeRepository employees;
     private final TrainingRecordRepository records;
+    private final SkillRequirementRepository skillRequirements;
 
     // ---------------------------------------------------------- departments
 
@@ -63,6 +64,7 @@ public class CatalogService {
         Department department = departments.findById(id)
                 .orElseThrow(() -> ApiException.notFound("Department not found"));
         requireUnused(employees.existsByDepartmentId(id), "This department still has employees");
+        requireUnused(skillRequirements.existsByDepartmentId(id), "Skill requirements still refer to this department");
         departments.delete(department);
     }
 

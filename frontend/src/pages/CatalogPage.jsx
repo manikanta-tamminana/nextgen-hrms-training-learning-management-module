@@ -11,7 +11,7 @@ export default function CatalogPage() {
 
   return (
     <>
-      <PageHeader title="Training catalog" description={isAdmin ? 'Manage what employees can choose from.' : 'Modules, types, instructors and departments.'} />
+      <PageHeader title="Training catalog" description={isAdmin ? 'Manage what employees can choose from.' : 'Modules, skills, job roles and other reference lists.'} />
       <div role="group" aria-label="Catalog section" className="mb-4 flex flex-wrap gap-1">
         {SECTIONS.map((s) => (
           <button

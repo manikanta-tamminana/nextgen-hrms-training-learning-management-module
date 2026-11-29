@@ -86,8 +86,13 @@ public abstract class IntegrationTest {
     void cleanDatabase() {
         rateLimiter.reset();
         jdbc.update("delete from training_record");
+        jdbc.update("delete from employee_skill");
         jdbc.update("delete from employee");
         jdbc.update("delete from instructor");
+        jdbc.update("delete from skill_requirement");
+        jdbc.update("delete from module_skill");
+        jdbc.update("delete from skill");
+        jdbc.update("delete from job_role");
         moduleId = modules.findByNameIgnoreCase("Cyber Security Awareness").orElseThrow().getId();
         Instructor instructor = new Instructor();
         instructor.setName("Test Instructor");

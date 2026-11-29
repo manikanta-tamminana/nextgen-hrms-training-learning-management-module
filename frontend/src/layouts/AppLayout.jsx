@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
-  BookOpen, ClipboardCheck, FileText, HelpCircle, LayoutDashboard, LogOut, Menu, Search, Users, X,
+  BookOpen, ClipboardCheck, FileText, HelpCircle, LayoutDashboard, ListChecks, LogOut, Menu, Search, Target, Users, X,
 } from 'lucide-react'
 import { useAuth } from '../context/auth-context.js'
 import { ROLE_LABEL } from '../utils/constants.js'
@@ -13,8 +13,10 @@ import Avatar from '../components/ui/Avatar.jsx'
 const NAVIGATION = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/records', label: 'Training records', icon: FileText },
+  { to: '/skills', label: 'My skills', icon: Target },
   { to: '/review', label: 'Review queue', icon: ClipboardCheck, adminOnly: true },
   { to: '/employees', label: 'Employees', icon: Users, adminOnly: true },
+  { to: '/requirements', label: 'Skill requirements', icon: ListChecks, adminOnly: true },
   { to: '/catalog', label: 'Training catalog', icon: BookOpen },
   { to: '/help', label: 'Help', icon: HelpCircle },
 ]

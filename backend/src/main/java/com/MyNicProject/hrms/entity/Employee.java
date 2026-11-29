@@ -23,6 +23,11 @@ public class Employee {
     @JoinColumn(name = "department_id")
     private Department department;
 
+    /** The person's job. Unrelated to {@link #role}, which controls permissions. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "job_role_id")
+    private JobRole jobRole;
+
     /** BCrypt hash. Never mapped into any response object. */
     @Column(name = "password_hash")
     private String passwordHash;
