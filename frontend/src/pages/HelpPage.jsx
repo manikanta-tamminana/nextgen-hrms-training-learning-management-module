@@ -11,6 +11,7 @@ const QUESTIONS = [
   ['What is in My training?', 'Courses that are mandatory for you or that you are enrolled in, with due dates. A valid approved certificate completes a course. Only one unfinished record per course is allowed.'],
   ['Why can’t I delete a record?', 'Approved records are kept as evidence for skills and compliance.'],
   ['I forgot my password.', 'Ask a reporting officer to set a new login for you from the Employees page.'],
+  ['Where can I see skill gaps?', 'My skills shows your own gap score. Reporting officers also see the organisation’s gaps under Analytics. The figures come from fixed rules, not from AI.'],
   ['What can the assistant do?', 'It answers questions about training records, modules and how to use this application. It only reads data you are allowed to see and cannot change anything.'],
 ]
 
@@ -29,8 +30,8 @@ export default function HelpPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card title="Frequently asked questions" className="lg:col-span-2" bodyClassName="divide-y divide-line">
           {QUESTIONS.map(([question, answer]) => (
-            <details key={question} className="group px-5 py-3.5 transition-colors hover:bg-brand-50/60 open:bg-brand-50/60">
-              <summary className="text-sm font-semibold transition-colors marker:text-accent-500 group-hover:text-brand-700">{question}</summary>
+            <details key={question} className="group px-5 py-3.5 transition-colors hover:bg-raised/50 open:bg-raised/50">
+              <summary className="text-sm font-medium transition-colors marker:text-primary group-hover:text-primary">{question}</summary>
               <p className="mt-2 text-sm text-muted">{answer}</p>
             </details>
           ))}

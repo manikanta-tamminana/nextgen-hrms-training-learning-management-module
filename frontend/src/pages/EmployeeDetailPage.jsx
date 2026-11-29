@@ -8,6 +8,7 @@ import { AsyncContent } from '../components/ui/feedback.jsx'
 import EmployeeActions from '../features/employees/EmployeeActions.jsx'
 import RecordList from '../features/records/RecordList.jsx'
 import SkillProfile from '../features/skills/SkillProfile.jsx'
+import SkillGapSummary from '../features/skills/SkillGapSummary.jsx'
 import TrainingPlan from '../features/assignments/TrainingPlan.jsx'
 import { ACCOUNT_STATUS, ROLE_LABEL } from '../utils/constants.js'
 import { formatDate } from '../utils/format.js'
@@ -33,14 +34,15 @@ export default function EmployeeDetailPage() {
               description={employee.employeeId}
               actions={<EmployeeActions employee={employee} departments={departments} onChanged={state.reload} />}
             >
-              <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-5">
-                <div><dt className="text-xs font-semibold uppercase text-muted">Department</dt><dd>{employee.department ?? '—'}</dd></div>
-                <div><dt className="text-xs font-semibold uppercase text-muted">Job role</dt><dd>{employee.jobRole ?? '—'}</dd></div>
-                <div><dt className="text-xs font-semibold uppercase text-muted">Access</dt><dd>{ROLE_LABEL[employee.role]}</dd></div>
-                <div><dt className="text-xs font-semibold uppercase text-muted">Account</dt><dd><Badge tone={ACCOUNT_STATUS[employee.accountStatus].tone}>{ACCOUNT_STATUS[employee.accountStatus].label}</Badge></dd></div>
-                <div><dt className="text-xs font-semibold uppercase text-muted">Added</dt><dd>{formatDate(employee.createdAt)}</dd></div>
+              <dl className="grid grid-cols-2 gap-4 text-sm lg:grid-cols-5">
+                <div><dt className="mb-1 text-xs text-muted">Department</dt><dd>{employee.department ?? '—'}</dd></div>
+                <div><dt className="mb-1 text-xs text-muted">Job role</dt><dd>{employee.jobRole ?? '—'}</dd></div>
+                <div><dt className="mb-1 text-xs text-muted">Access</dt><dd>{ROLE_LABEL[employee.role]}</dd></div>
+                <div><dt className="mb-1 text-xs text-muted">Account</dt><dd><Badge tone={ACCOUNT_STATUS[employee.accountStatus].tone}>{ACCOUNT_STATUS[employee.accountStatus].label}</Badge></dd></div>
+                <div><dt className="mb-1 text-xs text-muted">Added</dt><dd>{formatDate(employee.createdAt)}</dd></div>
               </dl>
             </Card>
+            <SkillGapSummary key={`gaps-${employee.departmentId}-${employee.jobRoleId}`} employeeId={employee.employeeId} />
             <SkillProfile key={`${employee.departmentId}-${employee.jobRoleId}`} employeeId={employee.employeeId} />
             <TrainingPlan key={`plan-${employee.departmentId}-${employee.jobRoleId}-${employee.accountStatus}`} employeeId={employee.employeeId} />
             <RecordList fixed={{ employeeId: employee.employeeId }} showEmployee={false} emptyTitle="This employee has no training records" />

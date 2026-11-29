@@ -57,10 +57,10 @@ export default function CommandPalette({ pages, onClose }) {
         onClose()
       }}
       onClick={(event) => event.target === dialog.current && onClose()}
-      className="mt-[12vh] w-[min(36rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line bg-white p-0 text-ink shadow-2xl"
+      className="mt-[12vh] w-[min(36rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-edge bg-surface p-0 text-ink shadow-2xl"
     >
       <div className="flex items-center gap-3 border-b border-line px-4">
-        <Search aria-hidden className="size-5 text-brand-500" />
+        <Search aria-hidden className="size-5 text-primary" />
         <input
           autoFocus value={query} placeholder="Type a page, action or search…" aria-label="Quick search"
           role="combobox" aria-expanded="true" aria-controls="quick-results" aria-activedescendant={commands[selected] && `quick-${commands[selected].id}`}
@@ -69,16 +69,16 @@ export default function CommandPalette({ pages, onClose }) {
             setHighlight(0)
           }}
           onKeyDown={onKeyDown}
-          className="grow bg-transparent py-4 text-base outline-none"
+          className="min-w-0 grow bg-transparent py-4 text-base outline-none"
         />
-        <kbd className="rounded border border-line bg-canvas px-1.5 py-0.5 text-xs text-muted">Esc</kbd>
+        <kbd className="rounded border border-control bg-raised px-1.5 py-0.5 text-xs text-muted">Esc</kbd>
       </div>
       <ul id="quick-results" role="listbox" aria-label="Results" className="max-h-80 overflow-y-auto p-2">
         {commands.map(({ id, label, icon: Icon, hint }, index) => (
           <li key={id} id={`quick-${id}`} role="option" aria-selected={index === selected}>
             <button
               type="button" tabIndex={-1} onPointerMove={() => setHighlight(index)} onClick={() => run(commands[index])}
-              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${index === selected ? 'bg-brand-700 text-white' : ''}`}
+              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${index === selected ? 'bg-primary text-on-primary' : ''}`}
             >
               <Icon aria-hidden className="size-4" />
               <span className="grow font-medium">{label}</span>

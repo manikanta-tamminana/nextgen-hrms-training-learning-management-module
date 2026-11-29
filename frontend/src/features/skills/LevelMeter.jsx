@@ -9,7 +9,7 @@ export default function LevelMeter({ current, required }) {
           className={`h-2.5 grow rounded-full transition-colors duration-500 ${
             step <= current
               ? 'bg-series'
-              : step <= (required ?? 0) ? 'border border-dashed border-brand-500 bg-brand-50' : 'bg-canvas'
+              : step <= (required ?? 0) ? 'border border-dashed border-accent bg-accent/10' : 'bg-raised'
           }`}
         />
       ))}

@@ -153,7 +153,7 @@ export default function RecordFormPage() {
               <EmptyState
                 title="This record cannot be edited"
                 message="Only the owner can edit a record, while it is in progress or rejected."
-                action={<Link className="text-sm font-semibold text-brand-700 underline" to={`/records/${record.id}`}>Back to the record</Link>}
+                action={<Link className="text-sm font-semibold text-primary underline" to={`/records/${record.id}`}>Back to the record</Link>}
               />
             )
           }

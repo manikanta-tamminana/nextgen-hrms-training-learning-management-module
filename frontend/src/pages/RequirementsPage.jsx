@@ -8,10 +8,9 @@ import ConfirmDialog from '../components/ui/ConfirmDialog.jsx'
 import { Badge, Card, PageHeader } from '../components/ui/display.jsx'
 import { AsyncContent, EmptyState } from '../components/ui/feedback.jsx'
 import { Table, Td, Th } from '../components/ui/table.jsx'
+import { FilterSelect } from '../components/ui/controls.jsx'
 import RequirementModal from '../features/skills/RequirementModal.jsx'
 import { IMPORTANCE, SKILL_LEVELS } from '../utils/constants.js'
-
-const SELECT = 'rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-sm transition-all hover:border-brand-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15'
 
 export default function RequirementsPage() {
   const toast = useToast()
@@ -50,14 +49,14 @@ export default function RequirementsPage() {
             return (
               <>
                 <div className="flex flex-wrap gap-2 border-b border-line p-4">
-                  <select aria-label="Filter by job role" className={SELECT} value={jobRoleId} onChange={(e) => setJobRoleId(e.target.value)}>
+                  <FilterSelect label="Filter by job role" value={jobRoleId} onChange={(e) => setJobRoleId(e.target.value)}>
                     <option value="">All job roles</option>
                     {jobRoles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-                  </select>
-                  <select aria-label="Filter by department" className={SELECT} value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
+                  </FilterSelect>
+                  <FilterSelect label="Filter by department" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
                     <option value="">All departments</option>
                     {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                  </select>
+                  </FilterSelect>
                 </div>
                 {shown.length === 0 ? (
                   <EmptyState
@@ -72,14 +71,14 @@ export default function RequirementsPage() {
                     head={<><Th>Skill</Th><Th>Job role</Th><Th>Department</Th><Th>Level</Th><Th>Importance</Th><Th><span className="sr-only">Actions</span></Th></>}
                   >
                     {shown.map((r) => (
-                      <tr key={r.id} className="hover:bg-canvas/60">
-                        <Td className="font-semibold">{r.skill}</Td>
-                        <Td>{r.jobRole ?? <span className="text-muted">Any</span>}</Td>
-                        <Td>{r.department ?? <span className="text-muted">Any</span>}</Td>
-                        <Td className="whitespace-nowrap">{SKILL_LEVELS[r.requiredLevel - 1].label}</Td>
-                        <Td><Badge tone={IMPORTANCE[r.importance].tone}>{IMPORTANCE[r.importance].label}</Badge></Td>
+                      <tr key={r.id}>
+                        <Td label="Skill" className="font-semibold">{r.skill}</Td>
+                        <Td label="Job role">{r.jobRole ?? <span className="text-muted">Any</span>}</Td>
+                        <Td label="Department">{r.department ?? <span className="text-muted">Any</span>}</Td>
+                        <Td label="Level" className="whitespace-nowrap">{SKILL_LEVELS[r.requiredLevel - 1].label}</Td>
+                        <Td label="Importance"><Badge tone={IMPORTANCE[r.importance].tone}>{IMPORTANCE[r.importance].label}</Badge></Td>
                         <Td>
-                          <div className="flex justify-end gap-1.5">
+                          <div className="flex flex-wrap justify-end gap-1.5">
                             <Button variant="secondary" size="sm" icon={Pencil} aria-label={`Edit requirement for ${r.skill}`} onClick={() => setEditing(r)}>Edit</Button>
                             <Button variant="secondary" size="sm" icon={Trash2} aria-label={`Remove requirement for ${r.skill}`} onClick={() => setDeleting(r)}>Remove</Button>
                           </div>

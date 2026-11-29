@@ -3,18 +3,40 @@ import { Bot, MessageCircle, RotateCcw, Send, X } from 'lucide-react'
 import { assistantApi } from '../../api/index.js'
 import { useAuth } from '../../context/auth-context.js'
 import { delay, OPEN_ASSISTANT_EVENT } from '../../utils/motion.js'
+import AssistantMessage from './AssistantMessage.jsx'
+import '../../styles/assistant.css'
 
 const HISTORY_LIMIT = 20
 const MESSAGE_LIMIT = 2000
 const HISTORY_CHARS = 4000
 
+/** What the header says for each mode the server reports. */
+function describe(status) {
+  if (status === null) return 'Training questions'
+  if (status.mode === 'ai') return `AI model: ${status.model}`
+  return status.mode === 'mock' ? 'Test stand-in (not AI)' : 'Basic mode: no AI model connected'
+}
+
+const PRIVACY = {
+  ai: 'Messages and the data needed to answer them are sent to the AI provider. Check important facts.',
+  mock: 'Test mode: replies are placeholder text, not AI.',
+}
+
+/* Questions the server can answer in both modes, for each role. */
 function suggestions(isAdmin) {
-  return [
-    'How many training records are there?',
-    isAdmin ? 'Which employees have completed their training?' : 'Show my completed training',
-    'Show me the available training modules',
-    'How do I create a training record?',
-  ]
+  return isAdmin
+    ? [
+        'How many training records are there?',
+        'Which employees have completed their training?',
+        'Which skills need the most attention?',
+        'What is the mandatory training completion rate?',
+      ]
+    : [
+        'Show my completed training',
+        'What are my skill gaps?',
+        'What training do I need to complete?',
+        'How do I create a training record?',
+      ]
 }
 
 export default function AssistantWidget() {
@@ -68,7 +90,9 @@ export default function AssistantWidget() {
     setSending(true)
     try {
       const answer = await assistantApi.chat({ message: text, history }, controller.signal)
-      setMessages((current) => [...current, { role: 'assistant', content: answer.reply, notice: answer.notice }])
+      setMessages((current) => [...current, {
+        role: 'assistant', content: answer.reply, notice: answer.notice, mode: answer.mode, toolsUsed: answer.toolsUsed,
+      }])
     } catch (error) {
       if (error.name === 'AbortError') return
       // Mark the question as failed so it is not sent again as history.
@@ -99,73 +123,48 @@ export default function AssistantWidget() {
 
   if (!open) {
     return (
-      <button
-        ref={launcher} type="button" onClick={() => setOpen(true)}
-        className="animate-pop group fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-gradient-to-r from-accent-300 to-accent-400 p-4 text-sm font-bold text-brand-950 shadow-xl shadow-accent-500/40 transition-all duration-300 hover:-translate-y-1 hover:scale-105 hover:shadow-2xl sm:bottom-5 sm:right-5 sm:px-5 sm:py-3.5"
-      >
-        <span aria-hidden className="animate-ping-soft pointer-events-none absolute inset-0 rounded-full border-2 border-accent-400" />
-        <MessageCircle aria-hidden className="size-5 transition-transform group-hover:-rotate-12" /> <span className="sr-only sm:not-sr-only">Ask the assistant</span>
+      <button ref={launcher} type="button" onClick={() => setOpen(true)} className="chat-launcher animate-pop">
+        <MessageCircle aria-hidden className="size-5" /> <span className="sr-only sm:not-sr-only">Ask the assistant</span>
       </button>
     )
   }
 
   return (
-    <section
-      role="dialog" aria-label="HRMS assistant"
-      onKeyDown={(event) => event.key === 'Escape' && close()}
-      className="animate-pop fixed inset-x-2 bottom-2 top-2 z-50 flex origin-bottom-right flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-2xl sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(38rem,calc(100vh-2.5rem))] sm:w-[25rem]"
-    >
-      <header className="flex items-center gap-3 bg-gradient-to-r from-brand-950 to-brand-600 px-4 py-3.5 text-white">
-        <span className="relative flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-accent-300 to-accent-400 text-brand-950">
-          <Bot aria-hidden className="size-5" />
-          <span aria-hidden className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-brand-900 bg-emerald-400" />
-        </span>
-        <div className="grow leading-tight">
-          <h2 className="text-sm font-bold">HRMS assistant</h2>
-          <p className="text-xs text-white/70">
-            {status === null ? 'Training questions' : status.mode === 'ai' ? `AI model: ${status.model}` : 'Basic mode: no AI model connected'}
-          </p>
+    <section role="dialog" aria-label="HRMS assistant" onKeyDown={(event) => event.key === 'Escape' && close()} className="chat-panel">
+      <header className="chat-header">
+        <span className="chat-avatar"><Bot aria-hidden className="size-5" /></span>
+        <div className="min-w-0 grow leading-tight">
+          <h2 className="text-sm font-semibold">HRMS assistant</h2>
+          <p className="truncate text-xs text-muted">{describe(status)}</p>
         </div>
-        <button type="button" onClick={reset} aria-label="Clear conversation" disabled={messages.length === 0} className="rounded p-1.5 hover:bg-white/10 disabled:opacity-40">
+        <button type="button" onClick={reset} aria-label="Clear conversation" disabled={messages.length === 0} className="chat-icon">
           <RotateCcw aria-hidden className="size-4" />
         </button>
-        <button type="button" onClick={close} aria-label="Close assistant" className="rounded p-1.5 hover:bg-white/10">
+        <button type="button" onClick={close} aria-label="Close assistant" className="chat-icon">
           <X aria-hidden className="size-4" />
         </button>
       </header>
 
-      <div ref={log} role="log" aria-live="polite" className="grow space-y-3 overflow-y-auto bg-canvas p-4">
+      <div ref={log} role="log" aria-live="polite" className="grow space-y-3 overflow-y-auto p-4">
         {messages.length === 0 && (
           <div className="space-y-2">
-            <p className="text-sm text-muted">Ask about training records, modules or how to use the HRMS. Try:</p>
+            <p className="text-sm text-muted">Ask about training, skills or how to use the HRMS. Try:</p>
             {suggestions(isAdmin).map((text, index) => (
-              <button key={text} type="button" onClick={() => send(text, [])} style={delay(100 + index * 70)} className="animate-rise block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-left text-sm font-medium shadow-sm transition-all hover:translate-x-1 hover:border-accent-400 hover:shadow-md">
+              <button key={text} type="button" onClick={() => send(text, [])} style={delay(80 + index * 60)} className="chat-suggestion animate-rise">
                 {text}
               </button>
             ))}
           </div>
         )}
         {messages.map((message, index) => (
-          <div key={index} className={`animate-pop flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div
-              className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm ${
-                message.role === 'user'
-                  ? 'rounded-br-md bg-gradient-to-br from-brand-600 to-brand-700 text-white'
-                  : message.failed ? 'rounded-bl-md border border-rose-300 bg-rose-50 text-rose-900' : 'rounded-bl-md border border-line bg-white'
-              }`}
-            >
-              {message.notice && <p className="mb-1 text-xs font-semibold text-amber-700">{message.notice}</p>}
-              {/* Rendered as plain text, never as HTML. */}
-              <p className="whitespace-pre-wrap break-words">{message.content}</p>
-              {message.retry && !sending && index === messages.length - 1 && (
-                <button type="button" onClick={() => send(message.retry, messages.slice(0, -2))} className="mt-2 text-xs font-bold underline">Try again</button>
-              )}
-            </div>
-          </div>
+          <AssistantMessage
+            key={index} message={message}
+            onRetry={message.retry && !sending && index === messages.length - 1 ? () => send(message.retry, messages.slice(0, -2)) : undefined}
+          />
         ))}
         {sending && (
-          <p role="status" className="animate-pop flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-md border border-line bg-white px-4 py-3">
-            {[0, 1, 2].map((dot) => <span key={dot} aria-hidden className="animate-dot size-2 rounded-full bg-brand-500" style={delay(dot * 150)} />)}
+          <p role="status" className="chat-bubble chat-reply animate-pop flex w-fit items-center gap-1.5">
+            {[0, 1, 2].map((dot) => <span key={dot} aria-hidden className="animate-dot size-2 rounded-full bg-primary" style={delay(dot * 150)} />)}
             <span className="sr-only">The assistant is thinking…</span>
           </p>
         )}
@@ -179,18 +178,13 @@ export default function AssistantWidget() {
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) submit(event)
             }}
-            aria-label="Message the assistant" placeholder="Type your question…"
-            className="grow resize-none rounded-xl border border-line px-3 py-2 text-sm transition-all focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15"
+            aria-label="Message the assistant" placeholder="Type your question…" className="chat-input"
           />
-          <button type="submit" disabled={!draft.trim() || sending} aria-label="Send message" className="rounded-xl bg-gradient-to-br from-brand-600 to-brand-700 p-3 text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg active:scale-95 disabled:translate-y-0 disabled:opacity-50">
+          <button type="submit" disabled={!draft.trim() || sending} aria-label="Send message" className="chat-send">
             <Send aria-hidden className="size-4" />
           </button>
         </div>
-        <p className="mt-1.5 text-xs text-muted">
-          {status?.mode === 'ai'
-            ? 'Messages and the data needed to answer them are sent to the AI provider. Check important facts.'
-            : 'Read-only: the assistant cannot change any data.'}
-        </p>
+        <p className="mt-1.5 text-xs text-muted">{PRIVACY[status?.mode] ?? 'Read-only: the assistant cannot change any data.'}</p>
       </form>
     </section>
   )

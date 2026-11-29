@@ -1,11 +1,12 @@
 import { AlertTriangle, CheckCircle2, CircleDashed, Clock, Hourglass, TimerOff, XCircle } from 'lucide-react'
 
+/** `color` is the status's segment in the donut chart; it is always shown with the label. */
 export const STATUS = {
-  IN_PROGRESS: { label: 'In progress', tone: 'info', icon: Hourglass, color: 'var(--color-series)' },
-  UNDER_REVIEW: { label: 'Under review', tone: 'warning', icon: Clock, color: 'var(--color-status-warning)' },
-  COMPLETED: { label: 'Completed', tone: 'success', icon: CheckCircle2, color: 'var(--color-status-good)' },
-  REJECTED: { label: 'Rejected', tone: 'danger', icon: XCircle, color: 'var(--color-status-critical)' },
-  EXPIRED: { label: 'Expired', tone: 'serious', icon: AlertTriangle, color: 'var(--color-status-serious)' },
+  IN_PROGRESS: { label: 'In progress', tone: 'info', icon: Hourglass, color: '#b79cff' },
+  UNDER_REVIEW: { label: 'Under review', tone: 'warning', icon: Clock, color: '#ffd43b' },
+  COMPLETED: { label: 'Completed', tone: 'success', icon: CheckCircle2, color: '#7c4dee' },
+  REJECTED: { label: 'Rejected', tone: 'danger', icon: XCircle, color: '#ff7b8a' },
+  EXPIRED: { label: 'Expired', tone: 'serious', icon: AlertTriangle, color: '#8fdd45' },
 }
 
 /** Where an assigned course stands (see AssignmentStatus on the server). */

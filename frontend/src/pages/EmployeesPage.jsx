@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Plus, Search } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { catalogApi, employeesApi } from '../api/index.js'
 import { useAsync } from '../hooks/useAsync.js'
 import { useDebouncedValue } from '../hooks/useDebouncedValue.js'
@@ -9,11 +9,10 @@ import { Badge, Card, PageHeader } from '../components/ui/display.jsx'
 import { AsyncContent, EmptyState } from '../components/ui/feedback.jsx'
 import { Pagination, SortableTh, Table, Td, Th } from '../components/ui/table.jsx'
 import Avatar from '../components/ui/Avatar.jsx'
+import { FilterSelect, SearchInput, Tabs } from '../components/ui/controls.jsx'
 import EmployeeActions from '../features/employees/EmployeeActions.jsx'
 import EmployeeFormModal from '../features/employees/EmployeeFormModal.jsx'
 import { ACCOUNT_STATUS, ROLE_LABEL } from '../utils/constants.js'
-
-const CONTROL = 'rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-sm transition-all hover:border-brand-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15'
 
 export default function EmployeesPage() {
   const [params, setParams] = useSearchParams()
@@ -42,26 +41,19 @@ export default function EmployeesPage() {
         actions={<Button icon={Plus} onClick={() => setAdding(true)} disabled={!departments.data}>Add employee</Button>}
       />
       <Card bodyClassName="p-0">
-        <div role="group" aria-label="Account status" className="flex flex-wrap gap-1 border-b border-line p-3">
-          {[['', 'All'], ...Object.entries(ACCOUNT_STATUS).map(([key, meta]) => [key, meta.label])].map(([value, label]) => (
-            <button
-              key={value} type="button" aria-pressed={accountStatus === value}
-              onClick={() => setParams(value ? { accountStatus: value } : {}, { replace: true })}
-              className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 ${accountStatus === value ? 'bg-gradient-to-r from-brand-700 to-brand-600 text-white shadow-md' : 'text-muted hover:bg-canvas'}`}
-            >
-              {label}
-            </button>
-          ))}
+        <div className="border-b border-line p-4">
+          <Tabs
+            label="Account status" value={accountStatus}
+            options={[{ value: '', label: 'All' }, ...Object.entries(ACCOUNT_STATUS).map(([value, meta]) => ({ value, label: meta.label }))]}
+            onChange={(value) => setParams(value ? { accountStatus: value } : {}, { replace: true })}
+          />
         </div>
         <div className="flex flex-wrap gap-2 border-b border-line p-4">
-          <div className="relative min-w-[14rem] grow">
-            <Search aria-hidden className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted" />
-            <input type="search" aria-label="Search employees" placeholder="Search name or ID" value={search} onChange={(e) => setSearch(e.target.value)} className={`${CONTROL} w-full pl-9`} />
-          </div>
-          <select aria-label="Filter by department" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} className={CONTROL}>
+          <SearchInput label="Search employees" placeholder="Search name or ID" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <FilterSelect label="Filter by department" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
             <option value="">All departments</option>
             {departmentList.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-          </select>
+          </FilterSelect>
         </div>
 
         <AsyncContent state={employees}>
@@ -81,22 +73,22 @@ export default function EmployeesPage() {
                 {result.items.map((employee) => {
                   const account = ACCOUNT_STATUS[employee.accountStatus]
                   return (
-                    <tr key={employee.employeeId} className="hover:bg-canvas/60">
-                      <Td>
-                        <span className="flex items-center gap-3">
+                    <tr key={employee.employeeId}>
+                      <Td label="Employee">
+                        <span className="flex items-center gap-3 max-sm:justify-end">
                           <Avatar name={employee.name} />
                           <span>
-                            <Link to={`/employees/${encodeURIComponent(employee.employeeId)}`} className="font-semibold text-brand-700 hover:underline">{employee.name}</Link>
+                            <Link to={`/employees/${encodeURIComponent(employee.employeeId)}`} className="font-semibold text-primary hover:underline">{employee.name}</Link>
                             <span className="block text-xs text-muted">{employee.employeeId}</span>
                           </span>
                         </span>
                       </Td>
-                      <Td>
+                      <Td label="Department">
                         {employee.department ?? '—'}
                         {employee.jobRole && <span className="block text-xs text-muted">{employee.jobRole}</span>}
                       </Td>
-                      <Td>{employee.accountStatus === 'ACTIVE' ? ROLE_LABEL[employee.role] : '—'}</Td>
-                      <Td><Badge tone={account.tone}>{account.label}</Badge></Td>
+                      <Td label="Role">{employee.accountStatus === 'ACTIVE' ? ROLE_LABEL[employee.role] : '—'}</Td>
+                      <Td label="Account"><Badge tone={account.tone}>{account.label}</Badge></Td>
                       <Td><EmployeeActions employee={employee} departments={departmentList} onChanged={employees.reload} /></Td>
                     </tr>
                   )

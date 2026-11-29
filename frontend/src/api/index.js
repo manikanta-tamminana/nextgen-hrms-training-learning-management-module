@@ -62,6 +62,19 @@ export const skillsApi = {
     request(`/employees/${id(employeeId)}/skills/${id(skillId)}/${kind}`, { method: 'PUT', body: { level } }),
 }
 
+/** Gap scores are calculated by the server from fixed rules; no AI is involved. */
+export const skillGapsApi = {
+  person: (employeeId, signal) => request(`/employees/${id(employeeId)}/skill-gaps`, { signal }),
+  organisation: (query, signal) => request('/skill-gaps', { query, signal }),
+}
+
+/** Courses advised before a module. Saving replaces the whole list. */
+export const prerequisitesApi = {
+  list: (moduleId, signal) => request(`/training-modules/${id(moduleId)}/prerequisites`, { signal }),
+  save: (moduleId, moduleIds) =>
+    request(`/training-modules/${id(moduleId)}/prerequisites`, { method: 'PUT', body: { moduleIds } }),
+}
+
 export const assignmentsApi = {
   rules: catalogResource('/mandatory-training'),
   plan: (employeeId, signal) => request(`/employees/${id(employeeId)}/training-plan`, { signal }),

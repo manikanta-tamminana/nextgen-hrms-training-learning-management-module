@@ -50,10 +50,10 @@ function Editor({ module, skills, current, onClose }) {
     <form onSubmit={submit} noValidate className="space-y-4">
       <FormError message={error} />
       <p className="text-sm text-muted">An approved, unexpired certificate for this module gives these levels.</p>
-      {rows.length === 0 && <p className="rounded-lg bg-canvas p-3 text-sm text-muted">This module teaches no skills yet.</p>}
+      {rows.length === 0 && <p className="rounded-xl bg-raised p-3 text-sm text-muted">This module teaches no skills yet.</p>}
       {rows.map((row, index) => (
-        <div key={row.key} className="animate-rise flex items-end gap-2">
-          <SelectField className="grow" label={`Skill ${index + 1}`} value={row.skillId} onChange={(e) => change(row.key, 'skillId', e.target.value)} placeholder="Select skill" options={options} />
+        <div key={row.key} className="animate-rise flex flex-wrap items-end gap-2 sm:flex-nowrap">
+          <SelectField className="min-w-0 grow basis-full sm:basis-0" label={`Skill ${index + 1}`} value={row.skillId} onChange={(e) => change(row.key, 'skillId', e.target.value)} placeholder="Select skill" options={options} />
           <SelectField className="w-40" label={`Level ${index + 1}`} value={row.level} onChange={(e) => change(row.key, 'level', e.target.value)} options={SKILL_LEVELS} />
           <Button variant="secondary" size="sm" icon={Trash2} aria-label={`Remove skill ${index + 1}`} className="mb-1" onClick={() => setRows(rows.filter((r) => r.key !== row.key))} />
         </div>

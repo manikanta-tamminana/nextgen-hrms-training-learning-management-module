@@ -21,6 +21,8 @@ import RequirementsPage from './pages/RequirementsPage.jsx'
 import MyTrainingPage from './pages/MyTrainingPage.jsx'
 import AssignmentsPage from './pages/AssignmentsPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx'
+import AnalyticsPage from './pages/AnalyticsPage.jsx'
 
 export default function App() {
   return (
@@ -30,6 +32,7 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route element={<RequireAuth />}>
               <Route element={<AppLayout />}>
                 <Route index element={<DashboardPage />} />
@@ -43,6 +46,7 @@ export default function App() {
                 <Route path="help" element={<HelpPage />} />
                 <Route path="profile" element={<ProfilePage />} />
                 <Route element={<RequireAdmin />}>
+                  <Route path="analytics" element={<AnalyticsPage />} />
                   <Route path="review" element={<ReviewQueuePage />} />
                   <Route path="requirements" element={<RequirementsPage />} />
                   <Route path="assignments" element={<AssignmentsPage />} />

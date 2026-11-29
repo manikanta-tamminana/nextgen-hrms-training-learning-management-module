@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import { ArrowRight, IdCard, Lock } from 'lucide-react'
 import { useAuth } from '../context/auth-context.js'
 import AuthLayout from '../layouts/AuthLayout.jsx'
 import Button from '../components/ui/Button.jsx'
@@ -35,19 +34,13 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout
-      title="Sign in"
-      subtitle="Welcome back. Use your employee ID and password."
-      footer={<>New here? <Link to="/register" className="font-bold text-brand-700 underline decoration-accent-400 decoration-2 underline-offset-4 hover:text-brand-500">Create an account</Link></>}
-    >
-      <form onSubmit={submit} className="space-y-4">
+    <AuthLayout title="Sign in" subtitle={<>or <Link to="/register">create an account</Link></>}>
+      <form onSubmit={submit}>
         <FormError key={failures} message={error} />
-        <TextField label="Employee ID" icon={IdCard} placeholder="Enter your employee ID" name="employeeId" value={values.employeeId} onChange={change} autoComplete="username" required autoFocus />
-        <TextField label="Password" icon={Lock} placeholder="Enter your password" name="password" type="password" value={values.password} onChange={change} autoComplete="current-password" required />
-        <Button type="submit" loading={busy} className="group w-full !py-3">
-          Sign in <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
-        </Button>
-        <p className="text-center text-xs text-muted">Forgot your password? Ask a reporting officer to set a new one.</p>
+        <TextField label="Employee ID" placeholder="Employee ID" name="employeeId" value={values.employeeId} onChange={change} autoComplete="username" required autoFocus />
+        <TextField label="Password" placeholder="Password" name="password" type="password" value={values.password} onChange={change} autoComplete="current-password" required />
+        <Button type="submit" loading={busy} className="auth-submit">Sign in</Button>
+        <Link to="/forgot-password" className="auth-forgot">Forgot password?</Link>
       </form>
     </AuthLayout>
   )

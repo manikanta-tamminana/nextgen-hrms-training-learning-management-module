@@ -43,13 +43,13 @@ export default function Rules() {
           <Table caption="Mandatory training rules" head={<><Th>Module</Th><Th>Required of</Th><Th>Due within</Th><Th>Starts</Th><Th>State</Th><Th><span className="sr-only">Actions</span></Th></>}>
             {rules.map((rule) => (
               <tr key={rule.id}>
-                <Td className="font-semibold">{rule.module}</Td>
-                <Td>{target(rule)}</Td>
-                <Td>{rule.dueWithinDays} days</Td>
-                <Td className="whitespace-nowrap">{formatDate(rule.startDate)}</Td>
-                <Td><Badge tone={rule.active ? 'success' : 'neutral'}>{rule.active ? 'Active' : 'Inactive'}</Badge></Td>
+                <Td label="Module" className="font-semibold">{rule.module}</Td>
+                <Td label="Required of">{target(rule)}</Td>
+                <Td label="Due within">{rule.dueWithinDays} days</Td>
+                <Td label="Starts" className="whitespace-nowrap">{formatDate(rule.startDate)}</Td>
+                <Td label="State"><Badge tone={rule.active ? 'success' : 'neutral'}>{rule.active ? 'Active' : 'Inactive'}</Badge></Td>
                 <Td>
-                  <div className="flex justify-end gap-1.5">
+                  <div className="flex flex-wrap justify-end gap-1.5">
                     <Button variant="secondary" size="sm" icon={Pencil} aria-label={`Edit rule for ${rule.module}`} onClick={() => setEditing(rule)}>Edit</Button>
                     <Button variant="secondary" size="sm" icon={Trash2} aria-label={`Remove rule for ${rule.module}`} onClick={() => setDeleting(rule)}>Remove</Button>
                   </div>

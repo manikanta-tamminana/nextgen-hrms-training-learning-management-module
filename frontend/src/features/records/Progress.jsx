@@ -3,10 +3,10 @@ import { formatDate } from '../../utils/format.js'
 import { delay } from '../../utils/motion.js'
 
 const STATES = {
-  done: { circle: 'border-emerald-600 bg-emerald-600 text-white', icon: Check },
-  failed: { circle: 'border-rose-600 bg-rose-600 text-white', icon: X },
-  current: { circle: 'border-accent-400 bg-white text-accent-500' },
-  waiting: { circle: 'border-line bg-white text-muted/60' },
+  done: { circle: 'border-primary bg-primary text-on-primary', icon: Check },
+  failed: { circle: 'border-danger bg-danger text-on-primary', icon: X },
+  current: { circle: 'border-primary bg-surface text-primary' },
+  waiting: { circle: 'border-control bg-surface text-muted' },
 }
 
 function steps(record) {
@@ -31,23 +31,22 @@ function steps(record) {
 /** Where a record is on its way from added to verified. */
 export default function Progress({ record }) {
   return (
-    <ol aria-label="Progress" className="animate-rise mb-6 grid grid-cols-3 rounded-2xl border border-line bg-white p-5 shadow-card">
+    <ol aria-label="Progress" className="animate-rise mb-5 grid grid-cols-3 rounded-card border border-edge bg-surface p-5">
       {steps(record).map((step, index, all) => {
         const look = STATES[step.state]
         const Icon = look.icon ?? step.icon
         return (
           <li key={step.title} aria-current={step.state === 'current' ? 'step' : undefined} className="relative flex flex-col items-center px-1 text-center">
             {index > 0 && (
-              <span aria-hidden className="absolute right-1/2 top-5 h-1 w-full bg-line">
-                {all[index - 1].state === 'done' && <span className="animate-grow-x block h-full bg-emerald-600" style={delay(index * 250)} />}
+              <span aria-hidden className="absolute right-1/2 top-5 h-1 w-full bg-raised">
+                {all[index - 1].state === 'done' && <span className="animate-grow-x block h-full bg-primary" style={delay(index * 250)} />}
               </span>
             )}
             <span className={`animate-pop relative z-10 flex size-11 items-center justify-center rounded-full border-2 ${look.circle}`} style={delay(index * 180)}>
-              {step.state === 'current' && <span aria-hidden className="animate-ping-soft absolute inset-0 rounded-full border-2 border-accent-400" />}
               <Icon aria-hidden className="size-5" />
             </span>
-            <span className="mt-2 text-sm font-bold">{step.title}</span>
-            <span className="mt-0.5 break-all text-xs text-muted">{step.note}</span>
+            <span className="mt-2 text-sm font-semibold">{step.title}</span>
+            <span className="mt-0.5 max-w-full break-words text-xs text-muted">{step.note}</span>
           </li>
         )
       })}

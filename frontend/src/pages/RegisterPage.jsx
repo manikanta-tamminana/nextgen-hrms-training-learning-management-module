@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { CheckCircle2, IdCard, Lock, ShieldCheck, UserRound } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import { authApi } from '../api/index.js'
 import { useAuth } from '../context/auth-context.js'
 import { useAsync } from '../hooks/useAsync.js'
@@ -55,33 +55,35 @@ export default function RegisterPage() {
     }
   }
 
-  const backToSignIn = <>Already have an account? <Link to="/login" className="font-semibold text-brand-700 underline">Sign in</Link></>
+  const backToSignIn = <>Already have an account? <Link to="/login">Sign in</Link></>
 
   if (done) {
     return (
-      <AuthLayout title="Registration received" subtitle={done} footer={backToSignIn}>
-        <p role="status" className="flex items-center gap-2 rounded-md border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900">
-          <CheckCircle2 aria-hidden className="size-4" /> You can sign in once your account is approved.
+      <AuthLayout step={2} title="Registration received" subtitle={done} footer={backToSignIn}>
+        <p role="status" className="flex items-center gap-2 rounded-xl border border-success/35 bg-success/10 p-4 text-sm text-success">
+          <CheckCircle2 aria-hidden className="size-4 shrink-0" /> You can sign in once your account is approved.
         </p>
       </AuthLayout>
     )
   }
 
   return (
-    <AuthLayout title="Create an account" subtitle="A reporting officer approves new accounts." footer={backToSignIn}>
-      <form onSubmit={submit} noValidate className="space-y-4">
+    <AuthLayout step={1} title="Create an account" subtitle="A reporting officer approves new accounts." footer={backToSignIn}>
+      <form onSubmit={submit} noValidate className="auth-fields">
         <FormError message={formError ?? departments.error?.message} />
-        <TextField label="Employee ID" icon={IdCard} name="employeeId" value={values.employeeId} onChange={change} error={errors.employeeId} autoComplete="username" required />
-        <TextField label="Full name" icon={UserRound} name="name" value={values.name} onChange={change} error={errors.name} autoComplete="name" maxLength={150} required />
+        <TextField className="auth-half" label="Employee ID" placeholder="Your employee ID" name="employeeId" value={values.employeeId} onChange={change} error={errors.employeeId} autoComplete="username" required />
+        <TextField className="auth-half" label="Full name" placeholder="Your full name" name="name" value={values.name} onChange={change} error={errors.name} autoComplete="name" maxLength={150} required />
         <SelectField
           label="Department" name="departmentId" value={values.departmentId} onChange={change} error={errors.departmentId} required
           placeholder={departments.loading ? 'Loading…' : 'Select department'}
           options={(departments.data ?? []).map((d) => ({ value: d.id, label: d.name }))}
         />
-        <TextField label="Password" icon={Lock} name="password" type="password" value={values.password} onChange={change} error={errors.password} hint="At least 8 characters" autoComplete="new-password" required />
-        <PasswordStrength password={values.password} />
-        <TextField label="Confirm password" icon={ShieldCheck} name="confirm" type="password" value={values.confirm} onChange={change} error={errors.confirm} autoComplete="new-password" required />
-        <Button type="submit" loading={busy} className="w-full">Submit registration</Button>
+        <div className="flex flex-col gap-2">
+          <TextField label="Password" placeholder="Enter a password" name="password" type="password" value={values.password} onChange={change} error={errors.password} hint="At least 8 characters" autoComplete="new-password" required />
+          <PasswordStrength password={values.password} />
+        </div>
+        <TextField label="Confirm password" placeholder="Repeat the password" name="confirm" type="password" value={values.confirm} onChange={change} error={errors.confirm} autoComplete="new-password" required />
+        <Button type="submit" loading={busy} className="auth-submit">Submit registration</Button>
       </form>
     </AuthLayout>
   )

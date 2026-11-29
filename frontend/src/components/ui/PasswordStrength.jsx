@@ -1,9 +1,9 @@
 const LEVELS = [
-  { label: 'Too short', color: 'bg-rose-500' },
-  { label: 'Weak', color: 'bg-orange-500' },
-  { label: 'Fair', color: 'bg-amber-400' },
-  { label: 'Good', color: 'bg-lime-500' },
-  { label: 'Strong', color: 'bg-emerald-600' },
+  { label: 'Too short', color: 'bg-danger' },
+  { label: 'Weak', color: 'bg-serious' },
+  { label: 'Fair', color: 'bg-warning' },
+  { label: 'Good', color: 'bg-success/70' },
+  { label: 'Strong', color: 'bg-success' },
 ]
 
 /** Advice only. The real rules are in passwordError and on the server. */

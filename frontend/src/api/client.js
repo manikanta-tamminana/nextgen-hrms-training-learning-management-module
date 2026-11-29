@@ -5,6 +5,7 @@
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 const TOKEN_KEY = 'hrms.token'
 export const SESSION_ENDED_EVENT = 'hrms:session-ended'
+export const DATA_CHANGED_EVENT = 'hrms:data-changed'
 
 /**
  * sessionStorage is cleared when the tab closes, which limits how long a token
@@ -73,6 +74,10 @@ export async function request(path, { method = 'GET', query, body, signal, respo
       window.dispatchEvent(new Event(SESSION_ENDED_EVENT))
     }
     throw await toApiError(response)
+  }
+  // Counts shown elsewhere may now be out of date. Signing in and chatting change no records.
+  if (method !== 'GET' && !path.startsWith('/auth/') && !path.startsWith('/assistant/')) {
+    window.dispatchEvent(new Event(DATA_CHANGED_EVENT))
   }
   if (response.status === 204) return null
   return responseType === 'blob' ? response.blob() : response.json()

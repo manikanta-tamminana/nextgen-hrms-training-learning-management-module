@@ -9,7 +9,7 @@ import { AsyncContent, EmptyState } from '../../components/ui/feedback.jsx'
 import { IMPORTANCE, SKILL_LEVELS } from '../../utils/constants.js'
 import LevelMeter from './LevelMeter.jsx'
 
-const SELECT = 'rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm shadow-sm transition-all hover:border-brand-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 disabled:opacity-60'
+const SELECT = 'min-h-10 max-w-full rounded-xl border border-control bg-canvas px-3 text-sm text-ink transition-colors hover:border-accent focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/25 disabled:opacity-60'
 
 function LevelSelect({ label, value, onChange, disabled }) {
   return (
@@ -76,9 +76,9 @@ export default function SkillProfile({ employeeId }) {
                   {data.skills.map((line) => {
                     const importance = IMPORTANCE[line.importance]
                     return (
-                      <li key={line.skillId} aria-label={line.skill} className="grid grid-cols-1 gap-4 px-5 py-4 transition-colors hover:bg-brand-50/50 lg:grid-cols-[14rem_12rem_1fr]">
+                      <li key={line.skillId} aria-label={line.skill} className="grid grid-cols-1 gap-4 px-5 py-4 transition-colors hover:bg-raised/50 lg:grid-cols-[14rem_12rem_1fr]">
                         <div>
-                          <p className="text-sm font-bold">{line.skill}</p>
+                          <p className="text-sm font-semibold">{line.skill}</p>
                           <p className="mb-1.5 text-xs text-muted">{line.category ?? 'Uncategorised'}</p>
                           {importance ? <Badge tone={importance.tone}>{importance.label}</Badge> : <Badge>Not required</Badge>}
                         </div>
@@ -116,7 +116,7 @@ export default function SkillProfile({ employeeId }) {
                 </ul>
               )}
               {kind && others.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 border-t border-line bg-canvas/50 px-5 py-4">
+                <div className="flex flex-wrap items-center gap-2 border-t border-line bg-canvas/60 px-5 py-4">
                   <label htmlFor="add-skill" className="text-sm font-semibold">{kind === 'self' ? 'Rate another skill' : 'Verify another skill'}</label>
                   <select
                     id="add-skill" className={SELECT} value="" disabled={saving}

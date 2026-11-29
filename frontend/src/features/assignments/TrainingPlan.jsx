@@ -44,10 +44,10 @@ function EnrollForm({ employeeId, own, listed, onSaved }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-3 border-t border-line bg-canvas/50 px-5 py-4">
+    <form onSubmit={submit} noValidate className="space-y-3 border-t border-line bg-canvas/60 px-5 py-4">
       <FormError message={error ?? modules.error?.message} />
       <div className="flex flex-wrap items-end gap-3">
-        <SelectField className="min-w-[14rem] grow" label={own ? 'Enroll in a module' : 'Assign a module'} value={moduleId} onChange={(e) => setModuleId(e.target.value)} placeholder="Select module" options={options} />
+        <SelectField className="min-w-0 grow basis-56" label={own ? 'Enroll in a module' : 'Assign a module'} value={moduleId} onChange={(e) => setModuleId(e.target.value)} placeholder="Select module" options={options} />
         <TextField label="Due date (optional)" type="date" min={todayIso()} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
         <Button type="submit" icon={Plus} loading={busy}>{own ? 'Enroll' : 'Assign'}</Button>
       </div>
@@ -83,9 +83,9 @@ export default function TrainingPlan({ employeeId }) {
                   const canCancel = item.enrollmentId && (isAdmin || (own && item.selfChosen))
                   const canStart = own && !item.recordId && ['NOT_STARTED', 'OVERDUE'].includes(item.status)
                   return (
-                    <li key={item.moduleId} aria-label={item.module} className="flex flex-wrap items-center gap-3 px-5 py-4 transition-colors hover:bg-brand-50/50">
-                      <div className="min-w-[14rem] grow">
-                        <p className="text-sm font-bold">{item.module}</p>
+                    <li key={item.moduleId} aria-label={item.module} className="flex flex-wrap items-center gap-3 px-5 py-4 transition-colors hover:bg-raised/50">
+                      <div className="min-w-0 grow basis-56">
+                        <p className="text-sm font-semibold">{item.module}</p>
                         <p className="mt-0.5 text-xs text-muted">
                           {item.trainingType} · {item.dueDate ? `Due ${formatDate(item.dueDate)}` : 'No due date'}
                           {item.expiredOn && ` · Certificate expired ${formatDate(item.expiredOn)}`}

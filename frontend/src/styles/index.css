@@ -1,54 +1,117 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 /* Design tokens. Components use these names, never raw hex values. */
-@theme {
-  --color-brand-50: #eef4fc;
-  --color-brand-100: #dbe8f9;
-  --color-brand-300: #8db4e8;
-  --color-brand-500: #2f6fc4;
-  --color-brand-600: #22559d;
-  --color-brand-700: #1a3a6b;
-  --color-brand-900: #0f2247;
-  --color-brand-950: #08142e;
-  --color-accent-300: #ffc861;
-  --color-accent-400: #f5a623;
-  --color-accent-500: #dd8a0a;
-  --color-canvas: #f3f5fa;
-  --color-line: #e0e6f1;
-  --color-ink: #121a2e;
-  --color-muted: #566180;
+@theme static {
+  /* Surfaces, from the page upwards. */
+  --color-canvas: #151716;
+  --color-sidebar: #111312;
+  --color-surface: #1a1c1b;
+  --color-raised: #2a2c2b;
+  --color-line: #2c302e;      /* dividers inside a card */
+  --color-edge: #383c3a;      /* the border of a card */
+  --color-control: #6b716e;   /* borders of inputs and buttons: 3:1 on surfaces */
+  --color-emblem: #f4f1fa;    /* the emblem needs a light tile behind it */
 
-  /* Charts: one hue for magnitude; status colours always come with a label. */
-  --color-series: #257de0;
-  --color-status-good: #0a8f20;
-  --color-status-warning: #fbb315;
-  --color-status-serious: #e06f38;
-  --color-status-critical: #dc3c3d;
+  /* Text. */
+  --color-ink: #f4f1fa;
+  --color-muted: #a4a7a5;
 
-  --font-sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  /* Lavender. Text on it is always on-primary: light text would be unreadable. */
+  --color-primary: #d9c8ff;
+  --color-accent: #bda4f7;
+  --color-on-primary: #151716;
 
-  --shadow-card: 0 1px 2px rgb(15 34 71 / 0.05), 0 8px 24px -12px rgb(15 34 71 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(15 34 71 / 0.06), 0 20px 40px -16px rgb(15 34 71 / 0.28);
+  /* States. Always shown with a label or an icon, never colour alone. */
+  --color-success: #8ad8b0;
+  --color-warning: #f2cd84;
+  --color-danger: #f29a9a;
+  --color-serious: #f0a66e;
+  --color-info: #8fbdf2;
+
+  /* Charts: one lavender hue for magnitude. */
+  --color-series: #d9c8ff;
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Poppins", "Inter", system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", ui-serif, "New York", Georgia, serif;
+
+  --radius-card: 1.375rem;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-lift: 0 18px 40px -20px rgb(0 0 0 / 0.75);
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The officer dashboard follows its own reference: blue-black surfaces, violet charts. */
+[data-theme="executive"] {
+  --color-canvas: #0d0c12;
+  --color-surface: #17161d;
+  --color-raised: #22212a;
+  --color-line: #24232d;
+  --color-edge: #282732;
+  --color-muted: #a3a2ae;
+  --color-series: #9b73ff;
+}
+
+:root {
+  /* Native date pickers, selects and scrollbars follow the dark theme. */
+  color-scheme: dark;
 }
 
 body {
-  background:
-    radial-gradient(60rem 30rem at 100% -10%, rgb(47 111 196 / 0.08), transparent 60%),
-    radial-gradient(40rem 24rem at -10% 110%, rgb(245 166 35 / 0.08), transparent 60%),
-    var(--color-canvas);
-  background-attachment: fixed;
+  background: var(--color-canvas);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
 }
 
+@layer base {
+  h1, h2 { font-family: var(--font-display); }
+  dialog { margin: auto; }
+}
+
+::selection {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-brand-500);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
 button:not(:disabled),
 summary,
 select {
+  cursor: pointer;
+}
+
+/* Our own chevron, so the arrow keeps its distance from the rounded border. */
+select:not([multiple]) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a4a7a5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
+  padding-right: 2.5rem;
+}
+
+/* A file input drawn as a drop area; dropping a file on it works natively. */
+input[type="file"] {
+  min-height: 4.5rem;
+  border-style: dashed;
+  padding-block: 1.25rem;
+  cursor: pointer;
+}
+input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-primary);
+  padding: 0.35rem 0.9rem;
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -61,27 +124,29 @@ select {
 @keyframes pop {
   from { opacity: 0; transform: translateY(8px) scale(0.96); }
 }
+@keyframes pop-out {
+  to { opacity: 0; transform: translateY(8px) scale(0.96); }
+}
 @keyframes slide-down {
   from { opacity: 0; transform: translateY(-16px); }
-}
-@keyframes slide-right {
-  from { transform: translateX(-100%); }
 }
 @keyframes grow-x {
   from { transform: scaleX(0); }
 }
-@keyframes draw {
-  from { stroke-dashoffset: 1; }
+@keyframes grow-y {
+  from { transform: scaleY(0); }
+}
+@keyframes sweep {
+  from { stroke-dasharray: 0 1000; }
 }
 @keyframes fade {
   from { opacity: 0; }
 }
-@keyframes float {
-  50% { transform: translateY(-8px); }
+@keyframes fade-out {
+  to { opacity: 0; }
 }
-@keyframes drift {
-  33% { transform: translate(6%, -8%) scale(1.12); }
-  66% { transform: translate(-6%, 6%) scale(0.94); }
+@keyframes float {
+  50% { transform: translateY(-6px); }
 }
 @keyframes shimmer {
   to { background-position: -200% 0; }
@@ -93,66 +158,64 @@ select {
 @keyframes countdown {
   to { transform: scaleX(0); }
 }
-@keyframes ping-soft {
-  70%, 100% { opacity: 0; transform: scale(1.5); }
-}
 @keyframes dot {
   0%, 60%, 100% { opacity: 0.35; transform: translateY(0); }
   30% { opacity: 1; transform: translateY(-4px); }
 }
 
-.animate-rise { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: var(--delay, 0ms); }
-.animate-pop { animation: pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: var(--delay, 0ms); }
+.animate-rise { animation: rise 0.55s var(--ease-soft) backwards; animation-delay: var(--delay, 0ms); }
+.animate-page { animation: rise 0.25s ease-out backwards; }
+.animate-pop { animation: pop 0.28s var(--ease-soft) backwards; animation-delay: var(--delay, 0ms); }
 .animate-slide-down { animation: slide-down 0.3s ease-out backwards; }
-.animate-slide-right { animation: slide-right 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-.animate-grow-x { transform-origin: left; animation: grow-x 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: var(--delay, 0ms); }
+.animate-grow-x { transform-origin: left; animation: grow-x 0.9s var(--ease-soft) backwards; animation-delay: var(--delay, 0ms); }
+.animate-grow-y { transform-origin: bottom; animation: grow-y 0.9s var(--ease-soft) backwards; animation-delay: var(--delay, 0ms); }
+.animate-sweep { animation: sweep 1.1s var(--ease-soft) backwards; animation-delay: var(--delay, 0ms); }
 .animate-fade { animation: fade 0.6s ease-out backwards; animation-delay: var(--delay, 0ms); }
-.animate-float { animation: float 6s ease-in-out infinite; }
-.animate-drift { animation: drift 16s ease-in-out infinite; animation-delay: var(--delay, 0ms); }
+.animate-float { animation: float 8s ease-in-out infinite; animation-delay: var(--delay, 0ms); }
 .animate-shake { animation: shake 0.4s ease-in-out; }
 .animate-countdown { transform-origin: left; animation: countdown linear forwards; }
-.animate-ping-soft { animation: ping-soft 2.2s cubic-bezier(0, 0, 0.2, 1) infinite; }
 .animate-dot { animation: dot 1.2s ease-in-out infinite; animation-delay: var(--delay, 0ms); }
-.chart-line { stroke-dasharray: 1; animation: draw 1.1s ease-out backwards; }
+
+/* A card that responds to the pointer. */
+.lift { transition: transform 0.25s var(--ease-soft), border-color 0.25s; }
+.lift:hover { transform: translateY(-3px); border-color: var(--color-accent); }
 
 .skeleton {
-  background: linear-gradient(100deg, #e9edf6 30%, #f8f9fd 50%, #e9edf6 70%);
+  background: linear-gradient(100deg, #222524 30%, var(--color-raised) 50%, #222524 70%);
   background-size: 200% 100%;
-  animation: shimmer 1.4s linear infinite;
+  animation: shimmer 1.6s linear infinite;
 }
 
-/* ------------------------------------------------------------ surfaces */
-.grid-pattern {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.055) 1px, transparent 1px);
-  background-size: 40px 40px;
+/* ------------------------------------------------------------ tables */
+.data-table tbody tr { transition: background-color 0.15s ease; }
+.data-table tbody tr:hover { background-color: color-mix(in srgb, var(--color-raised) 55%, transparent); }
+
+/* On phones each row becomes a card, with the column name beside every value. */
+@media (max-width: 640px) {
+  .data-table,
+  .data-table tbody,
+  .data-table tbody tr,
+  .data-table thead { display: block; width: 100%; }
+  .data-table thead tr { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0 0.75rem; }
+  /* Only sortable headings stay, as buttons. */
+  .data-table thead th { display: none; padding: 0.5rem; }
+  .data-table thead th[aria-sort] { display: block; }
+  .data-table tbody tr { padding: 0.875rem 1.25rem; }
+  .data-table tbody td { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 0.3rem 0; }
+  .data-table tbody td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+  .data-table tbody td[data-label] > .data-cell { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+  .data-table tbody td:not([data-label]) > .data-cell { min-width: 0; flex: 1; }
 }
 
-/* A soft light that follows the pointer; --mx and --my are set on pointer move. */
-.spotlight {
-  background: radial-gradient(28rem circle at var(--mx, 50%) var(--my, 30%), rgb(255 200 97 / 0.16), transparent 60%);
-}
-
-/* A highlight that sweeps across primary buttons. */
-.sheen { position: relative; overflow: hidden; isolation: isolate; }
-.sheen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
-  transform: translateX(-120%);
-  transition: transform 0.6s ease;
-}
-.sheen:hover:not(:disabled)::after { transform: translateX(120%); }
-
-tbody tr > td:first-child { transition: box-shadow 0.15s ease; }
-tbody tr:hover > td:first-child { box-shadow: inset 3px 0 0 var(--color-accent-400); }
-
-dialog { margin: auto; }
-dialog[open] { animation: pop 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-dialog::backdrop { background: rgb(8 20 46 / 0.55); backdrop-filter: blur(4px); animation: fade 0.25s ease-out; }
+dialog[open] { animation: pop 0.28s var(--ease-soft) backwards; }
+dialog::backdrop { background: rgb(5 6 5 / 0.7); backdrop-filter: blur(4px); animation: fade 0.25s ease-out; }
+dialog[open][data-closing] { animation: pop-out 0.18s ease-in forwards; }
+dialog[data-closing]::backdrop { animation: fade-out 0.18s ease-in forwards; }
 
 details[open] > :not(summary) { animation: slide-down 0.25s ease-out; }
 

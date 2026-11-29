@@ -1,5 +1,6 @@
 import { catalogApi } from '../../api/index.js'
 import ModuleSkillsModal from '../skills/ModuleSkillsModal.jsx'
+import ModuleDetailsModal from './ModuleDetailsModal.jsx'
 
 /** Each catalog tab is described by data; CatalogSection renders all of them. */
 export const SECTIONS = [
@@ -12,6 +13,8 @@ export const SECTIONS = [
       { name: 'description', label: 'Description', type: 'textarea', maxLength: 1000 },
     ],
     hasActive: true,
+    cards: true,
+    details: ModuleDetailsModal,
     extraAction: { label: 'Skills', describe: (name) => `Skills taught by ${name}`, Dialog: ModuleSkillsModal },
   },
   {
@@ -25,7 +28,7 @@ export const SECTIONS = [
   },
   {
     id: 'instructors', title: 'Instructors', singular: 'instructor', api: catalogApi.instructors,
-    columns: [{ key: 'name', label: 'Instructor' }, { key: 'organization', label: 'Organisation' }, { key: 'email', label: 'Email' }],
+    columns: [{ key: 'name', label: 'Instructor' }, { key: 'organization', label: 'Organisation' }, { key: 'email', label: 'Email', adminOnly: true }],
     fields: [
       { name: 'name', label: 'Name', required: true, maxLength: 150 },
       { name: 'organization', label: 'Organisation', maxLength: 200 },

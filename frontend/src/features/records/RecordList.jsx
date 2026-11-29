@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { LayoutGrid, Paperclip, Search, Table2, X } from 'lucide-react'
+import { LayoutGrid, Paperclip, Table2, X } from 'lucide-react'
 import { catalogApi, recordsApi } from '../../api/index.js'
 import { useAuth } from '../../context/auth-context.js'
 import { useAsync } from '../../hooks/useAsync.js'
@@ -13,22 +13,19 @@ import { STATUS } from '../../utils/constants.js'
 import { formatDate } from '../../utils/format.js'
 import { delay } from '../../utils/motion.js'
 import Avatar from '../../components/ui/Avatar.jsx'
-
-const FILTER_CONTROL = 'rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-sm transition-all hover:border-brand-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15'
-const SELECT = `${FILTER_CONTROL} w-full sm:w-auto sm:max-w-[16rem]`
+import { FilterSelect, SearchInput } from '../../components/ui/controls.jsx'
 
 function RecordCards({ records, showEmployee }) {
   return (
     <ul className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3">
       {records.map((record, index) => (
         <li key={record.id} className="animate-rise" style={delay(index * 45)}>
-          <Link to={`/records/${record.id}`} className="group relative flex h-full flex-col gap-2 overflow-hidden rounded-xl border border-line p-4 transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-300 hover:shadow-lift">
-            <span aria-hidden className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-accent-400 to-accent-300 transition-transform duration-300 group-hover:scale-x-100" />
+          <Link to={`/records/${record.id}`} className="lift flex h-full flex-col gap-2 rounded-2xl border border-edge bg-raised/40 p-4">
             <div className="flex items-start justify-between gap-2">
               <span className="text-xs font-semibold text-muted">#{record.id}</span>
               <StatusBadge status={record.displayStatus} />
             </div>
-            <p className="text-sm font-bold text-brand-700">{record.moduleName}</p>
+            <p className="text-sm font-semibold text-primary">{record.moduleName}</p>
             {showEmployee && <p className="text-sm">{record.employeeName} <span className="text-muted">· {record.employeeId}</span></p>}
             <p className="text-xs text-muted">{record.trainingType} · {record.instructorName ?? 'No instructor'}</p>
             <p className="mt-auto flex items-center justify-between text-xs text-muted">
@@ -60,10 +57,10 @@ function RecordTable({ records, showEmployee, sort, direction, onSort }) {
       )}
     >
       {records.map((record) => (
-        <tr key={record.id} className="hover:bg-canvas/60">
+        <tr key={record.id}>
           {showEmployee && (
-            <Td>
-              <span className="flex items-start gap-3">
+            <Td label="Employee">
+              <span className="flex items-start gap-3 max-sm:justify-end">
                 <Avatar name={record.employeeName} size="sm" />
                 <span>
                   <span className="block font-semibold">{record.employeeName}</span>
@@ -72,14 +69,14 @@ function RecordTable({ records, showEmployee, sort, direction, onSort }) {
               </span>
             </Td>
           )}
-          <Td>
+          <Td label="Module">
             <span className="block font-medium">{record.moduleName}</span>
             <span className="block text-xs text-muted">{record.trainingType}</span>
           </Td>
-          <Td>{record.instructorName ?? '—'}</Td>
-          <Td className="whitespace-nowrap">{formatDate(record.issueDate)}</Td>
-          <Td><StatusBadge status={record.displayStatus} /></Td>
-          <Td className="whitespace-nowrap text-muted">{formatDate(record.createdAt)}</Td>
+          <Td label="Instructor">{record.instructorName ?? '—'}</Td>
+          <Td label="Issued" className="whitespace-nowrap">{formatDate(record.issueDate)}</Td>
+          <Td label="Status"><StatusBadge status={record.displayStatus} /></Td>
+          <Td label="Added" className="whitespace-nowrap text-muted">{formatDate(record.createdAt)}</Td>
           <Td>
             <Button to={`/records/${record.id}`} variant="secondary" size="sm" aria-label={`Open record ${record.id}`}>Open</Button>
           </Td>
@@ -151,32 +148,28 @@ export default function RecordList({ fixed = {}, showEmployee, emptyTitle = 'No 
   return (
     <Card bodyClassName="p-0">
       <div className="flex flex-wrap items-center gap-2 border-b border-line p-4">
-        <div className="relative min-w-[14rem] grow">
-          <Search aria-hidden className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted" />
-          <input
-            type="search" value={search} onChange={(event) => setSearch(event.target.value)}
-            placeholder={showEmployee ? 'Search name, ID, module or certificate no.' : 'Search module or certificate no.'}
-            aria-label="Search records" className={`${FILTER_CONTROL} w-full pl-9`}
-          />
-        </div>
+        <SearchInput
+          label="Search records" value={search} onChange={(event) => setSearch(event.target.value)}
+          placeholder={showEmployee ? 'Search name, ID, module or certificate no.' : 'Search module or certificate no.'}
+        />
         {!fixed.status && (
-          <select aria-label="Filter by status" className={SELECT} value={query.status} onChange={(e) => setFilters({ status: e.target.value })}>
+          <FilterSelect label="Filter by status" value={query.status} onChange={(e) => setFilters({ status: e.target.value })}>
             <option value="">All statuses</option>
             {Object.entries(STATUS).map(([value, meta]) => <option key={value} value={value}>{meta.label}</option>)}
-          </select>
+          </FilterSelect>
         )}
-        <select aria-label="Filter by module" className={SELECT} value={query.moduleId} onChange={(e) => setFilters({ moduleId: e.target.value })}>
+        <FilterSelect label="Filter by module" value={query.moduleId} onChange={(e) => setFilters({ moduleId: e.target.value })}>
           <option value="">All modules</option>
           {(options.data?.modules ?? []).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-        </select>
+        </FilterSelect>
         {isAdmin && !fixed.employeeId && (
-          <select aria-label="Filter by department" className={SELECT} value={query.departmentId} onChange={(e) => setFilters({ departmentId: e.target.value })}>
+          <FilterSelect label="Filter by department" value={query.departmentId} onChange={(e) => setFilters({ departmentId: e.target.value })}>
             <option value="">All departments</option>
             {(options.data?.departments ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-          </select>
+          </FilterSelect>
         )}
         {filtered && <Button variant="ghost" size="sm" icon={X} onClick={clear}>Clear</Button>}
-        <div role="group" aria-label="Layout" className="ml-auto flex rounded-md border border-line p-0.5">
+        <div role="group" aria-label="Layout" className="ml-auto flex rounded-full border border-edge p-1">
           {[{ id: 'table', icon: Table2, label: 'Table view' }, { id: 'grid', icon: LayoutGrid, label: 'Grid view' }].map(({ id, icon: Icon, label }) => (
             <button
               key={id} type="button" aria-label={label} aria-pressed={view === id}
@@ -184,7 +177,7 @@ export default function RecordList({ fixed = {}, showEmployee, emptyTitle = 'No 
                 setView(id)
                 setFilters({})
               }}
-              className={`rounded p-1.5 ${view === id ? 'bg-brand-700 text-white' : 'text-muted hover:bg-canvas'}`}
+              className={`flex size-9 items-center justify-center rounded-full transition-colors ${view === id ? 'bg-primary text-on-primary' : 'text-muted hover:bg-raised hover:text-ink'}`}
             >
               <Icon aria-hidden className="size-4" />
             </button>

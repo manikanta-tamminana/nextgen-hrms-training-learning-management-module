@@ -18,7 +18,7 @@ import { formatDate } from '../utils/format.js'
 function Detail({ label, children }) {
   return (
     <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</dt>
+      <dt className="text-xs text-muted">{label}</dt>
       <dd className="mt-0.5 break-words text-sm">{children || '—'}</dd>
     </div>
   )

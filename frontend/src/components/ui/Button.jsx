@@ -1,17 +1,16 @@
 import { Link } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 
-const BASE = 'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-all duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100'
-const RAISED = 'sheen hover:-translate-y-0.5 hover:shadow-lg disabled:hover:translate-y-0 disabled:hover:shadow-none'
+const BASE = 'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100'
+const LIFT = 'motion-safe:hover:-translate-y-0.5 disabled:hover:translate-y-0'
+const FILLED = `${LIFT} text-on-primary hover:shadow-lift disabled:hover:shadow-none`
 const VARIANTS = {
-  primary: `${RAISED} bg-gradient-to-r from-brand-700 to-brand-600 text-white shadow-md shadow-brand-700/20 hover:shadow-brand-700/30`,
-  accent: `${RAISED} bg-gradient-to-r from-accent-300 to-accent-400 text-brand-950 shadow-md shadow-accent-400/30 hover:shadow-accent-400/40`,
-  secondary: 'border border-line bg-white text-ink hover:-translate-y-0.5 hover:border-brand-300 hover:text-brand-700 hover:shadow-md disabled:hover:translate-y-0',
-  danger: `${RAISED} bg-gradient-to-r from-rose-700 to-rose-600 text-white shadow-md shadow-rose-700/20`,
-  ghost: 'text-brand-700 hover:bg-brand-50',
-  glass: 'border border-white/25 bg-white/10 text-white backdrop-blur hover:-translate-y-0.5 hover:bg-white/20',
+  primary: `${FILLED} bg-primary hover:bg-accent disabled:hover:bg-primary`,
+  secondary: `${LIFT} border border-control text-ink hover:border-accent hover:bg-raised disabled:hover:border-control disabled:hover:bg-transparent`,
+  danger: `${FILLED} bg-danger hover:brightness-110`,
+  ghost: 'text-primary hover:bg-raised',
 }
-const SIZES = { sm: 'px-3 py-1.5 text-xs', md: 'px-4 py-2.5 text-sm' }
+const SIZES = { sm: 'min-h-9 px-3.5 py-1.5 text-xs', md: 'min-h-11 px-5 py-2.5 text-sm' }
 
 export default function Button({
   variant = 'primary', size = 'md', loading = false, icon: Icon, to, className = '', children, type = 'button', disabled, ...rest

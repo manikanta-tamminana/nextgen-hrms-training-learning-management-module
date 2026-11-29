@@ -1,17 +1,17 @@
 import { STATUS } from '../../utils/constants.js'
 
 const TONES = {
-  success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-  warning: 'border-amber-300 bg-amber-50 text-amber-900',
-  serious: 'border-orange-300 bg-orange-50 text-orange-900',
-  danger: 'border-rose-200 bg-rose-50 text-rose-800',
-  info: 'border-brand-100 bg-brand-50 text-brand-700',
-  neutral: 'border-line bg-canvas text-muted',
+  success: 'border-success/35 bg-success/10 text-success',
+  warning: 'border-warning/35 bg-warning/10 text-warning',
+  serious: 'border-serious/35 bg-serious/10 text-serious',
+  danger: 'border-danger/35 bg-danger/10 text-danger',
+  info: 'border-info/35 bg-info/10 text-info',
+  neutral: 'border-control/60 bg-raised text-muted',
 }
 
 export function Badge({ tone = 'neutral', icon: Icon, children }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold ${TONES[tone]}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium ${TONES[tone]}`}>
       {Icon && <Icon aria-hidden className="size-3.5" />}
       {children}
     </span>
@@ -23,19 +23,19 @@ export function StatusBadge({ status }) {
   return <Badge tone={meta.tone} icon={meta.icon}>{meta.label}</Badge>
 }
 
-export function Card({ title, description, actions, icon: Icon, className = '', bodyClassName = 'p-5', style, children }) {
+export function Card({ title, description, actions, icon: Icon, className = '', bodyClassName = 'p-5 sm:p-6', style, children }) {
   return (
-    <section style={style} className={`animate-rise overflow-hidden rounded-2xl border border-line bg-white shadow-card transition-shadow duration-300 hover:shadow-lift ${className}`}>
+    <section style={style} className={`animate-rise overflow-hidden rounded-card border border-edge bg-surface ${className}`}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             {Icon && (
-              <span className="flex size-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-raised text-primary">
                 <Icon aria-hidden className="size-4" />
               </span>
             )}
             <div>
-              <h2 className="text-sm font-bold text-ink">{title}</h2>
+              <h2 className="text-base font-medium text-ink">{title}</h2>
               {description && <p className="mt-0.5 text-xs text-muted">{description}</p>}
             </div>
           </div>
@@ -49,11 +49,10 @@ export function Card({ title, description, actions, icon: Icon, className = '', 
 
 export function PageHeader({ title, description, actions }) {
   return (
-    <div className="animate-rise mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{title}</h1>
-        <span aria-hidden className="animate-grow-x mt-2 block h-1 w-14 rounded-full bg-gradient-to-r from-accent-400 to-accent-300" style={{ '--delay': '150ms' }} />
-        {description && <p className="mt-2 text-sm text-muted">{description}</p>}
+    <div className="animate-rise mb-7 flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0">
+        <h1 className="break-words text-2xl font-medium text-ink sm:text-[1.75rem]">{title}</h1>
+        {description && <p className="mt-1.5 text-sm text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
