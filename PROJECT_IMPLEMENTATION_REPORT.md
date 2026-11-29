@@ -6,8 +6,8 @@ This report explains what the project was, what it is now, and why each importan
 
 **Status**
 
-* Backend (93 tests) and frontend (32 tests) pass. The browser scenarios were last run before skill-gap scores were added.
-* Skill-gap scores are available through the API and the assistant. They have no screens yet.
+* Backend (105 tests) and frontend (32 tests) pass. The browser scenarios were last run before skill-gap scores were added.
+* Skill-gap scores are available through the API and the assistant, and course prerequisites through the API. Neither has screens yet.
 * The AI integration has **not** been tested against the live Claude service. It was tested against a local imitation of the API.
 
 **Contents:** [1 Original project](#1-original-project-analysis) · [2 Original architecture](#2-original-architecture) · [3 Problems](#3-problems-identified) · [4 Documentation comparison](#4-documentation-comparison) · [5 Final architecture](#5-final-architecture) · [6 Folders](#6-final-folder-structure) · [7 Removed](#7-files-removed-and-why) · [8 Created](#8-files-created) · [9 Modified](#9-files-modified) · [10 Backend](#10-backend-implementation) · [11 Frontend](#11-frontend-implementation) · [12 Database](#12-database-architecture) · [13 Security](#13-authentication-and-security) · [14 Chatbot](#14-ai-chatbot-architecture) · [15 API](#15-api-endpoints) · [16 Dependencies](#16-dependencies) · [17 Environment](#17-environment-variables-and-setup) · [18 Frontend](#18-running-the-frontend) · [19 Backend](#19-running-the-backend) · [20 Database](#20-database-setup) · [21 AI setup](#21-configuring-the-chatbot) · [22 Testing](#22-testing-and-results) · [23 Limitations](#23-known-limitations-and-incomplete-items) · [24 Deployment](#24-deployment) · [25 Future](#25-future-improvements)
@@ -228,6 +228,13 @@ Example (invented): Financial Rules needs 4, has 2, importance 3; Public Procure
 * Organisation figures cover active employees and those without a login. They load everything once and compute in memory.
 * A test compares the totals with the same rule written separately in SQL.
 
+**Prerequisites.** An officer can say which courses are advised before another. This is advice for people and for later recommendations: it never blocks enrollment or mandatory training.
+
+* `PrerequisiteGraph` refuses a change that would form a loop, however long, because none of those courses could then be started.
+* Two officers saving at the same moment could each pass that check and together form a loop. Each change therefore locks the table until it is saved; reading continues. A test fails if the lock is removed.
+* A new inactive course cannot be added to a list; one already listed stays and is marked inactive.
+* A course that another one requires cannot be deleted.
+
 **Assignments.** A *mandatory training rule* names a module and optionally a department and job role (neither means everyone). An *enrollment* assigns one person. `TrainingPlanCalculator` produces one line per person and module:
 
 * the earliest due date from any source; a rule’s days count from its start date, or from when the employee was added if later;
@@ -300,6 +307,8 @@ erDiagram
     SKILL ||--o{ SKILL_REQUIREMENT : "is required"
     SKILL ||--o{ MODULE_SKILL : "is taught"
     TRAINING_MODULE ||--o{ MODULE_SKILL : "teaches"
+    TRAINING_MODULE ||--o{ MODULE_PREREQUISITE : "requires"
+    TRAINING_MODULE ||--o{ MODULE_PREREQUISITE : "is required by"
     SKILL ||--o{ EMPLOYEE_SKILL : "is rated"
     EMPLOYEE ||--o{ EMPLOYEE_SKILL : "has"
 
@@ -382,6 +391,7 @@ erDiagram
 | `V3__reference_data` | Adds the departments, types and modules from the original drop-downs, if missing |
 | `V4__skills` | Job roles, skills, requirements, module skills and employee ratings. Adds only |
 | `V5__training_assignments` | Mandatory training rules, enrollments, one open record per module. Adds only |
+| `V6__module_prerequisites` | Which courses are advised before which. Adds only |
 
 The strategy is **expand, then contract**. This release only expands: `training_module.training_type`, `training_record.instructor_name` and `employee.can_login` are kept (now optional) so nothing is lost. A later migration can drop them once the data has been checked.
 
@@ -451,7 +461,7 @@ This pattern is called **tool use** (or function calling): the model never touch
 | `get_training_summary` | Counts by status | Both, scoped |
 | `search_training_records` | Up to 25 records | Both, scoped |
 | `get_training_record` | One record | Both, scoped |
-| `list_training_modules` | Modules and types | Both |
+| `list_training_modules` | Modules, types, descriptions and advised order | Both |
 | `list_reference_data` | Departments, types, instructor names | Both |
 | `search_employees` | Directory entries | Officers only |
 | `get_help` | How-to steps | Both |
@@ -512,6 +522,8 @@ Run with `API_DOCS_ENABLED=true` for interactive documentation at `/swagger-ui.h
 | `GET /api/skill-gaps` | Departments, skills and people ranked (optional `departmentId`, `jobRoleId`) | Officer |
 | `GET /api/training-modules/{id}/skills` | Skills a module teaches | Signed in |
 | `PUT /api/training-modules/{id}/skills` | Replace that list | Officer |
+| `GET /api/training-modules/{id}/prerequisites` | Courses advised first | Signed in |
+| `PUT /api/training-modules/{id}/prerequisites` | Replace that list (`moduleIds`, at most 10) | Officer |
 | `GET /api/employees/{id}/skills` | Skill profile | Officer or self |
 | `PUT /api/employees/{id}/skills/{skillId}/self` | Self-rating (`level`, null clears) | Self |
 | `PUT /api/employees/{id}/skills/{skillId}/verified` | Verified level | Officer, not own |
@@ -633,7 +645,7 @@ Set spending limits in the provider console. Before using real employee data, ch
 
 | Check | Result |
 |---|---|
-| Backend `./mvnw clean verify` | **93 / 93 pass** |
+| Backend `./mvnw clean verify` | **105 / 105 pass** |
 | Frontend `npm run lint` / `npm test` / `npm run build` | clean / **32 / 32 pass** / builds |
 | Skills browser scenario | 9 / 9 steps, including on-screen levels checked against a separate database query |
 | Assignment browser scenario | 9 / 9 steps, including completion figures checked against a separate database query |
@@ -658,6 +670,8 @@ Set spending limits in the provider console. Before using real employee data, ch
 | `SkillGapTest` | 5 | Scores through the API, evidence and expiry, access, filters, agreement with separate SQL |
 | `SkillGapCalculatorTest` | 6 | Hand-worked examples, evidence, averaging, same result in any order |
 | `AssistantInsightsTest` | 5 | Skill and completion answers, refusals, no names in tool results |
+| `ModulePrerequisiteTest` | 8 | Permissions, validation, loops (also from simultaneous changes), inactive courses, delete protection, advice only |
+| `PrerequisiteGraphTest` | 4 | Chains, direct and long loops, replaced links, without Spring |
 | `AssignmentTest` | 7 | Rules, enrollment permissions, status, compliance figures, protected items |
 | `TrainingPlanCalculatorTest` | 5 | Targets, due dates, status order, expiry |
 | `LegacyMigrationTest` | 2 | Upgrading both old schema generations without losing rows |
@@ -687,6 +701,7 @@ Set spending limits in the provider console. Before using real employee data, ch
 * Gap scores have no screens yet. They are computed on each request with no history, so there are no trends.
 * Unassessed skills count as level 0. Coverage is reported beside the score for that reason.
 * There are no course recommendations or learning roadmaps yet, and the assistant says so.
+* Prerequisites have no editing screen yet, and nothing checks whether a person has met them.
 * The new assistant tools have been exercised in basic mode and by permission tests, not by a live model.
 * Verifications keep only the latest value. Choosing "another skill" saves it at level 1 immediately.
 

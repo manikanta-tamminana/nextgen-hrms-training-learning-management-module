@@ -29,6 +29,7 @@ public class CatalogService {
     private final SkillRequirementRepository skillRequirements;
     private final MandatoryTrainingRepository mandatoryTraining;
     private final EnrollmentRepository enrollments;
+    private final ModulePrerequisiteRepository prerequisites;
 
     // ---------------------------------------------------------- departments
 
@@ -179,6 +180,8 @@ public class CatalogService {
                 "Training records refer to this module. Mark it inactive instead");
         requireUnused(mandatoryTraining.existsByModuleId(id) || enrollments.existsByModuleId(id),
                 "Rules or enrollments use this module. Mark it inactive instead");
+        requireUnused(prerequisites.existsByPrerequisiteId(id),
+                "Other courses require this one. Remove that prerequisite first, or mark this module inactive");
         modules.delete(module);
     }
 

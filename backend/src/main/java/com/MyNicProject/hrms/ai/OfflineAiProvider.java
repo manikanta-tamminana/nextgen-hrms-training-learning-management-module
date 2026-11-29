@@ -427,7 +427,9 @@ public class OfflineAiProvider implements AiProvider {
             }
             return "Available training modules (" + modules.size() + "):\n" + modules.stream()
                     .map(ModuleSummary.class::cast)
-                    .map(m -> "- " + m.name() + " (" + m.trainingType() + ")")
+                    .map(m -> "- " + m.name() + " (" + m.trainingType() + ")"
+                            + (m.advisedFirst().isEmpty()
+                            ? "" : ", advised after " + String.join(" and ", m.advisedFirst())))
                     .collect(Collectors.joining("\n"));
         });
     }

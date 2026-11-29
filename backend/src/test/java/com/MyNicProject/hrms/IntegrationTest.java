@@ -95,6 +95,7 @@ public abstract class IntegrationTest {
         jdbc.update("delete from module_skill");
         jdbc.update("delete from skill");
         jdbc.update("delete from job_role");
+        jdbc.update("delete from module_prerequisite");
         moduleId = modules.findByNameIgnoreCase("Cyber Security Awareness").orElseThrow().getId();
         Instructor instructor = new Instructor();
         instructor.setName("Test Instructor");

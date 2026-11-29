@@ -127,6 +127,9 @@ class LegacyMigrationTest {
         assertEquals("hash", jdbc.queryForObject(
                 "select password_hash from employee where employee_id = 'ADM-001'", String.class));
         assertEquals(8, count(jdbc, "training_module"));
+        // The prerequisite upgrade adds an empty table and invents no descriptions.
+        assertEquals(0, count(jdbc, "module_prerequisite"));
+        assertEquals(0, count(jdbc, "training_module where description is not null"));
     }
 
     private static String status(JdbcTemplate jdbc, String id) {

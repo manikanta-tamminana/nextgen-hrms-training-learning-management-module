@@ -8,6 +8,7 @@ import com.MyNicProject.hrms.security.CurrentUser;
 import com.MyNicProject.hrms.service.CatalogService;
 import com.MyNicProject.hrms.service.DashboardService;
 import com.MyNicProject.hrms.service.EmployeeService;
+import com.MyNicProject.hrms.service.ModulePrerequisiteService;
 import com.MyNicProject.hrms.service.SkillCatalogService;
 import com.MyNicProject.hrms.service.SkillGapService;
 import com.MyNicProject.hrms.service.TrainingAssignmentService;
@@ -45,10 +46,13 @@ public class HrmsToolbox {
     private final SkillGapService gaps;
     private final SkillCatalogService skills;
     private final TrainingAssignmentService assignments;
+    private final ModulePrerequisiteService prerequisites;
 
     public HrmsToolbox(TrainingRecordService records, DashboardService dashboard,
                        CatalogService catalog, EmployeeService employees, SkillGapService gaps,
-                       SkillCatalogService skills, TrainingAssignmentService assignments) {
+                       SkillCatalogService skills, TrainingAssignmentService assignments,
+                       ModulePrerequisiteService prerequisites) {
+        this.prerequisites = prerequisites;
         this.gaps = gaps;
         this.skills = skills;
         this.assignments = assignments;
@@ -72,7 +76,9 @@ public class HrmsToolbox {
                         "Get one training record and its current status by record number.",
                         Map.of("record_id", integer("The record number")), List.of("record_id"),
                         false, this::record),
-                tool("list_training_modules", "List the training modules and their types.",
+                tool("list_training_modules",
+                        "List the training modules with their type, description and the courses advised "
+                                + "to be taken first. That order is advice, not a condition for enrolling.",
                         Map.of("query", string("Part of a module name or type")), List.of(),
                         false, this::modules),
                 tool("list_reference_data", "List departments, training types or instructors.",
@@ -144,10 +150,12 @@ public class HrmsToolbox {
     private Object modules(CurrentUser user, ToolArguments arguments) {
         String query = arguments.text("query");
         String needle = query == null ? "" : query.toLowerCase(Locale.ROOT);
+        Map<Long, List<String>> advised = prerequisites.namesByModule();
         return catalog.modules().stream()
                 .filter(TrainingModuleResponse::active)
                 .filter(m -> (m.name() + " " + m.type()).toLowerCase(Locale.ROOT).contains(needle))
-                .map(m -> new ModuleSummary(m.name(), m.type()))
+                .map(m -> new ModuleSummary(m.name(), m.type(), m.description(),
+                        advised.getOrDefault(m.id(), List.of())))
                 .toList();
     }
 
@@ -312,7 +320,8 @@ public class HrmsToolbox {
         }
     }
 
-    public record ModuleSummary(String name, String trainingType) {
+    public record ModuleSummary(String name, String trainingType, String description,
+                                List<String> advisedFirst) {
     }
 
     public record EmployeeList(long totalMatches, List<EmployeeSummary> employees) {

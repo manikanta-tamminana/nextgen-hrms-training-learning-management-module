@@ -72,7 +72,7 @@ SPRING_PROFILES_ACTIVE=demo
 DEMO_PASSWORD=pick-a-demo-password
 ```
 
-Accounts: `DEMO-ADMIN` (reporting officer), `DEMO-101` to `DEMO-104` (employees), `DEMO-105` (awaiting approval). All use `DEMO_PASSWORD`. All names, records, job roles and skills are fictional. A new installation starts with no job roles or skills: add them under **Training catalog**, then set **Skill requirements**.
+Accounts: `DEMO-ADMIN` (reporting officer), `DEMO-101` to `DEMO-104` (employees), `DEMO-105` (awaiting approval). All use `DEMO_PASSWORD`. All names, records, job roles, skills, course descriptions and prerequisites are fictional. A new installation starts with no job roles or skills: add them under **Training catalog**, then set **Skill requirements**.
 
 ## Upgrading an existing database
 
@@ -130,6 +130,10 @@ gap score = Σ(gap × importance) ÷ Σ(required level × importance) × 100
 
 There are no screens for these yet.
 
+## Course prerequisites
+
+Officers can set which courses are advised before another with `PUT /api/training-modules/{id}/prerequisites` and a body such as `{"moduleIds": [3]}`; anyone signed in can read them with `GET`. Loops are refused. The order is advice and never blocks enrollment. There is no editing screen yet.
+
 ## The assistant
 
 Without an API key it runs in **basic mode**: keyword matching over the same data, clearly labelled in the chat window. To use Claude, put a key in `.env` and restart:
@@ -146,7 +150,7 @@ In AI mode, questions and the data needed to answer them are sent to the provide
 ## Tests
 
 ```bash
-cd backend && ./mvnw verify       # 93 tests on a throw-away embedded PostgreSQL
+cd backend && ./mvnw verify       # 105 tests on a throw-away embedded PostgreSQL
 cd frontend && npm run lint && npm test && npm run build    # 32 tests
 ```
 

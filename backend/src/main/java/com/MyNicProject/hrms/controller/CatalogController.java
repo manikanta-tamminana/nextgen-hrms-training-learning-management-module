@@ -2,6 +2,7 @@ package com.MyNicProject.hrms.controller;
 
 import com.MyNicProject.hrms.dto.*;
 import com.MyNicProject.hrms.service.CatalogService;
+import com.MyNicProject.hrms.service.ModulePrerequisiteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,6 +20,7 @@ public class CatalogController {
     private static final String ADMIN = "hasRole('ADMIN')";
 
     private final CatalogService catalog;
+    private final ModulePrerequisiteService prerequisites;
 
     @GetMapping("/public/departments")
     public List<DepartmentOption> departmentOptions() {
@@ -126,5 +128,17 @@ public class CatalogController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteModule(@PathVariable Long id) {
         catalog.deleteModule(id);
+    }
+
+    @GetMapping("/training-modules/{moduleId}/prerequisites")
+    public List<PrerequisiteResponse> prerequisites(@PathVariable Long moduleId) {
+        return prerequisites.list(moduleId);
+    }
+
+    @PutMapping("/training-modules/{moduleId}/prerequisites")
+    @PreAuthorize(ADMIN)
+    public List<PrerequisiteResponse> replacePrerequisites(@PathVariable Long moduleId,
+                                                           @Valid @RequestBody PrerequisitesRequest request) {
+        return prerequisites.replace(moduleId, request);
     }
 }
