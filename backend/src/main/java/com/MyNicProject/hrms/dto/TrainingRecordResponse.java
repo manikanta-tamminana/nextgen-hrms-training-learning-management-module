@@ -30,7 +30,9 @@ public record TrainingRecordResponse(
         String fileName,
         LocalDateTime createdAt,
         /** Changes on every update; a review must quote it. */
-        long version) {
+        long version,
+        /** True when a reporting officer entered the record for the employee. */
+        boolean enteredByOfficer) {
 
     public static TrainingRecordResponse from(TrainingRecord record, LocalDate today) {
         return from(record, today, null);
@@ -63,6 +65,7 @@ public record TrainingRecordResponse(
                 record.getFilePath() != null,
                 record.getFileName(),
                 record.getCreatedAt(),
-                record.getVersion());
+                record.getVersion(),
+                record.enteredForEmployee());
     }
 }

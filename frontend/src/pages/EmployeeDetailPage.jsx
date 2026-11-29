@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Plus } from 'lucide-react'
 import { catalogApi, employeesApi } from '../api/index.js'
 import { useAsync } from '../hooks/useAsync.js'
 import Button from '../components/ui/Button.jsx'
@@ -45,6 +45,11 @@ export default function EmployeeDetailPage() {
             <SkillGapSummary key={`gaps-${employee.departmentId}-${employee.jobRoleId}`} employeeId={employee.employeeId} />
             <SkillProfile key={`${employee.departmentId}-${employee.jobRoleId}`} employeeId={employee.employeeId} />
             <TrainingPlan key={`plan-${employee.departmentId}-${employee.jobRoleId}-${employee.accountStatus}`} employeeId={employee.employeeId} />
+            {['ACTIVE', 'NO_ACCOUNT'].includes(employee.accountStatus) && (
+              <div className="flex justify-end">
+                <Button to={`/records/new?employeeId=${encodeURIComponent(employee.employeeId)}`} icon={Plus}>Add training record</Button>
+              </div>
+            )}
             <RecordList fixed={{ employeeId: employee.employeeId }} showEmployee={false} emptyTitle="This employee has no training records" />
           </div>
         )}

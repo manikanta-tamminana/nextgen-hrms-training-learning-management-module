@@ -22,7 +22,10 @@ export default function Sidebar({ pages, collapsed = false, onToggle, onClose, o
         <span className="side-emblem">
           <img src="/emblem.png" alt="Government of Tripura emblem" />
         </span>
-        <span className="side-text side-name">NextGen HRMS</span>
+        <span className="side-text side-name">
+          NextGen HRMS
+          <span className="side-subtitle">Training and Learning Management Module</span>
+        </span>
         {onToggle && (
           <button
             type="button" onClick={onToggle} className="side-button" aria-expanded={!collapsed}

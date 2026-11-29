@@ -6,7 +6,10 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
-/** The record always belongs to the signed-in employee, so no employee ID is accepted. */
+/**
+ * @param employeeId whose record this is, honoured only for reporting officers; leave
+ *                   empty for your own. For everyone else it is ignored.
+ */
 public record TrainingRecordRequest(
         @NotNull(message = "Training module is required") Long moduleId,
         @NotNull(message = "Instructor is required") Long instructorId,
@@ -14,5 +17,6 @@ public record TrainingRecordRequest(
         LocalDate issueDate,
         LocalDate expiryDate,
         @Size(max = 100) String certificateNumber,
-        @Size(max = 2000) String remarks) {
+        @Size(max = 2000) String remarks,
+        @Size(max = 255) String employeeId) {
 }

@@ -96,11 +96,12 @@ public class TrainingRecordService {
         if (completed && !hasFile) {
             throw ApiException.badRequest("Attach the certificate for completed training");
         }
-        Employee owner = employees.findById(user.employeeId())
-                .orElseThrow(() -> ApiException.notFound("Employee not found"));
+        Employee owner = ownerFor(user, request.employeeId());
+        String ownerId = owner.getEmployeeId();
 
         TrainingRecord record = new TrainingRecord();
         record.setEmployee(owner);
+        record.setCreatedBy(employees.getReferenceById(user.employeeId()));
         record.setStatus(request.status());
         record.setCreatedAt(LocalDateTime.now(clock));
         applyDetails(record, request.moduleId(), request.instructorId(), request.issueDate(),
@@ -111,13 +112,13 @@ public class TrainingRecordService {
         }
         TrainingRecord saved = records.saveAndFlush(record);
         audit.record(user.employeeId(), AuditAction.RECORD_CREATED, AuditedType.TRAINING_RECORD, saved.getId(),
-                user.employeeId(), "module=" + saved.getModule().getName() + "; status=" + saved.getStatus()
+                ownerId, "module=" + saved.getModule().getName() + "; status=" + saved.getStatus()
                         + (completed ? "; certificate=" + saved.getCertificateNumber() : ""));
         return response(saved);
     }
 
     public TrainingRecordResponse update(CurrentUser user, Long id, TrainingRecordUpdateRequest request) {
-        TrainingRecord record = owned(user, id);
+        TrainingRecord record = changeable(user, id);
         // Locked while under review too, so an officer never approves details that just changed.
         if (!awaitingEmployee(record)) {
             throw ApiException.conflict("A record under review or approved can no longer be edited");
@@ -134,12 +135,13 @@ public class TrainingRecordService {
     /** Completes training in progress, or replaces a rejected certificate. */
     public TrainingRecordResponse submitCertificate(CurrentUser user, Long id,
                                                     CertificateSubmissionRequest request, MultipartFile file) {
-        TrainingRecord record = owned(user, id);
+        TrainingRecord record = changeable(user, id);
         if (!awaitingEmployee(record)) {
             throw ApiException.conflict("A certificate has already been submitted for this record");
         }
         // Only possible when a rejected record sits beside a newer one.
-        if (records.existsOpen(user.employeeId(), record.getModule().getId(), record.getId())) {
+        String ownerId = record.getEmployee().getEmployeeId();
+        if (records.existsOpen(ownerId, record.getModule().getId(), record.getId())) {
             throw ApiException.conflict("Another record for this module is already open. Finish or delete it first");
         }
         String previousFile = record.getFilePath();
@@ -156,7 +158,7 @@ public class TrainingRecordService {
         records.flush();
         storage.deleteAfterCommit(previousFile);
         audit.record(user.employeeId(), AuditAction.CERTIFICATE_SUBMITTED, AuditedType.TRAINING_RECORD, id,
-                user.employeeId(), "certificate=" + record.getCertificateNumber()
+                ownerId, "certificate=" + record.getCertificateNumber()
                         + "; issued=" + record.getIssueDate());
         return response(record);
     }
@@ -198,20 +200,21 @@ public class TrainingRecordService {
     }
 
     public void delete(CurrentUser user, Long id) {
-        TrainingRecord record = owned(user, id);
+        TrainingRecord record = changeable(user, id);
         // Approved certificates are evidence for skills and compliance.
         if (record.getStatus() == TrainingStatus.COMPLETED
                 && record.getApprovalStatus() == ApprovalStatus.APPROVED) {
             throw ApiException.conflict("An approved record cannot be deleted");
         }
         String file = record.getFilePath();
+        String ownerId = record.getEmployee().getEmployeeId();
         String summary = "module=" + record.getModule().getName() + "; status=" + record.getStatus()
                 + "; approval=" + record.getApprovalStatus();
         records.delete(record);
         records.flush();
         storage.deleteAfterCommit(file);
         audit.record(user.employeeId(), AuditAction.RECORD_DELETED, AuditedType.TRAINING_RECORD, id,
-                user.employeeId(), summary);
+                ownerId, summary);
         log.info("'{}' deleted training record {}", user.employeeId(), id);
     }
 
@@ -230,8 +233,8 @@ public class TrainingRecordService {
     private void requireNoOtherUnfinished(TrainingRecord record, Long moduleId) {
         long self = record.getId() == null ? -1 : record.getId();
         if (records.existsUnfinished(record.getEmployee().getEmployeeId(), moduleId, self)) {
-            throw ApiException.conflict("You already have an unfinished record for this module. "
-                    + "Continue that one or delete it");
+            String who = record.enteredForEmployee() ? "This employee already has" : "You already have";
+            throw ApiException.conflict(who + " an unfinished record for this module. Continue that one or delete it");
         }
     }
 
@@ -311,12 +314,30 @@ public class TrainingRecordService {
         return record;
     }
 
-    private TrainingRecord owned(CurrentUser user, Long id) {
+    /**
+     * The employee may change their own record. A reporting officer may also change
+     * one that an officer entered for someone, but never one the employee entered.
+     */
+    private TrainingRecord changeable(CurrentUser user, Long id) {
         TrainingRecord record = visible(user, id);
-        if (!record.getEmployee().getEmployeeId().equals(user.employeeId())) {
+        boolean own = record.getEmployee().getEmployeeId().equals(user.employeeId());
+        if (!own && !(user.isAdmin() && record.enteredForEmployee())) {
             throw ApiException.forbidden("Only the employee who owns this record can change it");
         }
         return record;
+    }
+
+    /** Whose record a new one is. Officers may enter records for active staff. */
+    private Employee ownerFor(CurrentUser user, String requested) {
+        // An employee's records are always their own, whatever the request says.
+        String id = !user.isAdmin() || trimToNull(requested) == null ? user.employeeId() : requested.trim();
+        boolean own = id.equals(user.employeeId());
+        Employee owner = employees.findById(id)
+                .orElseThrow(() -> ApiException.badRequest("Unknown employee"));
+        if (!own && !TrainingAssignmentService.COUNTED.contains(owner.getAccountStatus())) {
+            throw ApiException.conflict("This account is not active, so records cannot be added for it");
+        }
+        return owner;
     }
 
     private TrainingRecordResponse response(TrainingRecord record) {

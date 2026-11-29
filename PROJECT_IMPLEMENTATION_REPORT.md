@@ -1,19 +1,20 @@
 # Project Implementation Report
 
-**NextGen HRMS – AI-Powered Workforce Intelligence and Human Resource Management Platform**
+**NextGen HRMS – Training and Learning Management Module**
 Last updated 29 November 2026
 
-This report explains what the project was, what it is now, how each part works and why it was built that way.
+This report explains what the project was, what it is now, how each part works and why it was built that way. It began during an HRMS internship associated with NIC, Tripura State Centre; it is not an official government system. Which requirement belongs to which period is set out in [requirement traceability](docs/REQUIREMENT_TRACEABILITY.md).
 
 **Status**
 
 | Area | State |
 |---|---|
-| Backend | 168 tests pass on a throw-away PostgreSQL |
+| Backend | 184 tests pass on a throw-away PostgreSQL |
 | AI service | 53 tests pass, using a local stand-in for the model API |
 | Model integration | **Never run against a live model** (no API key was available) |
-| Docker Compose | Full stack built and checked with the mock AI provider |
-| Screens | Redesign finished. **No screens** yet for recommendations, roadmaps, workforce insights, history or AI usage (section 15) |
+| Frontend | 120 tests, lint and build pass; browser checks in Chrome pass |
+| Docker Compose | An earlier version was checked end to end. For the current version the images build, but containers could not be started |
+| Screens | Redesigned. **No screens** yet for recommendations, roadmaps, workforce insights, history or AI usage (section 15) |
 | Production use | None. This is a portfolio project, not an official government system |
 
 ## Contents
@@ -29,7 +30,7 @@ Organisations need to know who must take which training, whether certificates ar
 | Role | Can do |
 |---|---|
 | Employee | Record training and certificates, rate own skills, enroll, see own gaps, recommendations and roadmap, ask the assistant |
-| Reporting officer (`ADMIN`) | Manage people and catalog; verify certificates and skills; review recommendations and roadmaps; see organisation figures and insights |
+| Reporting officer (`ADMIN`) | Manage people and catalog; enter training records for employees; verify certificates and skills; review recommendations and roadmaps; see organisation figures and insights |
 
 ## 2. Original project architecture
 
@@ -159,7 +160,7 @@ backend/src/main/java/com/MyNicProject/hrms/
   security/      tokens, current user, rate limits
   config/        settings, demo data, startup tasks
   exception/     error format
-backend/src/main/resources/db/migration/    V1 … V10
+backend/src/main/resources/db/migration/    V1 … V11
 backend/src/test/java/…                     tests (ai/, learning/, service/, integration)
 ai-service/
   app/            main, config, security, schemas, features, grounding, errors
@@ -167,13 +168,18 @@ ai-service/
   app/prompts/    versioned instructions
   contracts/      JSON agreed with the backend
   tests/
-frontend/        React app
-docs/            audits, API integration, OpenAPI file
+frontend/        React app and its tests
+e2e/             browser checks of the running application
+docs/            audits, traceability, API integration, OpenAPI file, screenshots
 scripts/         run-backend.sh, run-ai-service.sh
 docker-compose.yml, .env.example, .github/workflows/ci.yml
 ```
 
 ## 11. Important files created
+
+**Finalisation:** migration `V11__officer_records_and_constraints.sql`; tests `ApiSurfaceTest`, `DatabaseConstraintTest`, `OfficerRecordTest`, `officer-records.test.jsx`, `contracts.test.js`; `e2e/`; `docs/REQUIREMENT_TRACEABILITY.md`, `docs/screenshots/`, `CHANGELOG.md`.
+
+**AI and workforce work:**
 
 | Files (Java paths under the package above) | Purpose |
 |---|---|
@@ -196,7 +202,15 @@ The earlier rebuild created the security, DTO, exception and assistant packages,
 
 ## 12. Important files modified
 
-| File | Change in the latest work |
+| File | Change in the finalisation |
+|---|---|
+| `TrainingRecordService`, `TrainingRecord`, `TrainingRecordRepository`, request and response records | Officer-entered records |
+| `GlobalExceptionHandler` | Unstorable characters are a bad request, not a conflict |
+| `RecordFormPage`, `RecordDetailPage`, `EmployeeDetailPage` | Screens for officer-entered records |
+| `Sidebar`, `index.html`, `OpenApiConfig`, package descriptions | Project name |
+| `frontend/nginx.conf` | Backend address re-resolved; headers on static files |
+
+| File | Change in the AI and workforce work |
 |---|---|
 | `ai/AssistantService`, `AiProvider`, `AiProviderConfig`, `AnthropicAiProvider`, `OfflineAiProvider` | Usage tracking, service provider, time budget, new answers |
 | `ai/tool/HrmsToolbox`, `HelpTopic` | New tools |
@@ -211,7 +225,7 @@ The earlier rebuild created the security, DTO, exception and assistant packages,
 
 ## 13. Files removed and reasons
 
-**Latest work:** none.
+**Finalisation and AI work:** none.
 
 **Earlier rebuild:** unused components and mock data (replaced by the new interface), unused images, empty style files, the old `CorsConfig` (CORS moved to `SecurityConfig`), rewritten service, controller and test files, and generated folders. Runtime uploads do not belong in Git.
 
@@ -241,13 +255,13 @@ Common behaviour: validated requests; errors as problem details (`400` input, `4
 | | |
 |---|---|
 | Problem | Prove that training happened |
-| How | In progress → certificate → under review → approved, or invalid → corrected. Labels such as *Expired* are derived |
+| How | In progress → certificate → under review → approved, or invalid → corrected. Labels such as *Expired* are derived. A reporting officer may enter a record for an active employee (`employeeId`); `created_by` keeps who entered it |
 | Files | `TrainingRecordService`, `CertificateStorage` |
 | Screens → API | Records, review queue → `/api/training-records/*` |
 | Database | `training_record`; files on disk under random names |
 | AI | The assistant can read records the user may see |
-| Security | Type decided by file content; owner or officer only; review quotes the version; approved records cannot be deleted |
-| Tests | `TrainingRecordWorkflowTest` |
+| Security | Type decided by file content; the owner, or any officer, may read. The owner may change a record; officers may also change records an officer entered, never ones the employee entered. An `employeeId` sent by an employee is ignored. Officers cannot review their own records; review quotes the version; approved records cannot be deleted |
+| Tests | `TrainingRecordWorkflowTest`, `OfficerRecordTest` |
 
 ### 14.3 Mandatory training and enrollment
 
@@ -334,18 +348,17 @@ The assistant and AI usage are described in sections 22–24.
 
 ## 15. Frontend architecture and ownership boundaries
 
-The committed frontend (commit `f0ab1a1`) is a React app: `api/` (one client and endpoint functions), `context/`, `hooks/`, `layouts/`, `pages/`, `features/`, `components/`, SVG charts. Route guards only hide screens; the server enforces access. It talks to the backend only through `/api` with the user's token.
+A React app: `api/` (one client and endpoint functions), `context/`, `hooks/`, `layouts/`, `pages/`, `features/`, `components/`, `styles/`, SVG charts. Route guards only hide screens; the server enforces access. It talks to the backend only through `/api` with the user's token.
 
-**Ownership during the latest work:** `frontend/` belonged to a separate redesign running in parallel. The backend and AI work changed **no file under `frontend/`**. The committed screens were re-checked against the new backend (section 29).
+**How it was built:** the interface was redesigned in a separate work stream around supplied reference designs, then connected and checked against the real backend. It follows the references closely in layout and style; it is not a pixel-exact copy. `contracts.test.js` compares every API function with `docs/openapi.json`, and `e2e/` drives the screens in Chrome.
 
-**The finished redesign** (kept in its own commit) passes lint, 46 tests and the build; its appearance and behaviour in a browser were not checked here.
-
-| New backend feature | Screen in the redesign |
+| Backend feature | Screen |
 |---|---|
 | Skill gaps | Yes |
 | Course prerequisites | Yes |
 | Assistant, including the "test stand-in" label | Yes |
 | Instructor email hidden from employees | Yes |
+| Officer-entered training records | Yes |
 | Recommendations and their review | **No** |
 | Learning roadmaps | **No** |
 | Workforce metrics and insights | **No** |
@@ -397,6 +410,8 @@ erDiagram
 |---|---|
 | One current recommendation run and roadmap per person | Partial unique index `where superseded_at is null` |
 | One unfinished record per person and course | Partial unique index (skipped on old data that already repeats) |
+| Certificate numbers unique ignoring case; expiry not before issue; only completed training approved | Index and checks (each skipped on old data that breaks it) |
+| Statuses, sources and outcomes from fixed lists | Check constraints |
 | No duplicate requirement, course skill or prerequisite | Unique indexes |
 | Levels 1–5, importance 1–3, no self-prerequisite | Check constraints |
 | History keeps readable names | Course and skill names are copied into runs and plans |
@@ -416,8 +431,9 @@ erDiagram
 | V8 | Recommendations |
 | V9 | Learning roadmaps |
 | V10 | Workforce insights |
+| V11 | Record creator; database checks for certificate numbers, dates and fixed values |
 
-V4–V10 only add structures. Never edit a migration that has run; add a new one. **Recovery:** back up before upgrading; to go back, restore the backup into a new database and run the earlier version against it. Do not point an earlier backend at an upgraded database.
+V4–V11 only add structures; a V11 rule that old rows already break is skipped. Never edit a migration that has run; add a new one. **Recovery:** back up before upgrading; to go back, restore the backup into a new database and run the earlier version against it. Do not point an earlier backend at an upgraded database.
 
 ## 18. Authentication and authorization
 
@@ -440,7 +456,7 @@ sequenceDiagram
 | Layer | Check |
 |---|---|
 | URL | Everything under `/api` needs a user except sign-in, registration and the department list |
-| Endpoint | `@PreAuthorize` for officer functions |
+| Endpoint | `@PreAuthorize` for officer functions; `ApiSurfaceTest` classifies all 93 operations and checks each |
 | Service | Ownership; organisation services check the role again because the assistant calls them directly |
 | Assistant tools | Officer tools are not offered to employees and are refused if requested |
 | Service to service | Separate secret, short-lived token, no published port, refuses everything without a secret |
@@ -646,6 +662,7 @@ The two misses are real trade-offs of the formula:
 | Roles and object access | Enforced at endpoint and service; others' items reported as missing |
 | Uploads and downloads | Content-based type, 5 MB, random names, path confined, permission required |
 | SQL injection | Parameterised queries only; no model-generated SQL |
+| Unexpected input | About 3,500 malformed requests across all operations produced no server error |
 | Prompt injection | Read-only tools, permissions in Java, output checks |
 | XSS | React escaping; model text sent as plain text; content security policy |
 | CSRF | The token travels in a header, never in a cookie |
@@ -660,28 +677,34 @@ The two misses are real trade-offs of the formula:
 
 ## 29. Testing performed and results
 
+Run on 29 November 2026 on a clean copy of the code.
+
 | Check | Result |
 |---|---|
-| `./mvnw clean verify` | **168 / 168** |
+| `./mvnw clean verify` | **184 / 184** |
 | `uv run pytest` (AI service) | **53 / 53** |
-| End to end: Spring Boot → AI service (Claude provider) → stand-in API | 56 / 56; the model's reply blocks returned unchanged |
-| End to end, mock provider | 56 / 56 |
-| End to end in Docker Compose through nginx, mock provider | 57 / 57 |
-| AI service stopped in Docker, then restarted | Rule results and basic assistant; model text returned after restart |
-| Upgrade of a copy of a version-6 database | V7–V10 applied; existing tables unchanged |
-| Upgrade of both legacy schemas | `LegacyMigrationTest` |
-| Committed screens against the new backend (browser) | 38 / 38 steps |
-| Sensitivity checks | Removing the prerequisite lock or the grounding check makes tests fail |
+| `ruff check --select F,E9,B --ignore B008 app tests` | passes |
+| `npm test` (frontend) | **120 / 120** |
+| `npm run lint`, `npm run build` | pass |
+| `npm audit` (frontend and browser checks) | no advisories reported |
+| Browser journey, mock AI provider, with database checks | **23 / 23** |
+| Browser journey, no model (basic mode) | **23 / 23** |
+| Every page, both roles, 390 / 768 / 1440 px, keyboard | **10 / 10** |
+| New database `V1`–`V11`; upgrade of a copy of an existing pre-Flyway database | pass; rows kept, original untouched |
+| Upgrade of old schemas, including rows that break newer rules | `LegacyMigrationTest` |
+| Build and tests from a folder whose name contains spaces | pass |
 
 | Java test group | Tests |
 |---|---|
-| Accounts and authorization | 23 |
-| Records, assignments, skills, gaps, prerequisites, upgrades | 65 |
+| Accounts, authorization, API surface | 29 |
+| Records, officer records, assignments, skills, gaps, prerequisites, database rules, upgrades | 75 |
 | Assistant (basic mode, direct provider, daily limit) | 18 |
 | Recommendations, roadmaps, workforce, audit and privacy, AI service integration | 35 |
 | Planning rules, evaluation, contracts, grounding | 27 |
 
-**Not tested:** a live model, load or performance, penetration testing, browsers other than Chrome, screen readers, the CI workflow (it runs only after a push), Linux on x86 hardware.
+**Earlier checks, not repeated for the current version:** Spring Boot → AI service → stand-in model API (56 / 56), the same with the mock provider (56 / 56), the full stack in Docker Compose through nginx (57 / 57), and stopping and restarting the AI service in Docker. The automated Java and Python tests for these paths were run.
+
+**Not tested:** a live model, containers of the current version, load or performance, penetration testing, browsers other than Chrome, screen readers, the CI workflow (it runs only after a push), Linux on x86 hardware.
 
 ## 30. Environment variables
 
@@ -779,7 +802,7 @@ Services: `db`, `backend`, `ai`, `web`. Only `web` is published, and only on thi
 5. Back up the database and the certificate volume, and practise restoring.
 6. For AI: add the key, set prices and a token budget, set a spending limit with the provider, and confirm you may send this data to it.
 
-Run **one** backend instance: rate limits, background jobs and startup recovery assume it. CI tests all three parts and deploys nothing. This setup has not been deployed to a public server.
+Run **one** backend instance: rate limits, background jobs and startup recovery assume it. CI tests all three parts and deploys nothing. This setup has not been deployed to a public server, and the containers of the current version have not been started (section 29).
 
 ## 38. Known limitations
 
@@ -797,7 +820,11 @@ Run **one** backend instance: rate limits, background jobs and startup recovery 
 * Officers approve or reject recommendations and roadmaps; they cannot edit them.
 * No email, self-service password reset, multi-factor sign-in or refresh tokens.
 * No malware scanning; certificates are on local disk.
-* Suggested `frontend/nginx.conf` improvements are listed for the frontend owner and not applied.
+* The latest `frontend/nginx.conf` changes have not been run in a container.
+* An officer may enter a record and approve its certificate: both are audited, but no second person is required.
+* The officer’s employee list on the new-record form shows the first 100 staff.
+* The floating assistant button can cover content at some scroll positions.
+* The interface shows a Government of Tripura emblem. Permission to use it has not been established; confirm it or replace it before publishing or deploying.
 
 ## 39. Future improvements
 
@@ -809,24 +836,15 @@ Run **one** backend instance: rate limits, background jobs and startup recovery 
 6. Reporting lines, so officers see their own team.
 7. Shared rate limiting and a job queue for several instances.
 8. Notifications; HttpOnly cookie sessions; object storage and malware scanning.
-9. Browser tests in the repository and CI.
+9. Run the browser checks in CI.
 
 ## 40. Git status and pending changes
 
-The work is split by owner so each part can be reviewed on its own. The two groups share no file.
-
-| Paths | Part |
-|---|---|
-| `ai-service/`, `backend/` (nothing deleted), `docs/`, `README.md`, this report | Backend and AI work |
-| `docker-compose.yml`, `.env.example`, `.gitignore`, `.github/workflows/ci.yml`, `scripts/run-ai-service.sh` | Backend and AI work |
-| Everything under `frontend/` | Frontend redesign |
-
-For the exact current state:
+The history is described in [CHANGELOG.md](CHANGELOG.md). For the current state:
 
 ```bash
 git log --oneline origin/main..HEAD                          # commits not yet pushed
 git status --short --untracked-files=all                     # everything uncommitted
-git status --short --untracked-files=all -- . ':!frontend'   # outside the frontend
 ```
 
-Newer screens depend on the newer backend, so push both parts together, or the backend first.
+Screens depend on the matching backend, so push the history as a whole.

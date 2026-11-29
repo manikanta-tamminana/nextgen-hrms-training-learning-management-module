@@ -12,7 +12,7 @@
 	<artifactId>hrms</artifactId>
 	<version>1.0.0</version>
 	<name>hrms-backend</name>
-	<description>NextGen HRMS - Training and Learning Management API</description>
+	<description>NextGen HRMS – Training and Learning Management Module</description>
 
 	<properties>
 		<java.version>21</java.version>

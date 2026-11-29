@@ -1,7 +1,6 @@
 package com.MyNicProject.hrms;
 
 import com.MyNicProject.hrms.ai.remote.AiServiceClient;
-import com.jayway.jsonpath.JsonPath;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

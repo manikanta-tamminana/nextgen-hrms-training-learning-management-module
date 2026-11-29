@@ -23,11 +23,12 @@ public interface TrainingRecordRepository
         extends JpaRepository<TrainingRecord, Long>, JpaSpecificationExecutor<TrainingRecord> {
 
     @Override
-    @EntityGraph(attributePaths = {"employee", "employee.department", "module", "module.type", "instructor"})
+    @EntityGraph(attributePaths = {"employee", "employee.department", "module", "module.type", "instructor",
+            "createdBy"})
     Page<TrainingRecord> findAll(Specification<TrainingRecord> specification, Pageable pageable);
 
     @EntityGraph(attributePaths = {"employee", "employee.department", "module", "module.type",
-            "instructor", "reviewedBy"})
+            "instructor", "reviewedBy", "createdBy"})
     Optional<TrainingRecord> findDetailedById(Long id);
 
     boolean existsByModuleId(Long moduleId);

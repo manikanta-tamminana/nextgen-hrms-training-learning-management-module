@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Save } from 'lucide-react'
-import { catalogApi, recordsApi } from '../api/index.js'
+import { catalogApi, employeesApi, recordsApi } from '../api/index.js'
 import { useAuth } from '../context/auth-context.js'
 import { useToast } from '../context/toast-context.js'
 import { useAsync } from '../hooks/useAsync.js'
@@ -12,6 +12,21 @@ import { FormError, SelectField, TextArea, TextField } from '../components/ui/fo
 import FileField from '../features/records/FileField.jsx'
 import { todayIso } from '../utils/format.js'
 import { recordErrors } from '../utils/validation.js'
+
+/** People a record can be entered for: staff with a login, or listed without one. */
+const STAFF = new Set(['ACTIVE', 'NO_ACCOUNT'])
+const STAFF_SHOWN = 100
+
+async function loadStaff(user, requestedId, signal) {
+  const page = await employeesApi.search({ size: STAFF_SHOWN }, signal)
+  const people = page.items.filter((e) => STAFF.has(e.accountStatus) && e.employeeId !== user.employeeId)
+  // Someone chosen on their own page may not be among the first ones listed.
+  if (requestedId && requestedId !== user.employeeId && !people.some((e) => e.employeeId === requestedId)) {
+    const requested = await employeesApi.get(requestedId, signal)
+    if (STAFF.has(requested.accountStatus)) people.unshift(requested)
+  }
+  return { people, more: page.totalElements > STAFF_SHOWN }
+}
 
 const EMPTY = {
   moduleId: '', instructorId: '', status: '', certificateNumber: '', issueDate: '', expiryDate: '', remarks: '', file: null,
@@ -37,7 +52,7 @@ function choices(items, selectedId, describe) {
     .map((item) => ({ value: item.id, label: describe(item) }))
 }
 
-function RecordForm({ record, modules, instructors, initialModuleId }) {
+function RecordForm({ record, modules, instructors, staff, initialModuleId, initialEmployeeId }) {
   const editing = Boolean(record)
   const navigate = useNavigate()
   const toast = useToast()
@@ -47,6 +62,10 @@ function RecordForm({ record, modules, instructors, initialModuleId }) {
     const offered = modules.some((m) => m.active && String(m.id) === initialModuleId)
     return offered ? { ...EMPTY, moduleId: initialModuleId } : EMPTY
   })
+  // Empty means the signed-in person.
+  const [employeeId, setEmployeeId] = useState(
+    () => (staff?.people.some((e) => e.employeeId === initialEmployeeId) ? initialEmployeeId : ''),
+  )
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -74,7 +93,10 @@ function RecordForm({ record, modules, instructors, initialModuleId }) {
     try {
       const saved = editing
         ? await recordsApi.update(record.id, data)
-        : await recordsApi.create({ ...data, status: values.status }, completed ? values.file : null)
+        : await recordsApi.create(
+          { ...data, status: values.status, employeeId: employeeId || null },
+          completed ? values.file : null,
+        )
       toast.success(editing ? 'Record updated' : 'Training record saved')
       navigate(`/records/${saved.id}`, { replace: true })
     } catch (failure) {
@@ -89,6 +111,19 @@ function RecordForm({ record, modules, instructors, initialModuleId }) {
       <form onSubmit={submit} noValidate className="space-y-5">
         <FormError message={formError} />
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {staff && (
+            <SelectField
+              label="Employee" name="employeeId" value={employeeId} onChange={(e) => setEmployeeId(e.target.value)}
+              error={errors.employeeId} className="md:col-span-2"
+              options={[
+                { value: '', label: 'Myself' },
+                ...staff.people.map((e) => ({ value: e.employeeId, label: `${e.name} (${e.employeeId})` })),
+              ]}
+              hint={staff.more
+                ? `Only the first ${STAFF_SHOWN} are listed. For anyone else, start from their page under Employees.`
+                : 'A certificate you enter for someone else still needs review.'}
+            />
+          )}
           <SelectField
             label="Training module" name="moduleId" value={values.moduleId} onChange={change} error={errors.moduleId} required
             placeholder="Select module" options={choices(modules, values.moduleId, (m) => m.name)}
@@ -131,28 +166,33 @@ export default function RecordFormPage() {
   const { id } = useParams()
   const { user, isAdmin } = useAuth()
   const [params] = useSearchParams()
+  const requestedEmployee = params.get('employeeId')
   const state = useAsync(async (signal) => {
-    const [modules, instructors, record] = await Promise.all([
+    const [modules, instructors, record, staff] = await Promise.all([
       catalogApi.modules.list(signal),
       catalogApi.instructors.list(signal),
       id ? recordsApi.get(id, signal) : Promise.resolve(null),
+      !id && isAdmin ? loadStaff(user, requestedEmployee, signal) : Promise.resolve(null),
     ])
-    return { modules, instructors, record }
-  }, id ?? 'new')
+    return { modules, instructors, record, staff }
+  }, `${id ?? 'new'}:${requestedEmployee ?? ''}`)
 
   return (
     <>
       <PageHeader
         title={id ? `Edit record #${id}` : 'New training record'}
-        description={id ? undefined : `This record will be saved for ${user.name} (${user.employeeId}).`}
+        description={id ? undefined : isAdmin
+          ? 'Enter training for yourself or for an employee.'
+          : `This record will be saved for ${user.name} (${user.employeeId}).`}
       />
       <AsyncContent state={state}>
-        {({ modules, instructors, record }) => {
-          if (record && (record.employeeId !== user.employeeId || !['IN_PROGRESS', 'REJECTED'].includes(record.displayStatus))) {
+        {({ modules, instructors, record, staff }) => {
+          const manageable = record && (record.employeeId === user.employeeId || (isAdmin && record.enteredByOfficer))
+          if (record && (!manageable || !['IN_PROGRESS', 'REJECTED'].includes(record.displayStatus))) {
             return (
               <EmptyState
                 title="This record cannot be edited"
-                message="Only the owner can edit a record, while it is in progress or rejected."
+                message="A record can be edited while it is in progress or rejected, by its owner, or by an officer if an officer entered it."
                 action={<Link className="text-sm font-semibold text-primary underline" to={`/records/${record.id}`}>Back to the record</Link>}
               />
             )
@@ -170,7 +210,12 @@ export default function RecordFormPage() {
               </Card>
             )
           }
-          return <RecordForm record={record} modules={modules} instructors={instructors} initialModuleId={params.get('moduleId')} />
+          return (
+            <RecordForm
+              record={record} modules={modules} instructors={instructors} staff={staff}
+              initialModuleId={params.get('moduleId')} initialEmployeeId={requestedEmployee}
+            />
+          )
         }}
       </AsyncContent>
     </>

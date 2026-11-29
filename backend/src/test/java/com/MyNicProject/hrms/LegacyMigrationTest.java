@@ -130,11 +130,41 @@ class LegacyMigrationTest {
         // The prerequisite upgrade adds an empty table and invents no descriptions.
         assertEquals(0, count(jdbc, "module_prerequisite"));
         assertEquals(0, count(jdbc, "training_module where description is not null"));
+        // Existing records are not given an author, and clean data receives every newer rule.
+        assertEquals(0, count(jdbc, "training_record where created_by is not null"));
+        assertEquals(1, count(jdbc, "pg_indexes where indexname = 'uk_training_record_certificate_ci'"));
         // The history, recommendation, roadmap and insight upgrades only add empty tables.
         for (String table : new String[]{"audit_event", "ai_call", "recommendation_run", "recommendation",
                 "learning_roadmap", "roadmap_step", "workforce_insight"}) {
             assertEquals(0, count(jdbc, table), table);
         }
+    }
+
+    @Test
+    void upgradesEvenWhenOldRowsBreakTheNewerRules() {
+        JdbcTemplate jdbc = database("breaks_new_rules");
+        var flyway = Flyway.configure()
+                .dataSource(postgres.getJdbcUrl("postgres", "breaks_new_rules"), "postgres", "postgres");
+        flyway.target("10").load().migrate();
+        jdbc.update("insert into employee (employee_id, employee_name) values ('OLD-1', 'Old')");
+        for (String certificate : new String[]{"AB-1", "ab-1"}) {
+            // Repeated apart from capitals, expiring before issue, and approved while unfinished.
+            jdbc.update("""
+                    insert into training_record (employee_id, module_id, status, approval_status, certificate_number,
+                                                 issue_date, expiry_date, uploaded_at)
+                    values ('OLD-1', (select min(module_id) from training_module), 'IN_PROGRESS', 'APPROVED', ?,
+                            date '2026-02-01', date '2026-01-01', now())
+                    """, certificate);
+        }
+
+        flyway.target("latest").load().migrate();
+
+        assertEquals(2, count(jdbc, "training_record where created_by is null"));
+        assertEquals(0, count(jdbc, "pg_indexes where indexname = 'uk_training_record_certificate_ci'"));
+        assertEquals(0, count(jdbc, "pg_constraint where conname in ('training_record_dates_check', "
+                + "'training_record_approved_is_completed_check')"));
+        // The rules that old rows do not touch are still in place.
+        assertEquals(1, count(jdbc, "pg_constraint where conname = 'recommendation_status_check'"));
     }
 
     private static String status(JdbcTemplate jdbc, String id) {

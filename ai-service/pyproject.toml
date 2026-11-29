@@ -1,7 +1,7 @@
 [project]
 name = "nextgen-hrms-ai-service"
 version = "1.0.0"
-description = "Writes explanations, learning guidance, insights and assistant answers for NextGen HRMS."
+description = "AI service of the NextGen HRMS Training and Learning Management Module."
 requires-python = ">=3.12"
 dependencies = [
     "anthropic>=1.0,<2",

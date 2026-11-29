@@ -14,7 +14,7 @@ public class OpenApiConfig {
     @Bean
     OpenAPI hrmsOpenApi() {
         return new OpenAPI()
-                .info(new Info().title("NextGen HRMS - Training API").version("1.0"))
+                .info(new Info().title("NextGen HRMS – Training and Learning Management Module API").version("1.0"))
                 .components(new Components().addSecuritySchemes("bearer",
                         new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
                 .addSecurityItem(new SecurityRequirement().addList("bearer"));

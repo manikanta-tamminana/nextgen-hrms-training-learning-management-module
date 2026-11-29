@@ -1,6 +1,6 @@
 # AI Architecture Audit
 
-Last updated 29 November 2026. It describes the code after the AI and workforce work. Detail is in the [implementation report](../PROJECT_IMPLEMENTATION_REPORT.md).
+NextGen HRMS – Training and Learning Management Module. Last updated 29 November 2026. Detail is in the [implementation report](../PROJECT_IMPLEMENTATION_REPORT.md).
 
 ## 1. State at the first AI audit (commit `94ff38c`)
 
@@ -27,9 +27,9 @@ Last updated 29 November 2026. It describes the code after the AI and workforce 
 | Audit history | Implemented and verified | `AuditAndPrivacyTest` |
 | Training effectiveness | Partial | Only follow-up verifications; no assessments |
 | Document retrieval (RAG) | Missing, by decision | No documents |
-| Screens for skill gaps and prerequisites | Built in the separate redesign; lint, tests and build pass | Not checked in a browser here |
+| Screens for skill gaps, prerequisites and the assistant | Implemented and verified | Frontend tests, browser checks in Chrome |
 | Screens for recommendations, roadmaps, insights, history, AI usage | **Missing** | API contract provided |
-| Public deployment, CI run | Not done | Compose verified locally |
+| Public deployment, CI run | Not done | Images build; containers of the current version not started |
 
 ## 3. Previously reported defects, checked individually
 
@@ -48,7 +48,7 @@ Last updated 29 November 2026. It describes the code after the AI and workforce 
 | Name and ID in the model instructions | Fixed now | `AnthropicProviderTest`. Officer record and directory tools still send names |
 | Question time could exceed the proxy limit | Fixed now | 90-second budget |
 | Vulnerable `opentelemetry-api` | Fixed now | Version raised |
-| Web server upstream resolution and asset headers | Open | Frontend-owned file; suggestions documented |
+| Web server upstream resolution and asset headers | Changed; **not verified in a container** | `frontend/nginx.conf` |
 | Repository protection settings | Recommended | Owner action |
 
 ## 4. Architecture decision
@@ -91,4 +91,4 @@ Not built: no approved training documents exist, certificates must not be indexe
 
 ## 7. Evidence and its limits
 
-168 backend and 53 AI service tests pass. The full chain was exercised with the Claude provider against a local stand-in and with the mock provider, and in Docker Compose. Recommendation relevance on 15 invented, developer-labelled cases: first choice 13 of 15, top-three precision 0.98. **None of this shows how good a live model's text is**, and nothing here shows production readiness.
+184 backend, 53 AI service and 120 frontend tests pass, and the browser journey passes with the mock provider and with no model. The full chain was exercised earlier with the Claude provider against a local stand-in and in Docker Compose; those two runs were not repeated for the current version. Recommendation relevance on 15 invented, developer-labelled cases: first choice 13 of 15, top-three precision 0.98. **None of this shows how good a live model's text is**, and nothing here shows production readiness.

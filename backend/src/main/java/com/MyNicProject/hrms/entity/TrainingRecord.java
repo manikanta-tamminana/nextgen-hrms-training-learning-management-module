@@ -69,6 +69,11 @@ public class TrainingRecord {
     @Column(name = "file_path")
     private String filePath;
 
+    /** Who entered the record; null for records older than this column. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by", updatable = false)
+    private Employee createdBy;
+
     /** Creation time. The column keeps its original name. */
     @Column(name = "uploaded_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
@@ -84,6 +89,11 @@ public class TrainingRecord {
     @PreUpdate
     void touch() {
         updatedAt = LocalDateTime.now();
+    }
+
+    /** Entered by someone else for the employee, which in this application means a reporting officer. */
+    public boolean enteredForEmployee() {
+        return createdBy != null && !createdBy.getEmployeeId().equals(employee.getEmployeeId());
     }
 
     public DisplayStatus displayStatus(LocalDate today) {

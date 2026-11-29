@@ -1,6 +1,6 @@
 # Frontend API integration
 
-For the session or developer building the screens. Written for NextGen HRMS API on branch `main` (changes after commit `f0ab1a1`). Examples are real responses from a demo database with **fictional** people; model text in them comes from the labelled mock provider.
+For developers building screens for NextGen HRMS – Training and Learning Management Module. [openapi.json](openapi.json) describes all operations. The examples below are real responses from a demo database with **fictional** people; model text in them comes from the labelled mock provider.
 
 ## Basics
 
@@ -47,7 +47,18 @@ Keep these visibly separate: **calculated figures** (scores, ranks, counts), **r
 | Record detail | record history | Timeline of decisions, including earlier certificate numbers and reasons |
 | AI usage (officers) | `GET /api/ai/usage` | Calls by feature and outcome, tokens, cost when known |
 
-## Changes that affect existing screens
+## Training records entered by an officer
+
+| Topic | Rule |
+|---|---|
+| Create | `POST /api/training-records` (multipart). An officer may put `employeeId` in the record data to enter it for an active employee. The same field from an employee is ignored |
+| Response | `enteredByOfficer` is `true` for such records |
+| Change, submit certificate, delete | The owner; an officer only when `enteredByOfficer` is `true`. Otherwise 403 |
+| Errors | 400 unknown employee; 409 account not active, or an unfinished record already exists |
+
+The record screens already follow this.
+
+## Behaviour screens rely on
 
 | Change | What to do |
 |---|---|
@@ -55,14 +66,6 @@ Keep these visibly separate: **calculated figures** (scores, ranks, counts), **r
 | Assistant `mode` can be `mock` | Label it "Test stand-in (not AI)" |
 | Deleting a course or skill named in saved recommendations or roadmaps returns 409 | Show `detail` (already the usual handling) |
 | New assistant questions work | Suggested prompts can include "What are my biggest skill gaps?", "Why was this course recommended?", "Show my learning roadmap" |
-
-## Suggestions for frontend-owned files (not changed by the backend session)
-
-| File | Suggestion |
-|---|---|
-| `frontend/nginx.conf` | nginx resolves `backend` once at start. Add `resolver 127.0.0.11 valid=10s;` and use a variable in `proxy_pass`, so a recreated backend container is found again |
-| `frontend/nginx.conf` | The `/assets/` block sets its own headers, so repeat `X-Frame-Options`, `Referrer-Policy` and the content security policy there |
-| Command palette | Its listbox roles need an accessibility review |
 
 ## Running the backend while building screens
 

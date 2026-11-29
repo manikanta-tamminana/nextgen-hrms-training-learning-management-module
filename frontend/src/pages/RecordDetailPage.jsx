@@ -33,7 +33,9 @@ function RecordView({ record, onChange, onStale }) {
 
   const owner = record.employeeId === user.employeeId
   const awaitingEmployee = record.displayStatus === 'IN_PROGRESS' || record.displayStatus === 'REJECTED'
-  const needsCertificate = owner && awaitingEmployee
+  // The server decides; this only chooses which actions to offer.
+  const manageable = owner || (isAdmin && record.enteredByOfficer)
+  const needsCertificate = manageable && awaitingEmployee
   const reviewable = isAdmin && !owner && record.status === 'COMPLETED'
   const approved = record.status === 'COMPLETED' && record.approvalStatus === 'APPROVED'
 
@@ -62,7 +64,9 @@ function RecordView({ record, onChange, onStale }) {
             <Detail label="Employee">{record.employeeName} ({record.employeeId})</Detail>
             <Detail label="Department">{record.department}</Detail>
             <Detail label="Instructor">{record.instructorName}</Detail>
-            <Detail label="Added on">{formatDate(record.createdAt)}</Detail>
+            <Detail label="Added on">
+              {formatDate(record.createdAt)}{record.enteredByOfficer && ' by a reporting officer'}
+            </Detail>
             <Detail label="Certificate number">{record.certificateNumber}</Detail>
             <Detail label="Issue date">{formatDate(record.issueDate)}</Detail>
             <Detail label="Valid until">{record.expiryDate ? formatDate(record.expiryDate) : 'No expiry'}</Detail>
@@ -112,7 +116,7 @@ function RecordView({ record, onChange, onStale }) {
           )}
         </Card>
 
-        {owner && (
+        {manageable && (
           <Card title="Manage">
             {approved ? (
               <p className="text-sm text-muted">An approved record is kept as evidence and cannot be changed or deleted.</p>

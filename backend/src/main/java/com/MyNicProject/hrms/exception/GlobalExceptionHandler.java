@@ -37,6 +37,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail handleIntegrity(DataIntegrityViolationException ex) {
+        // SQL state class 22 is bad data, such as a null character in text, not a clash with other rows.
+        if (ex.getMostSpecificCause() instanceof java.sql.SQLException sql
+                && sql.getSQLState() != null && sql.getSQLState().startsWith("22")) {
+            return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                    "The request contains characters or values that cannot be stored");
+        }
         log.warn("Data integrity violation: {}", ex.getMostSpecificCause().getClass().getSimpleName());
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "The change conflicts with existing data (a duplicate or a value still in use)");

@@ -61,7 +61,7 @@ def create_app(settings: Settings | None = None, provider: Provider | None = Non
 
     docs = settings.ai_service_docs
     app = FastAPI(
-        title="NextGen HRMS AI service",
+        title="NextGen HRMS – Training and Learning Management Module: AI service",
         version="1.0.0",
         docs_url="/docs" if docs else None,
         redoc_url=None,
