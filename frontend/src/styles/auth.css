@@ -84,6 +84,8 @@
   position: absolute;
   top: 2.125rem;
   left: clamp(1.5rem, 4.4vw, 4rem);
+  /* The height the emblem gave this row, so the name has not moved. */
+  min-height: 2.125rem;
   font-size: 1.0625rem;
 }
 .auth-art .auth-project {
@@ -143,6 +145,29 @@
   color: var(--auth-muted);
 }
 .auth-forgot:hover { color: var(--color-ink); }
+
+/* Useful links, across both columns at the foot of the sign-in page. */
+.auth-signin { grid-template-rows: 1fr auto; }
+.auth-links {
+  grid-column: 1 / -1;
+  border-top: 1px solid #26272b;
+  padding: 1.5rem clamp(1.5rem, 4.4vw, 4rem);
+}
+.auth-links ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 1.25rem 1.5rem;
+}
+.auth-links h2 { font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 600; color: #d4d4d6; }
+.auth-links a,
+.auth-links p { display: inline-block; margin-top: 0.25rem; padding-block: 0.25rem; font-size: 0.8125rem; }
+.auth-links a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.auth-links a:hover { color: var(--color-primary); }
+.auth-links p { color: var(--auth-muted); }
 
 /* ------------------------------------------------------------ forgot password */
 .auth-centred {
@@ -352,6 +377,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
   }
+  .auth-signin { grid-template-rows: auto 1fr auto; }
   .auth-main { justify-content: flex-start; padding: 2.25rem 1.5rem 2.75rem; }
   .auth-art { height: 20.625rem; border-right: 0; border-bottom: 1px solid #26272b; }
   .auth-art .auth-brand { top: 1.25rem; left: 1.375rem; }

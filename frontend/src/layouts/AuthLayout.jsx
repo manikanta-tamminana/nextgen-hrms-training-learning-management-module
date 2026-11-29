@@ -1,4 +1,5 @@
 import AuthArtwork from '../features/auth/AuthArtwork.jsx'
+import SignInFooter from '../features/auth/SignInFooter.jsx'
 import '../styles/auth.css'
 
 /** What happens to a new account, shown beside the registration form. */
@@ -35,19 +36,19 @@ function SignInLayout({ title, subtitle, children, footer }) {
   return (
     <div className="auth auth-signin">
       <section aria-label="NextGen HRMS" className="auth-art">
-        <Brand size={34} />
+        <p className="auth-brand">NextGen HRMS</p>
         <AuthArtwork />
         <p className="auth-project">HRMS internship project</p>
       </section>
       <main className="auth-main">
         <div className="auth-column animate-rise">
-          <Emblem size={52} />
           <h1>{title}</h1>
           {subtitle && <p className="auth-subtitle">{subtitle}</p>}
           <div className="auth-body">{children}</div>
           <Footer>{footer}</Footer>
         </div>
       </main>
+      <SignInFooter />
     </div>
   )
 }
