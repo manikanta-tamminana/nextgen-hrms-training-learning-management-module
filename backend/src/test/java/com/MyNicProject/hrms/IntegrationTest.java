@@ -85,6 +85,8 @@ public abstract class IntegrationTest {
     @BeforeEach
     void cleanDatabase() {
         rateLimiter.reset();
+        jdbc.update("delete from enrollment");
+        jdbc.update("delete from mandatory_training");
         jdbc.update("delete from training_record");
         jdbc.update("delete from employee_skill");
         jdbc.update("delete from employee");

@@ -16,6 +16,7 @@ This is an internship / portfolio project. It is not an official government syst
 | Follow the status, correct a rejected certificate | Manage departments, modules, training types and instructors |
 | Personal dashboard | Organisation dashboard |
 | See required and current skill levels; rate yourself | Define job roles, skills and requirements; verify skill levels |
+| See mandatory and enrolled courses with due dates; enroll yourself | Set mandatory training, assign courses, follow completion and overdue work |
 | Ask the assistant about their own records | Ask the assistant about all records |
 
 Record statuses:
@@ -128,8 +129,8 @@ In AI mode, questions and the data needed to answer them are sent to the provide
 ## Tests
 
 ```bash
-cd backend && ./mvnw verify       # 63 tests on a throw-away embedded PostgreSQL
-cd frontend && npm run lint && npm test && npm run build    # 27 tests
+cd backend && ./mvnw verify       # 77 tests on a throw-away embedded PostgreSQL
+cd frontend && npm run lint && npm test && npm run build    # 32 tests
 ```
 
 ## Security notes

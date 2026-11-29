@@ -6,7 +6,7 @@ This report explains what the project was, what it is now, and why each importan
 
 **Status**
 
-* Backend (63 tests) and frontend (27 tests) pass, as do the browser scenarios.
+* Backend (77 tests) and frontend (32 tests) pass, as do the browser scenarios.
 * The AI integration has **not** been tested against the live Claude service. It was tested against a local imitation of the API.
 
 **Contents:** [1 Original project](#1-original-project-analysis) · [2 Original architecture](#2-original-architecture) · [3 Problems](#3-problems-identified) · [4 Documentation comparison](#4-documentation-comparison) · [5 Final architecture](#5-final-architecture) · [6 Folders](#6-final-folder-structure) · [7 Removed](#7-files-removed-and-why) · [8 Created](#8-files-created) · [9 Modified](#9-files-modified) · [10 Backend](#10-backend-implementation) · [11 Frontend](#11-frontend-implementation) · [12 Database](#12-database-architecture) · [13 Security](#13-authentication-and-security) · [14 Chatbot](#14-ai-chatbot-architecture) · [15 API](#15-api-endpoints) · [16 Dependencies](#16-dependencies) · [17 Environment](#17-environment-variables-and-setup) · [18 Frontend](#18-running-the-frontend) · [19 Backend](#19-running-the-backend) · [20 Database](#20-database-setup) · [21 AI setup](#21-configuring-the-chatbot) · [22 Testing](#22-testing-and-results) · [23 Limitations](#23-known-limitations-and-incomplete-items) · [24 Deployment](#24-deployment) · [25 Future](#25-future-improvements)
@@ -59,7 +59,8 @@ Frontend and backend shared one root folder. There was no authentication, no mig
 | Authentication and role-based access | Done |
 | Self-registration with approval (newest prototype) | Done |
 | Dashboard analytics, AI chatbot (this upgrade) | Done; live AI untested |
-| Job roles, skill profiles, required skill levels (skills upgrade) | Done. Gap scores, recommendations and training assignment are not built yet |
+| Job roles, skill profiles, required skill levels (skills upgrade) | Done. Gap scores and recommendations are not built yet |
+| Mandatory training, enrollment, completion figures (assignment upgrade) | Done |
 | Leave, attendance, performance (listed as "future") | Not built: outside this module |
 
 ### Ambiguities and the decisions taken (all reversible)
@@ -74,7 +75,7 @@ Frontend and backend shared one root folder. There was no authentication, no mig
 | Can officers create or delete other people's records? | No | Employees submit, officers review |
 | Can records be edited during review? | No (only in progress or rejected) | An officer must approve exactly what they saw |
 | Can an officer approve their own record? | No | Separation of duties |
-| Can an owner delete an approved record? | Yes, as the newest prototype allowed | Consider locking this ([section 25](#25-future-improvements)) |
+| Can an owner delete an approved record? | No (changed in the assignment upgrade) | Approved certificates are evidence for skills and compliance |
 | Government branding | Kept the emblem; removed NIC and ministry badges, official-portal links and claims | A portfolio copy should not pose as an official portal |
 
 ## 5. Final architecture
@@ -210,6 +211,15 @@ Most were also moved into `backend/` or `frontend/`.
 
 The current level is derived each time, so it cannot go stale. Changing what a module teaches therefore also changes what earlier certificates count for.
 
+**Assignments.** A *mandatory training rule* names a module and optionally a department and job role (neither means everyone). An *enrollment* assigns one person. `TrainingPlanCalculator` produces one line per person and module:
+
+* the earliest due date from any source; a rule’s days count from its start date, or from when the employee was added if later;
+* status in this order: completed (approved, unexpired certificate), under review, overdue, correction needed, in progress, not started.
+
+Rules are evaluated when read, so new joiners are covered without any extra step. Completion figures count active employees and those without a login: completed assignments over all assignments, and the share of people who finished all their mandatory modules.
+
+**One unfinished record.** A person can repeat a course, but not start a second record while one is unapproved. A partial unique index also stops two simultaneous submissions where existing data allows the index.
+
 **Search.** `TrainingRecordSpecifications` builds the `WHERE` clause from whichever filters are present. Only listed sort fields are accepted, page size is capped at 100, and `%` and `_` typed by a user are treated as ordinary characters.
 
 **N+1 queries** are avoided with `@EntityGraph`, which loads a record's employee, module and instructor in the same query.
@@ -225,7 +235,8 @@ The current level is derived each time, so it cannot go stale. Changing what a m
 | `/records`, `/records/new`, `/records/:id`, `/records/:id/edit` | List, create, detail, edit | Signed in (own data for employees) |
 | `/catalog`, `/help`, `/profile` | Reference data, help, password | Signed in (catalog editing: officers) |
 | `/skills` | Own skill profile and self-rating | Signed in |
-| `/review`, `/employees`, `/employees/:id`, `/requirements` | Review queue, directory and skill verification, skill requirements | Officers |
+| `/training` | Own training plan and enrollment | Signed in |
+| `/review`, `/employees`, `/employees/:id`, `/requirements`, `/assignments` | Review queue, directory, skill verification, requirements, rules and compliance | Officers |
 
 * **`api/client.js`** adds the token, converts errors to one `ApiError` type and signals an ended session.
 * **`useAsync`** gives every screen the same loading, error and retry behaviour and cancels outdated requests, so a slow old search cannot overwrite a newer one.
@@ -245,6 +256,27 @@ erDiagram
     TRAINING_TYPE ||--o{ TRAINING_MODULE : "classifies"
     TRAINING_MODULE ||--o{ TRAINING_RECORD : "is taken in"
     INSTRUCTOR |o--o{ TRAINING_RECORD : "teaches"
+    TRAINING_MODULE ||--o{ MANDATORY_TRAINING : "is required by"
+    DEPARTMENT |o--o{ MANDATORY_TRAINING : "targets"
+    JOB_ROLE |o--o{ MANDATORY_TRAINING : "targets"
+    EMPLOYEE ||--o{ ENROLLMENT : "is enrolled"
+    TRAINING_MODULE ||--o{ ENROLLMENT : "has"
+
+    MANDATORY_TRAINING {
+        bigint rule_id PK
+        bigint module_id FK
+        bigint department_id FK
+        bigint job_role_id FK
+        int due_within_days
+        date start_date
+    }
+    ENROLLMENT {
+        bigint enrollment_id PK
+        string employee_id FK
+        bigint module_id FK
+        date due_date
+        string assigned_by FK
+    }
     JOB_ROLE |o--o{ EMPLOYEE : "describes"
     JOB_ROLE |o--o{ SKILL_REQUIREMENT : "needs"
     DEPARTMENT |o--o{ SKILL_REQUIREMENT : "needs"
@@ -332,6 +364,7 @@ erDiagram
 | `V2__normalise_and_harden` | New tables and columns, copies free text into them, repairs known bad values, adds constraints |
 | `V3__reference_data` | Adds the departments, types and modules from the original drop-downs, if missing |
 | `V4__skills` | Job roles, skills, requirements, module skills and employee ratings. Adds only |
+| `V5__training_assignments` | Mandatory training rules, enrollments, one open record per module. Adds only |
 
 The strategy is **expand, then contract**. This release only expands: `training_module.training_type`, `training_record.instructor_name` and `employee.can_login` are kept (now optional) so nothing is lost. A later migration can drop them once the data has been checked.
 
@@ -441,7 +474,7 @@ Run with `API_DOCS_ENABLED=true` for interactive documentation at `/swagger-ui.h
 | `POST /api/training-records/{id}/certificate` | Submit or replace certificate | Owner |
 | `GET /api/training-records/{id}/certificate` | Download | Owner or officer |
 | `POST /api/training-records/{id}/review` | `decision` (`APPROVED` or `INVALID`), `remarks`, and the record’s `version` | Officer, not own |
-| `DELETE /api/training-records/{id}` | Delete record and file | Owner |
+| `DELETE /api/training-records/{id}` | Delete an unapproved record and its file | Owner |
 | `GET /api/employees` | Search directory | Officer |
 | `GET /api/employees/{id}` | Profile | Officer or self |
 | `POST /api/employees`, `PUT /api/employees/{id}` | Add, edit | Officer |
@@ -457,6 +490,11 @@ Run with `API_DOCS_ENABLED=true` for interactive documentation at `/swagger-ui.h
 | `GET /api/employees/{id}/skills` | Skill profile | Officer or self |
 | `PUT /api/employees/{id}/skills/{skillId}/self` | Self-rating (`level`, null clears) | Self |
 | `PUT /api/employees/{id}/skills/{skillId}/verified` | Verified level | Officer, not own |
+| `GET`, `POST /api/mandatory-training`; `PUT`, `DELETE /{id}` | Mandatory training rules | Officer |
+| `GET /api/employees/{id}/training-plan` | Assigned courses and status | Officer or self |
+| `POST /api/enrollments` | Enroll (`moduleId`, optional `employeeId`, `dueDate`) | Self; officer for anyone |
+| `DELETE /api/enrollments/{id}` | Cancel | Officer; self for own choice |
+| `GET /api/training-compliance` | Completion figures and overdue list | Officer |
 | `GET /api/assistant/status`, `POST /api/assistant/chat` | Assistant | Signed in |
 | `GET /actuator/health` | Health check | Public |
 
@@ -570,9 +608,10 @@ Set spending limits in the provider console. Before using real employee data, ch
 
 | Check | Result |
 |---|---|
-| Backend `./mvnw clean package` | **63 / 63 pass** |
-| Frontend `npm run lint` / `npm test` / `npm run build` | clean / **27 / 27 pass** / builds |
+| Backend `./mvnw clean package` | **77 / 77 pass** |
+| Frontend `npm run lint` / `npm test` / `npm run build` | clean / **32 / 32 pass** / builds |
 | Skills browser scenario | 9 / 9 steps, including on-screen levels checked against a separate database query |
+| Assignment browser scenario | 9 / 9 steps, including completion figures checked against a separate database query |
 | Browser scenario, production build | **20 / 20 steps**, no console errors |
 | Same on Vite dev server | 20 / 20 |
 | Same on Docker Compose with nginx (demo profile) | 20 / 20 |
@@ -583,7 +622,7 @@ Set spending limits in the provider console. Before using real employee data, ch
 | Backend test class | Tests | Covers |
 |---|---|---|
 | `AuthenticationTest` | 18 | Sign-in, registration and ID claims, revocation, lockout and rate limits, CORS, headers |
-| `TrainingRecordWorkflowTest` | 12 | Workflow, stale reviews, time zone, files, path traversal, rules, search, catalog |
+| `TrainingRecordWorkflowTest` | 14 | Workflow, one unfinished record, protected approvals, stale reviews, time zone, files, search, catalog |
 | `AuthorizationTest` | 5 | Roles and ownership |
 | `AssistantTest` | 5 | Example questions, data isolation, input limits |
 | `AnthropicProviderTest` | 5 | Request format, tool loop, history trimming, token log, fallback, refusal (**imitation API**) |
@@ -591,6 +630,8 @@ Set spending limits in the provider console. Before using real employee data, ch
 | `SkillTest` | 8 | Permissions, validation, overlapping requirements, which training counts, protected items |
 | `SkillProfileCalculatorTest` | 3 | Combining rules, without Spring |
 | `EmployeeSkillServiceTest` | 3 | Permission rules with Mockito mocks |
+| `AssignmentTest` | 7 | Rules, enrollment permissions, status, compliance figures, protected items |
+| `TrainingPlanCalculatorTest` | 5 | Targets, due dates, status order, expiry |
 | `LegacyMigrationTest` | 2 | Upgrading both old schema generations without losing rows |
 
 **Bugs that testing caught and that were fixed:** a dashboard query PostgreSQL rejected; sideways scrolling on phones (twice); records editable while under review (found in review); two questions the basic assistant answered wrongly.
@@ -607,12 +648,15 @@ Set spending limits in the provider console. Before using real employee data, ch
 * No refresh tokens, email, self-service password reset, or multi-factor authentication.
 * No malware scanning of uploads. Files are on local disk, so several servers would need shared storage.
 * Reviews have no history: only the latest decision is kept. There is no audit table.
-* Owners can delete approved records.
+* A change of department or job role does not restart a rule’s period.
+* Cancelled enrollments are removed without history. Nobody is notified of assignments or due dates.
+* Compliance figures are calculated in memory on each request, which suits one organisation, not a very large one.
+* On older data that already repeats an unfinished record, the database index is skipped and only the application check applies.
 * Catalog lists load completely and are paged in the browser.
 * The basic assistant matches keywords; it does not understand follow-up questions.
 * AI replies are not streamed; a slow answer shows only "thinking". With retries and several tool rounds it can exceed the proxy's 3-minute limit.
 * The interface is English only and has no dark mode.
-* Skills show current and required levels; there are no gap scores, department summaries or recommendations yet, and the assistant knows nothing about skills.
+* Skills show current and required levels; there are no gap scores, department summaries or recommendations yet, and the assistant knows nothing about skills or assignments.
 * Verifications keep only the latest value. Choosing "another skill" saves it at level 1 immediately.
 
 ## 24. Deployment
@@ -633,7 +677,7 @@ Set spending limits in the provider console. Before using real employee data, ch
 ## 25. Future improvements
 
 1. Verify the assistant against the live API; add streaming replies.
-2. Audit table for review decisions; lock deletion of approved records.
+2. Audit table for review decisions and enrollments.
 3. Email notices for approval, rejection and upcoming expiry.
 4. `HttpOnly` cookie sessions with refresh tokens; optional multi-factor sign-in.
 5. Object storage and malware scanning for certificates.

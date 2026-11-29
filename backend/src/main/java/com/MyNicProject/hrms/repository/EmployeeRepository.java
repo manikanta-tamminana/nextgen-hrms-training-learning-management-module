@@ -12,6 +12,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface EmployeeRepository extends JpaRepository<Employee, String>, JpaSpecificationExecutor<Employee> {
@@ -22,6 +24,13 @@ public interface EmployeeRepository extends JpaRepository<Employee, String>, Jpa
 
     @Query("select e from Employee e left join fetch e.department left join fetch e.jobRole where e.employeeId = :id")
     Optional<Employee> findWithDepartment(@Param("id") String employeeId);
+
+    /** Everyone with one of these account states, with department and job role loaded. */
+    @Query("""
+            select e from Employee e left join fetch e.department left join fetch e.jobRole
+            where e.accountStatus in :statuses
+            """)
+    List<Employee> findByAccountStatuses(@Param("statuses") Collection<AccountStatus> statuses);
 
     boolean existsByDepartmentId(Long departmentId);
 

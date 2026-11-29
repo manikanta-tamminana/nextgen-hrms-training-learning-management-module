@@ -18,6 +18,8 @@ import HelpPage from './pages/HelpPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import MySkillsPage from './pages/MySkillsPage.jsx'
 import RequirementsPage from './pages/RequirementsPage.jsx'
+import MyTrainingPage from './pages/MyTrainingPage.jsx'
+import AssignmentsPage from './pages/AssignmentsPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 
 export default function App() {
@@ -35,6 +37,7 @@ export default function App() {
                 <Route path="records/new" element={<RecordFormPage />} />
                 <Route path="records/:id" element={<RecordDetailPage />} />
                 <Route path="records/:id/edit" element={<RecordFormPage />} />
+                <Route path="training" element={<MyTrainingPage />} />
                 <Route path="skills" element={<MySkillsPage />} />
                 <Route path="catalog" element={<CatalogPage />} />
                 <Route path="help" element={<HelpPage />} />
@@ -42,6 +45,7 @@ export default function App() {
                 <Route element={<RequireAdmin />}>
                   <Route path="review" element={<ReviewQueuePage />} />
                   <Route path="requirements" element={<RequirementsPage />} />
+                  <Route path="assignments" element={<AssignmentsPage />} />
                   <Route path="employees" element={<EmployeesPage />} />
                   <Route path="employees/:employeeId" element={<EmployeeDetailPage />} />
                 </Route>

@@ -32,6 +32,35 @@ public interface TrainingRecordRepository
 
     boolean existsByModuleId(Long moduleId);
 
+    /** Is there another record for this person and module that is not yet approved? */
+    @Query("""
+            select count(r) > 0 from TrainingRecord r
+            where r.employee.employeeId = :employeeId and r.module.id = :moduleId
+              and r.approvalStatus <> com.MyNicProject.hrms.entity.ApprovalStatus.APPROVED
+              and r.id <> :exceptId
+            """)
+    boolean existsUnfinished(@Param("employeeId") String employeeId, @Param("moduleId") Long moduleId,
+                             @Param("exceptId") Long exceptId);
+
+    /** Is another record for this person and module still in progress or awaiting review? */
+    @Query("""
+            select count(r) > 0 from TrainingRecord r
+            where r.employee.employeeId = :employeeId and r.module.id = :moduleId
+              and r.approvalStatus = com.MyNicProject.hrms.entity.ApprovalStatus.WAITING
+              and r.id <> :exceptId
+            """)
+    boolean existsOpen(@Param("employeeId") String employeeId, @Param("moduleId") Long moduleId,
+                       @Param("exceptId") Long exceptId);
+
+    /** Null {@code employeeId} means everyone. */
+    @Query("""
+            select new com.MyNicProject.hrms.repository.RecordState(
+                r.id, r.employee.employeeId, r.module.id, r.status, r.approvalStatus, r.expiryDate)
+            from TrainingRecord r
+            where (:employeeId is null or r.employee.employeeId = :employeeId)
+            """)
+    List<RecordState> findStates(@Param("employeeId") String employeeId);
+
     boolean existsByInstructorId(Long instructorId);
 
     boolean existsByCertificateNumberIgnoreCase(String certificateNumber);

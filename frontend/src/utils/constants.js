@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Clock, Hourglass, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, CircleDashed, Clock, Hourglass, TimerOff, XCircle } from 'lucide-react'
 
 export const STATUS = {
   IN_PROGRESS: { label: 'In progress', tone: 'info', icon: Hourglass, color: 'var(--color-series)' },
@@ -6,6 +6,16 @@ export const STATUS = {
   COMPLETED: { label: 'Completed', tone: 'success', icon: CheckCircle2, color: 'var(--color-status-good)' },
   REJECTED: { label: 'Rejected', tone: 'danger', icon: XCircle, color: 'var(--color-status-critical)' },
   EXPIRED: { label: 'Expired', tone: 'serious', icon: AlertTriangle, color: 'var(--color-status-serious)' },
+}
+
+/** Where an assigned course stands (see AssignmentStatus on the server). */
+export const ASSIGNMENT_STATUS = {
+  OVERDUE: { label: 'Overdue', tone: 'danger', icon: TimerOff },
+  CORRECTION_NEEDED: { label: 'Correction needed', tone: 'serious', icon: XCircle },
+  IN_PROGRESS: { label: 'In progress', tone: 'info', icon: Hourglass },
+  NOT_STARTED: { label: 'Not started', tone: 'neutral', icon: CircleDashed },
+  UNDER_REVIEW: { label: 'Under review', tone: 'warning', icon: Clock },
+  COMPLETED: { label: 'Completed', tone: 'success', icon: CheckCircle2 },
 }
 
 export const ACCOUNT_STATUS = {

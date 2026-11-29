@@ -62,6 +62,14 @@ export const skillsApi = {
     request(`/employees/${id(employeeId)}/skills/${id(skillId)}/${kind}`, { method: 'PUT', body: { level } }),
 }
 
+export const assignmentsApi = {
+  rules: catalogResource('/mandatory-training'),
+  plan: (employeeId, signal) => request(`/employees/${id(employeeId)}/training-plan`, { signal }),
+  enroll: (body) => request('/enrollments', { method: 'POST', body }),
+  cancel: (enrollmentId) => request(`/enrollments/${id(enrollmentId)}`, { method: 'DELETE' }),
+  compliance: (signal) => request('/training-compliance', { signal }),
+}
+
 export const dashboardApi = {
   summary: (signal) => request('/dashboard', { signal }),
 }

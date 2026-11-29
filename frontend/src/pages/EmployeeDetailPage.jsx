@@ -8,6 +8,7 @@ import { AsyncContent } from '../components/ui/feedback.jsx'
 import EmployeeActions from '../features/employees/EmployeeActions.jsx'
 import RecordList from '../features/records/RecordList.jsx'
 import SkillProfile from '../features/skills/SkillProfile.jsx'
+import TrainingPlan from '../features/assignments/TrainingPlan.jsx'
 import { ACCOUNT_STATUS, ROLE_LABEL } from '../utils/constants.js'
 import { formatDate } from '../utils/format.js'
 
@@ -41,6 +42,7 @@ export default function EmployeeDetailPage() {
               </dl>
             </Card>
             <SkillProfile key={`${employee.departmentId}-${employee.jobRoleId}`} employeeId={employee.employeeId} />
+            <TrainingPlan key={`plan-${employee.departmentId}-${employee.jobRoleId}-${employee.accountStatus}`} employeeId={employee.employeeId} />
             <RecordList fixed={{ employeeId: employee.employeeId }} showEmployee={false} emptyTitle="This employee has no training records" />
           </div>
         )}

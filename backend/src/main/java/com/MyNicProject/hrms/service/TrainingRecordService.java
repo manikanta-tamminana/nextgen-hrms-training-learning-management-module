@@ -31,7 +31,7 @@ import java.util.Objects;
  * </pre>
  *
  * Employees create, edit, complete and delete only their own records, and edit
- * them only while in progress or rejected.
+ * them only while in progress or rejected. Approved records stay.
  * Administrators see everything and review, but never their own record.
  */
 @Slf4j
@@ -102,6 +102,7 @@ public class TrainingRecordService {
         record.setCreatedAt(LocalDateTime.now(clock));
         applyDetails(record, request.moduleId(), request.instructorId(), request.issueDate(),
                 request.expiryDate(), request.certificateNumber(), request.remarks());
+        requireNoOtherUnfinished(record, record.getModule().getId());
         if (completed) {
             attach(record, storage.store(file));
         }
@@ -113,6 +114,9 @@ public class TrainingRecordService {
         // Locked while under review too, so an officer never approves details that just changed.
         if (!awaitingEmployee(record)) {
             throw ApiException.conflict("A record under review or approved can no longer be edited");
+        }
+        if (!record.getModule().getId().equals(request.moduleId())) {
+            requireNoOtherUnfinished(record, request.moduleId());
         }
         applyDetails(record, request.moduleId(), request.instructorId(), request.issueDate(),
                 request.expiryDate(), request.certificateNumber(), request.remarks());
@@ -126,6 +130,10 @@ public class TrainingRecordService {
         TrainingRecord record = owned(user, id);
         if (!awaitingEmployee(record)) {
             throw ApiException.conflict("A certificate has already been submitted for this record");
+        }
+        // Only possible when a rejected record sits beside a newer one.
+        if (records.existsOpen(user.employeeId(), record.getModule().getId(), record.getId())) {
+            throw ApiException.conflict("Another record for this module is already open. Finish or delete it first");
         }
         String previousFile = record.getFilePath();
         record.setStatus(TrainingStatus.COMPLETED);
@@ -177,6 +185,11 @@ public class TrainingRecordService {
 
     public void delete(CurrentUser user, Long id) {
         TrainingRecord record = owned(user, id);
+        // Approved certificates are evidence for skills and compliance.
+        if (record.getStatus() == TrainingStatus.COMPLETED
+                && record.getApprovalStatus() == ApprovalStatus.APPROVED) {
+            throw ApiException.conflict("An approved record cannot be deleted");
+        }
         String file = record.getFilePath();
         records.delete(record);
         records.flush();
@@ -193,6 +206,15 @@ public class TrainingRecordService {
         return new CertificateDownload(storage.load(record.getFilePath()),
                 record.getFileName() == null ? "certificate" : record.getFileName(),
                 record.getFileType() == null ? "application/octet-stream" : record.getFileType());
+    }
+
+    /** Courses may be repeated, but only after the earlier attempt has been approved or removed. */
+    private void requireNoOtherUnfinished(TrainingRecord record, Long moduleId) {
+        long self = record.getId() == null ? -1 : record.getId();
+        if (records.existsUnfinished(record.getEmployee().getEmployeeId(), moduleId, self)) {
+            throw ApiException.conflict("You already have an unfinished record for this module. "
+                    + "Continue that one or delete it");
+        }
     }
 
     /** True while the next step belongs to the employee. */

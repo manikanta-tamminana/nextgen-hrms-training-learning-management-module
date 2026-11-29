@@ -161,8 +161,9 @@ class TrainingRecordWorkflowTest extends IntegrationTest {
         String user = signedIn("E-1", Role.USER);
         String admin = signedIn("ADM-1", Role.ADMIN);
         createdId(createRecord(user, recordData("IN_PROGRESS", null), null));
-        long expiring = createdId(createRecord(user, recordData("COMPLETED", "OLD-1"), pdf()));
-        createdId(createRecord(user, recordData("COMPLETED", "NEW_1"), pdf()));
+        // One unfinished record per module, so the others use further modules.
+        long expiring = createdId(createRecord(user, forModule("Data Privacy Compliance", "OLD-1"), pdf()));
+        createdId(createRecord(user, forModule("RTI Act Compliance", "NEW_1"), pdf()));
         post_("/api/training-records/" + expiring + "/review", admin, decision(expiring, "APPROVED", null))
                 .andExpect(status().isOk());
         jdbc.update("update training_record set issue_date = current_date - 10, "
@@ -172,7 +173,8 @@ class TrainingRecordWorkflowTest extends IntegrationTest {
         get_("/api/training-records?status=COMPLETED", admin).andExpect(jsonPath("$.totalElements").value(0));
         get_("/api/training-records?status=UNDER_REVIEW", admin).andExpect(jsonPath("$.totalElements").value(1));
         get_("/api/training-records?status=IN_PROGRESS", admin).andExpect(jsonPath("$.totalElements").value(1));
-        get_("/api/training-records?q=cyber", admin).andExpect(jsonPath("$.totalElements").value(3));
+        get_("/api/training-records?q=cyber", admin).andExpect(jsonPath("$.totalElements").value(1));
+        get_("/api/training-records?q=compliance", admin).andExpect(jsonPath("$.totalElements").value(2));
         // "_" and "%" are ordinary characters, not wildcards.
         get_("/api/training-records?q=_", admin).andExpect(jsonPath("$.totalElements").value(1));
         get_("/api/training-records?q=%25", admin).andExpect(jsonPath("$.totalElements").value(0));
@@ -222,6 +224,49 @@ class TrainingRecordWorkflowTest extends IntegrationTest {
     }
 
     @Test
+    void onlyOneUnfinishedRecordPerModule() throws Exception {
+        String user = signedIn("E-1", Role.USER);
+        String admin = signedIn("ADM-1", Role.ADMIN);
+        long first = createdId(createRecord(user, recordData("IN_PROGRESS", null), null));
+        createRecord(user, recordData("IN_PROGRESS", null), null).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("unfinished")));
+        submit(user, first, "ONE-1").andExpect(status().isOk());
+        createRecord(user, recordData("IN_PROGRESS", null), null).andExpect(status().isConflict());
+        // Another module, and another person, are unaffected.
+        long elsewhere = createdId(createRecord(user, forModule("RTI Act Compliance", "ONE-2"), pdf()));
+        createdId(createRecord(admin, recordData("IN_PROGRESS", null), null));
+        // Moving a record onto an occupied module is refused too.
+        post_("/api/training-records/" + elsewhere + "/review", admin, decision(elsewhere, "INVALID", "No"));
+        mvc.perform(jsonRequest(put("/api/training-records/" + elsewhere).header("Authorization", user),
+                        Map.of("moduleId", moduleId, "instructorId", instructorId,
+                                "certificateNumber", "ONE-2", "issueDate", "2025-01-01")))
+                .andExpect(status().isConflict());
+        // Once approved, the course may be repeated.
+        post_("/api/training-records/" + first + "/review", admin, decision(first, "APPROVED", null))
+                .andExpect(status().isOk());
+        long repeat = createdId(createRecord(user, recordData("IN_PROGRESS", null), null));
+        // An officer can still withdraw an approval while a repeat is open...
+        post_("/api/training-records/" + first + "/review", admin, decision(first, "INVALID", "Forged"))
+                .andExpect(status().isOk());
+        // ...but only one of the two can then be waiting for review.
+        submit(user, first, "ONE-3").andExpect(status().isConflict());
+        mvc.perform(delete("/api/training-records/" + repeat).header("Authorization", user))
+                .andExpect(status().isNoContent());
+        submit(user, first, "ONE-3").andExpect(status().isOk());
+    }
+
+    @Test
+    void approvedRecordsCannotBeDeleted() throws Exception {
+        String user = signedIn("E-1", Role.USER);
+        String admin = signedIn("ADM-1", Role.ADMIN);
+        long id = createdId(createRecord(user, recordData("COMPLETED", "KEEP-1"), pdf()));
+        post_("/api/training-records/" + id + "/review", admin, decision(id, "APPROVED", null));
+        mvc.perform(delete("/api/training-records/" + id).header("Authorization", user))
+                .andExpect(status().isConflict());
+        assertTrue(Files.exists(UPLOADS.resolve(storedPath(id))));
+    }
+
+    @Test
     void aDecisionAppliesOnlyToWhatTheOfficerSaw() throws Exception {
         String user = signedIn("E-1", Role.USER);
         String admin = signedIn("ADM-1", Role.ADMIN);
@@ -260,6 +305,12 @@ class TrainingRecordWorkflowTest extends IntegrationTest {
                 .file(dataPart(Map.of("certificateNumber", number,
                         "issueDate", LocalDate.now(clock).toString())))
                 .file(pdf()).header("Authorization", token));
+    }
+
+    private Map<String, Object> forModule(String module, String certificateNumber) {
+        var data = recordData("COMPLETED", certificateNumber);
+        data.put("moduleId", modules.findByNameIgnoreCase(module).orElseThrow().getId());
+        return data;
     }
 
     private String storedPath(long id) {

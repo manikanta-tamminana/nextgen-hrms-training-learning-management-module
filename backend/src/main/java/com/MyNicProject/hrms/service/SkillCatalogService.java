@@ -27,6 +27,7 @@ public class SkillCatalogService {
     private final EmployeeRepository employees;
     private final DepartmentRepository departments;
     private final TrainingModuleRepository modules;
+    private final MandatoryTrainingRepository mandatoryTraining;
 
     // ---------------------------------------------------------- job roles
 
@@ -53,8 +54,9 @@ public class SkillCatalogService {
 
     public void deleteJobRole(Long id) {
         JobRole role = jobRole(id);
-        requireUnused(employees.existsByJobRoleId(id) || requirements.existsByJobRoleId(id),
-                "Employees or skill requirements use this job role. Mark it inactive instead");
+        requireUnused(employees.existsByJobRoleId(id) || requirements.existsByJobRoleId(id)
+                        || mandatoryTraining.existsByJobRoleId(id),
+                "Employees, skill requirements or training rules use this job role. Mark it inactive instead");
         jobRoles.delete(role);
     }
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Save } from 'lucide-react'
 import { catalogApi, recordsApi } from '../api/index.js'
 import { useAuth } from '../context/auth-context.js'
@@ -37,11 +37,16 @@ function choices(items, selectedId, describe) {
     .map((item) => ({ value: item.id, label: describe(item) }))
 }
 
-function RecordForm({ record, modules, instructors }) {
+function RecordForm({ record, modules, instructors, initialModuleId }) {
   const editing = Boolean(record)
   const navigate = useNavigate()
   const toast = useToast()
-  const [values, setValues] = useState(() => (record ? fromRecord(record) : EMPTY))
+  const [values, setValues] = useState(() => {
+    if (record) return fromRecord(record)
+    // A training plan links here with the module already chosen.
+    const offered = modules.some((m) => m.active && String(m.id) === initialModuleId)
+    return offered ? { ...EMPTY, moduleId: initialModuleId } : EMPTY
+  })
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -125,6 +130,7 @@ function RecordForm({ record, modules, instructors }) {
 export default function RecordFormPage() {
   const { id } = useParams()
   const { user, isAdmin } = useAuth()
+  const [params] = useSearchParams()
   const state = useAsync(async (signal) => {
     const [modules, instructors, record] = await Promise.all([
       catalogApi.modules.list(signal),
@@ -164,7 +170,7 @@ export default function RecordFormPage() {
               </Card>
             )
           }
-          return <RecordForm record={record} modules={modules} instructors={instructors} />
+          return <RecordForm record={record} modules={modules} instructors={instructors} initialModuleId={params.get('moduleId')} />
         }}
       </AsyncContent>
     </>

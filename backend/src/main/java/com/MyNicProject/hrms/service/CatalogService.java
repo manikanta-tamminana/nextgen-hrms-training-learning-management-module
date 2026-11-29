@@ -27,6 +27,8 @@ public class CatalogService {
     private final EmployeeRepository employees;
     private final TrainingRecordRepository records;
     private final SkillRequirementRepository skillRequirements;
+    private final MandatoryTrainingRepository mandatoryTraining;
+    private final EnrollmentRepository enrollments;
 
     // ---------------------------------------------------------- departments
 
@@ -65,6 +67,8 @@ public class CatalogService {
                 .orElseThrow(() -> ApiException.notFound("Department not found"));
         requireUnused(employees.existsByDepartmentId(id), "This department still has employees");
         requireUnused(skillRequirements.existsByDepartmentId(id), "Skill requirements still refer to this department");
+        requireUnused(mandatoryTraining.existsByDepartmentId(id),
+                "Mandatory training rules still refer to this department");
         departments.delete(department);
     }
 
@@ -173,6 +177,8 @@ public class CatalogService {
                 .orElseThrow(() -> ApiException.notFound("Training module not found"));
         requireUnused(records.existsByModuleId(id),
                 "Training records refer to this module. Mark it inactive instead");
+        requireUnused(mandatoryTraining.existsByModuleId(id) || enrollments.existsByModuleId(id),
+                "Rules or enrollments use this module. Mark it inactive instead");
         modules.delete(module);
     }
 

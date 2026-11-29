@@ -61,6 +61,8 @@ class LegacyMigrationTest {
 
         assertEquals(5, count(jdbc, "training_record"));
         assertEquals(1, count(jdbc, "employee"));
+        // This data already repeats an unfinished record, so the new unique index is skipped.
+        assertEquals(0, count(jdbc, "pg_indexes where indexname = 'uk_training_record_open'"));
         assertEquals("NO_ACCOUNT", jdbc.queryForObject("select account_status from employee", String.class));
         Map<String, Object> first = jdbc.queryForMap(
                 "select * from training_record where certificate_number = 'A'");
@@ -116,6 +118,7 @@ class LegacyMigrationTest {
 
         migrate("latest");
 
+        assertEquals(1, count(jdbc, "pg_indexes where indexname = 'uk_training_record_open'"));
         // The skills upgrade only adds structures.
         assertEquals(0, count(jdbc, "skill"));
         assertEquals(0, count(jdbc, "employee where job_role_id is not null"));

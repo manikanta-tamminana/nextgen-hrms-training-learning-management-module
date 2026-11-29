@@ -75,7 +75,8 @@ public class DemoDataSeeder implements ApplicationRunner {
         for (int i = 0; i < 18; i++) {
             TrainingRecord record = new TrainingRecord();
             record.setEmployee(staff.get(i % staff.size()));
-            record.setModule(allModules.get(i % allModules.size()));
+            // Never the same person and module twice.
+            record.setModule(allModules.get((i + i / staff.size()) % allModules.size()));
             record.setInstructor(trainers.get(i % trainers.size()));
             record.setCreatedAt(LocalDateTime.now(clock).minusDays(i * 9L));
             int kind = i % 6;

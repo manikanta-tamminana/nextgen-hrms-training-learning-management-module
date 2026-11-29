@@ -35,6 +35,7 @@ function RecordView({ record, onChange, onStale }) {
   const awaitingEmployee = record.displayStatus === 'IN_PROGRESS' || record.displayStatus === 'REJECTED'
   const needsCertificate = owner && awaitingEmployee
   const reviewable = isAdmin && !owner && record.status === 'COMPLETED'
+  const approved = record.status === 'COMPLETED' && record.approvalStatus === 'APPROVED'
 
   const download = async () => {
     setDownloading(true)
@@ -113,10 +114,14 @@ function RecordView({ record, onChange, onStale }) {
 
         {owner && (
           <Card title="Manage">
-            <div className="flex flex-wrap gap-2">
-              {awaitingEmployee && <Button variant="secondary" icon={Pencil} to={`/records/${record.id}/edit`}>Edit</Button>}
-              <Button variant="secondary" icon={Trash2} onClick={() => setConfirming(true)}>Delete</Button>
-            </div>
+            {approved ? (
+              <p className="text-sm text-muted">An approved record is kept as evidence and cannot be changed or deleted.</p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {awaitingEmployee && <Button variant="secondary" icon={Pencil} to={`/records/${record.id}/edit`}>Edit</Button>}
+                <Button variant="secondary" icon={Trash2} onClick={() => setConfirming(true)}>Delete</Button>
+              </div>
+            )}
           </Card>
         )}
       </div>
