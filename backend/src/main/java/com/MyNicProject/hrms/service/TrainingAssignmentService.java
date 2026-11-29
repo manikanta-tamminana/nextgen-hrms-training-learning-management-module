@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 public class TrainingAssignmentService {
 
     /** People who are expected to train: staff with a login or in the directory without one. */
-    private static final Set<AccountStatus> COUNTED = EnumSet.of(AccountStatus.ACTIVE, AccountStatus.NO_ACCOUNT);
+    static final Set<AccountStatus> COUNTED = EnumSet.of(AccountStatus.ACTIVE, AccountStatus.NO_ACCOUNT);
     private static final int OVERDUE_LIMIT = 200;
 
     private final MandatoryTrainingRepository rules;

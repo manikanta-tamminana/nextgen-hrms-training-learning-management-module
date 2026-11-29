@@ -33,6 +33,12 @@ public enum HelpTopic {
             "A reporting officer approves the registration and assigns a role.",
             "Change your password from your profile page.",
             "If you forget your password, ask a reporting officer to set a new one.")),
+    SKILLS("Skills and gap scores", List.of(
+            "Open 'My skills' to see required and current levels and to rate yourself.",
+            "A self-rating is shown to reporting officers but does not count until a level is verified.",
+            "Reporting officers verify levels from an employee's page; approved, unexpired training also counts.",
+            "The gap score is the weighted share of requirements not yet met: 0% means all are met.",
+            "Coverage is the share of required skills with a verified level or approved training.")),
     CATALOG("Managing modules, types, instructors and departments", List.of(
             "Reporting officers manage these under 'Catalog'.",
             "Items already used in records cannot be deleted; mark modules, types or instructors inactive instead."));

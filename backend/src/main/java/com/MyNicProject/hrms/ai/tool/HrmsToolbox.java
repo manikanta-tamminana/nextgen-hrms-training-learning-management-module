@@ -1,11 +1,16 @@
 package com.MyNicProject.hrms.ai.tool;
 
 import com.MyNicProject.hrms.dto.*;
+import com.MyNicProject.hrms.entity.AssignmentStatus;
 import com.MyNicProject.hrms.entity.DisplayStatus;
+import com.MyNicProject.hrms.entity.SkillEvidence;
 import com.MyNicProject.hrms.security.CurrentUser;
 import com.MyNicProject.hrms.service.CatalogService;
 import com.MyNicProject.hrms.service.DashboardService;
 import com.MyNicProject.hrms.service.EmployeeService;
+import com.MyNicProject.hrms.service.SkillCatalogService;
+import com.MyNicProject.hrms.service.SkillGapService;
+import com.MyNicProject.hrms.service.TrainingAssignmentService;
 import com.MyNicProject.hrms.service.TrainingRecordService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -21,7 +26,9 @@ import java.util.*;
  * or change anything.
  *
  * <p>Results are trimmed on purpose: no passwords, file paths, remarks or
- * certificate numbers are sent to a model provider.
+ * certificate numbers are sent to a model provider. Skill, plan and organisation
+ * figures carry no employee names, and every percentage is calculated here so a
+ * model never has to.
  */
 @Component
 public class HrmsToolbox {
@@ -35,8 +42,16 @@ public class HrmsToolbox {
     private final CatalogService catalog;
     private final EmployeeService employees;
 
+    private final SkillGapService gaps;
+    private final SkillCatalogService skills;
+    private final TrainingAssignmentService assignments;
+
     public HrmsToolbox(TrainingRecordService records, DashboardService dashboard,
-                       CatalogService catalog, EmployeeService employees) {
+                       CatalogService catalog, EmployeeService employees, SkillGapService gaps,
+                       SkillCatalogService skills, TrainingAssignmentService assignments) {
+        this.gaps = gaps;
+        this.skills = skills;
+        this.assignments = assignments;
         this.records = records;
         this.dashboard = dashboard;
         this.catalog = catalog;
@@ -68,6 +83,27 @@ public class HrmsToolbox {
                         Map.of("query", string("Part of a name or employee ID"),
                                 "limit", integer("Rows to return, at most " + MAX_ROWS)),
                         List.of(), true, this::searchEmployees),
+                tool("get_skill_gaps",
+                        "Required skills, current levels, gaps and the gap score of one person. "
+                                + "Without employee_id it is the signed-in user; only reporting officers may "
+                                + "name someone else.",
+                        Map.of("employee_id", string("Exact employee ID")), List.of(), false, this::skillGaps),
+                tool("get_training_plan",
+                        "Mandatory and enrolled courses of one person, with status and due date. "
+                                + "Without employee_id it is the signed-in user.",
+                        Map.of("employee_id", string("Exact employee ID")), List.of(), false, this::trainingPlan),
+                tool("get_organisation_skill_gaps",
+                        "Gap scores by department and gap totals by skill, with assessment coverage "
+                                + "(reporting officers only). A higher score means a larger gap.",
+                        Map.of(), List.of(), true, this::organisationGaps),
+                tool("get_training_compliance",
+                        "Completion of mandatory and assigned training, by module (lowest completion first) "
+                                + "and by department (reporting officers only).",
+                        Map.of(), List.of(), true, this::compliance),
+                tool("list_skill_requirements",
+                        "The skill levels required of job roles and departments (reporting officers only).",
+                        Map.of("job_role", string("Part of a job role name")), List.of(), true,
+                        this::requirements),
                 tool("get_help", "Step-by-step instructions for using this HRMS.",
                         Map.of("topic", choice("Help topic", names(HelpTopic.values()))), List.of("topic"),
                         false, this::help));
@@ -147,7 +183,85 @@ public class HrmsToolbox {
         return topic.article();
     }
 
+    private Object skillGaps(CurrentUser user, ToolArguments arguments) {
+        String employeeId = subject(user, arguments);
+        var report = gaps.forEmployee(user, employeeId);
+        List<GapLine> lines = report.skills().stream()
+                .map(g -> new GapLine(g.skill(), g.requiredLevel(), g.currentLevel(), g.gap(),
+                        importance(g.importance()), g.evidence(), g.explanation()))
+                .toList();
+        return new GapReport(whose(user, employeeId), report.jobRole(), report.summary().score(),
+                report.summary().coverage(), report.summary().explanation(), lines);
+    }
+
+    private Object trainingPlan(CurrentUser user, ToolArguments arguments) {
+        String employeeId = subject(user, arguments);
+        List<PlanLine> lines = assignments.plan(user, employeeId).items().stream()
+                .map(l -> new PlanLine(l.module(), l.status(), l.dueDate(), l.mandatory(), l.expiredOn()))
+                .toList();
+        return new Plan(whose(user, employeeId), lines);
+    }
+
+    private Object organisationGaps(CurrentUser user, ToolArguments arguments) {
+        var all = gaps.organisation(user, null, null);
+        return new OrganisationGaps(all.totals(), all.departments(), all.skills());
+    }
+
+    private Object compliance(CurrentUser user, ToolArguments arguments) {
+        var all = assignments.compliance();
+        List<Rate> modules = all.byModule().stream()
+                .map(HrmsToolbox::rate)
+                .sorted(Comparator.comparingDouble(Rate::percentCompleted)
+                        .thenComparing(Comparator.comparingLong(Rate::assigned).reversed())
+                        .thenComparing(Rate::name))
+                .toList();
+        return new Compliance(all.employeesWithMandatory(), all.employeesCompliant(),
+                percent(all.employeesCompliant(), all.employeesWithMandatory()),
+                all.mandatoryAssignments(), all.mandatoryCompleted(),
+                percent(all.mandatoryCompleted(), all.mandatoryAssignments()), all.overdue(), modules,
+                all.byDepartment().stream().map(HrmsToolbox::rate).toList());
+    }
+
+    private Object requirements(CurrentUser user, ToolArguments arguments) {
+        String query = arguments.text("job_role");
+        String needle = query == null ? "" : query.toLowerCase(Locale.ROOT);
+        return skills.requirements().stream()
+                .filter(r -> needle.isEmpty()
+                        || r.jobRole() != null && r.jobRole().toLowerCase(Locale.ROOT).contains(needle))
+                .map(r -> new Requirement(r.skill(), r.department(), r.jobRole(), r.requiredLevel(),
+                        importance(r.importance())))
+                .toList();
+    }
+
     // ---------------------------------------------------------- helpers
+
+    private static String subject(CurrentUser user, ToolArguments arguments) {
+        String requested = arguments.text("employee_id");
+        return requested == null ? user.employeeId() : requested;
+    }
+
+    private static String whose(CurrentUser user, String employeeId) {
+        return user.employeeId().equals(employeeId) ? "your own" : "employee " + employeeId;
+    }
+
+    private static String importance(int importance) {
+        return switch (importance) {
+            case 3 -> "essential";
+            case 2 -> "important";
+            default -> "useful";
+        };
+    }
+
+    /** One decimal place, or null when there is nothing to divide by. */
+    private static Double percent(long part, long whole) {
+        return whole == 0 ? null : Math.round(part * 1000.0 / whole) / 10.0;
+    }
+
+    private static Rate rate(ComplianceResponse.Group group) {
+        // Groups exist only where something was assigned.
+        return new Rate(group.name(), group.assigned(), group.completed(),
+                percent(group.completed(), group.assigned()), group.overdue());
+    }
 
     private static int rows(ToolArguments arguments) {
         Long requested = arguments.number("limit");
@@ -205,5 +319,37 @@ public class HrmsToolbox {
     }
 
     public record EmployeeSummary(String employeeId, String name, String department, String accountStatus) {
+    }
+
+    public record GapReport(String whose, String jobRole, Double gapScore, Double coverage, String explanation,
+                            List<GapLine> skills) {
+    }
+
+    public record GapLine(String skill, int requiredLevel, int currentLevel, int gap, String importance,
+                          SkillEvidence assessment, String explanation) {
+    }
+
+    public record Plan(String whose, List<PlanLine> courses) {
+    }
+
+    public record PlanLine(String module, AssignmentStatus status, LocalDate dueDate, boolean mandatory,
+                           LocalDate expiredOn) {
+    }
+
+    public record OrganisationGaps(OrganisationGapResponse.Totals totals,
+                                   List<OrganisationGapResponse.DepartmentGap> departments,
+                                   List<OrganisationGapResponse.SkillTotal> skills) {
+    }
+
+    public record Compliance(long employeesWithMandatory, long employeesCompliant, Double percentEmployeesCompliant,
+                             long mandatoryAssignments, long mandatoryCompleted, Double percentMandatoryCompleted,
+                             long overdue, List<Rate> modulesLowestFirst, List<Rate> departments) {
+    }
+
+    public record Rate(String name, long assigned, long completed, Double percentCompleted, long overdue) {
+    }
+
+    public record Requirement(String skill, String department, String jobRole, int requiredLevel,
+                              String importance) {
     }
 }

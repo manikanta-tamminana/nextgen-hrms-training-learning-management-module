@@ -17,7 +17,8 @@ This is an internship / portfolio project. It is not an official government syst
 | Personal dashboard | Organisation dashboard |
 | See required and current skill levels; rate yourself | Define job roles, skills and requirements; verify skill levels |
 | See mandatory and enrolled courses with due dates; enroll yourself | Set mandatory training, assign courses, follow completion and overdue work |
-| Ask the assistant about their own records | Ask the assistant about all records |
+| See their own skill-gap score (API and assistant) | Rank departments and skills by gap (API and assistant) |
+| Ask the assistant about their own records, skills and assigned training | Ask the assistant about records, gaps and training completion |
 
 Record statuses:
 
@@ -113,6 +114,22 @@ Everything is set through environment variables; see [.env.example](.env.example
 | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_EFFORT`, `AI_DAILY_LIMIT` | Assistant |
 | `API_DOCS_ENABLED=true` | Swagger UI at `/swagger-ui.html` |
 
+## Skill-gap scores
+
+```text
+gap       = max(0, required level − current level)
+gap score = Σ(gap × importance) ÷ Σ(required level × importance) × 100
+```
+
+`0%` means every requirement is met. The current level is the higher of the officer-verified level and approved, unexpired training; self-ratings do not count. **Coverage** shows how many required skills have either, because unassessed skills count as zero. This is a calculation, not an AI model.
+
+| Request | Who |
+|---|---|
+| `GET /api/employees/{id}/skill-gaps` | The employee or an officer |
+| `GET /api/skill-gaps?departmentId=&jobRoleId=` | Officers |
+
+There are no screens for these yet.
+
 ## The assistant
 
 Without an API key it runs in **basic mode**: keyword matching over the same data, clearly labelled in the chat window. To use Claude, put a key in `.env` and restart:
@@ -129,7 +146,7 @@ In AI mode, questions and the data needed to answer them are sent to the provide
 ## Tests
 
 ```bash
-cd backend && ./mvnw verify       # 77 tests on a throw-away embedded PostgreSQL
+cd backend && ./mvnw verify       # 93 tests on a throw-away embedded PostgreSQL
 cd frontend && npm run lint && npm test && npm run build    # 32 tests
 ```
 

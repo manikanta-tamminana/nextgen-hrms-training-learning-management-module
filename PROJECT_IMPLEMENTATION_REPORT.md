@@ -6,7 +6,8 @@ This report explains what the project was, what it is now, and why each importan
 
 **Status**
 
-* Backend (77 tests) and frontend (32 tests) pass, as do the browser scenarios.
+* Backend (93 tests) and frontend (32 tests) pass. The browser scenarios were last run before skill-gap scores were added.
+* Skill-gap scores are available through the API and the assistant. They have no screens yet.
 * The AI integration has **not** been tested against the live Claude service. It was tested against a local imitation of the API.
 
 **Contents:** [1 Original project](#1-original-project-analysis) · [2 Original architecture](#2-original-architecture) · [3 Problems](#3-problems-identified) · [4 Documentation comparison](#4-documentation-comparison) · [5 Final architecture](#5-final-architecture) · [6 Folders](#6-final-folder-structure) · [7 Removed](#7-files-removed-and-why) · [8 Created](#8-files-created) · [9 Modified](#9-files-modified) · [10 Backend](#10-backend-implementation) · [11 Frontend](#11-frontend-implementation) · [12 Database](#12-database-architecture) · [13 Security](#13-authentication-and-security) · [14 Chatbot](#14-ai-chatbot-architecture) · [15 API](#15-api-endpoints) · [16 Dependencies](#16-dependencies) · [17 Environment](#17-environment-variables-and-setup) · [18 Frontend](#18-running-the-frontend) · [19 Backend](#19-running-the-backend) · [20 Database](#20-database-setup) · [21 AI setup](#21-configuring-the-chatbot) · [22 Testing](#22-testing-and-results) · [23 Limitations](#23-known-limitations-and-incomplete-items) · [24 Deployment](#24-deployment) · [25 Future](#25-future-improvements)
@@ -59,7 +60,7 @@ Frontend and backend shared one root folder. There was no authentication, no mig
 | Authentication and role-based access | Done |
 | Self-registration with approval (newest prototype) | Done |
 | Dashboard analytics, AI chatbot (this upgrade) | Done; live AI untested |
-| Job roles, skill profiles, required skill levels (skills upgrade) | Done. Gap scores and recommendations are not built yet |
+| Job roles, skill profiles, required skill levels (skills upgrade) | Done. Gap scores added later (API and assistant); no gap screens or recommendations yet |
 | Mandatory training, enrollment, completion figures (assignment upgrade) | Done |
 | Leave, attendance, performance (listed as "future") | Not built: outside this module |
 
@@ -210,6 +211,22 @@ Most were also moved into `backend/` or `frontend/`.
 * self-ratings are shown but never counted.
 
 The current level is derived each time, so it cannot go stale. Changing what a module teaches therefore also changes what earlier certificates count for.
+
+**Skill gaps.** `SkillGapCalculator` is plain arithmetic on the profile above; no AI model is involved.
+
+```text
+gap       = max(0, required level − current level)
+gap score = Σ(gap × importance) ÷ Σ(required level × importance) × 100
+coverage  = required skills with a verified level or approved training ÷ required skills × 100
+```
+
+Example (invented): Financial Rules needs 4, has 2, importance 3; Public Procurement needs 3, has 3, importance 2; Cyber Security needs 2, has 0, importance 2. Score = (6 + 0 + 4) ÷ (12 + 6 + 4) = **45.5%**. Zero means every requirement is met.
+
+* Each skill says what its level rests on: verified, training, self-rated only, or unassessed. The last two count as level 0, so low coverage means a high score may reflect missing assessments.
+* A level above the requirement never offsets another gap.
+* A department's score is the average of its employees' scores, so each person counts equally. People with nothing required of them are counted separately.
+* Organisation figures cover active employees and those without a login. They load everything once and compute in memory.
+* A test compares the totals with the same rule written separately in SQL.
 
 **Assignments.** A *mandatory training rule* names a module and optionally a department and job role (neither means everyone). An *enrollment* assigns one person. `TrainingPlanCalculator` produces one line per person and module:
 
@@ -438,12 +455,18 @@ This pattern is called **tool use** (or function calling): the model never touch
 | `list_reference_data` | Departments, types, instructor names | Both |
 | `search_employees` | Directory entries | Officers only |
 | `get_help` | How-to steps | Both |
+| `get_skill_gaps` | One person's gaps, score and coverage | Own; officers anyone |
+| `get_training_plan` | Assigned courses and status | Own; officers anyone |
+| `get_organisation_skill_gaps` | Scores by department, gap points by skill | Officers only |
+| `get_training_compliance` | Completion by module and department | Officers only |
+| `list_skill_requirements` | Required levels | Officers only |
 
 **Safety design**
 
 * The user's identity is fixed in `ToolSession` by the server. Nothing the model says can change it.
 * Administrator tools are not offered to employees **and** are refused if requested anyway.
 * No SQL, no write operations.
+* The skill, plan and organisation tools return no employee names, and every score and percentage is calculated in Java, so the model never has to. The system prompt and the record and directory tools still send names to the provider.
 * Passwords, file paths, remarks, certificate numbers and instructor emails are never given to the model. Leaving remarks out also removes an easy route for **prompt injection** (hostile text in data).
 * Conversation history comes from the browser and is treated as untrusted. Forging it grants nothing.
 * Replies are displayed as text, never as HTML.
@@ -451,7 +474,7 @@ This pattern is called **tool use** (or function calling): the model never touch
 
 **Configurable provider.** `AiProvider` is an interface with two implementations: `AnthropicAiProvider` (official Java SDK) and `OfflineAiProvider` (keyword matching). The model is a setting. Another vendor means one new class and one line in `AiProviderConfig`; only Claude is implemented.
 
-**Failure behaviour.** If the provider errors or times out, the offline provider answers and the chat shows a notice. If no key is set, the window says "Basic mode: no AI model connected".
+**Failure behaviour.** If the provider errors or times out, the offline provider answers and the chat shows a notice. The offline provider says when it cannot answer a question instead of listing unrelated data. If no key is set, the window says "Basic mode: no AI model connected".
 
 **Context.** The browser sends recent turns with each question; the server stores no conversations. Signing out clears them.
 
@@ -485,6 +508,8 @@ Run with `API_DOCS_ENABLED=true` for interactive documentation at `/swagger-ui.h
 | `GET /api/job-roles`, `GET /api/skills` | Lists | Signed in |
 | `POST`, `PUT /{id}`, `DELETE /{id}` on job roles and skills | Manage them | Officer |
 | `GET`, `POST /api/skill-requirements`; `PUT`, `DELETE /{id}` | Required levels | Officer |
+| `GET /api/employees/{id}/skill-gaps` | Gap score, coverage and each gap explained | Officer or self |
+| `GET /api/skill-gaps` | Departments, skills and people ranked (optional `departmentId`, `jobRoleId`) | Officer |
 | `GET /api/training-modules/{id}/skills` | Skills a module teaches | Signed in |
 | `PUT /api/training-modules/{id}/skills` | Replace that list | Officer |
 | `GET /api/employees/{id}/skills` | Skill profile | Officer or self |
@@ -608,7 +633,7 @@ Set spending limits in the provider console. Before using real employee data, ch
 
 | Check | Result |
 |---|---|
-| Backend `./mvnw clean package` | **77 / 77 pass** |
+| Backend `./mvnw clean verify` | **93 / 93 pass** |
 | Frontend `npm run lint` / `npm test` / `npm run build` | clean / **32 / 32 pass** / builds |
 | Skills browser scenario | 9 / 9 steps, including on-screen levels checked against a separate database query |
 | Assignment browser scenario | 9 / 9 steps, including completion figures checked against a separate database query |
@@ -630,11 +655,14 @@ Set spending limits in the provider console. Before using real employee data, ch
 | `SkillTest` | 8 | Permissions, validation, overlapping requirements, which training counts, protected items |
 | `SkillProfileCalculatorTest` | 3 | Combining rules, without Spring |
 | `EmployeeSkillServiceTest` | 3 | Permission rules with Mockito mocks |
+| `SkillGapTest` | 5 | Scores through the API, evidence and expiry, access, filters, agreement with separate SQL |
+| `SkillGapCalculatorTest` | 6 | Hand-worked examples, evidence, averaging, same result in any order |
+| `AssistantInsightsTest` | 5 | Skill and completion answers, refusals, no names in tool results |
 | `AssignmentTest` | 7 | Rules, enrollment permissions, status, compliance figures, protected items |
 | `TrainingPlanCalculatorTest` | 5 | Targets, due dates, status order, expiry |
 | `LegacyMigrationTest` | 2 | Upgrading both old schema generations without losing rows |
 
-**Bugs that testing caught and that were fixed:** a dashboard query PostgreSQL rejected; sideways scrolling on phones (twice); records editable while under review (found in review); two questions the basic assistant answered wrongly.
+**Bugs that testing caught and that were fixed:** a dashboard query PostgreSQL rejected; sideways scrolling on phones (twice); records editable while under review (found in review); two questions the basic assistant answered wrongly; later, unrelated lists given as answers to skill and completion questions (found in the AI audit).
 
 **Not tested:** live AI, load or performance, penetration testing, browsers other than Chrome, screen readers, and the GitHub Actions workflow (it runs only after a push). The browser script was temporary and is not part of the repository.
 
@@ -656,7 +684,10 @@ Set spending limits in the provider console. Before using real employee data, ch
 * The basic assistant matches keywords; it does not understand follow-up questions.
 * AI replies are not streamed; a slow answer shows only "thinking". With retries and several tool rounds it can exceed the proxy's 3-minute limit.
 * The interface is English only and has no dark mode.
-* Skills show current and required levels; there are no gap scores, department summaries or recommendations yet, and the assistant knows nothing about skills or assignments.
+* Gap scores have no screens yet. They are computed on each request with no history, so there are no trends.
+* Unassessed skills count as level 0. Coverage is reported beside the score for that reason.
+* There are no course recommendations or learning roadmaps yet, and the assistant says so.
+* The new assistant tools have been exercised in basic mode and by permission tests, not by a live model.
 * Verifications keep only the latest value. Choosing "another skill" saves it at level 1 immediately.
 
 ## 24. Deployment

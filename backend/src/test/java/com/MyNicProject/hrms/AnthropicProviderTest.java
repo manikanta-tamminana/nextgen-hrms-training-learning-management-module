@@ -84,6 +84,10 @@ class AnthropicProviderTest extends IntegrationTest {
         assertTrue(first.body().contains("\"effort\":\"medium\""));
         assertTrue(first.body().contains("search_training_records"));
         assertFalse(first.body().contains("search_employees"), "administrator tool is not offered");
+        assertTrue(first.body().contains("get_skill_gaps") && first.body().contains("get_training_plan"));
+        assertFalse(first.body().contains("get_organisation_skill_gaps"));
+        assertFalse(first.body().contains("get_training_compliance"));
+        assertFalse(first.body().contains("list_skill_requirements"));
         assertTrue(first.body().indexOf("\"Hi\"") < first.body().indexOf("How can I help?"));
         assertFalse(first.body().contains("\"Hello\""), "history starts with the user");
 

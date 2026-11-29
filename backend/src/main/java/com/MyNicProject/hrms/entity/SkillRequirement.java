@@ -35,4 +35,10 @@ public class SkillRequirement {
     /** 1 useful, 2 important, 3 essential. */
     @Column(name = "importance", nullable = false)
     private int importance = 2;
+
+    /** Whether this applies to someone in that department with that job role; either may be null. */
+    public boolean appliesTo(Long departmentId, Long jobRoleId) {
+        return (department == null || department.getId().equals(departmentId))
+                && (jobRole == null || jobRole.getId().equals(jobRoleId));
+    }
 }
