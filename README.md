@@ -2,7 +2,26 @@
 
 Software for recording employee training, verifying certificates, measuring skill gaps and planning what to learn next. A language model, when configured, **explains** results and answers questions. It never calculates or decides them.
 
-**Stack:** Java 21 · Spring Boot 4 · Spring Data JPA · Spring Security (JWT) · PostgreSQL · Flyway · React 19 · Vite · Tailwind CSS 4 · Python · FastAPI · Pydantic · Claude (optional)
+## Contents
+
+[Problem](#the-problem-it-solves) · [Technologies](#technologies) · [Internship context](#internship-context) · [Features](#features) · [Screenshots](#screenshots) · [Architecture](#architecture) · [How it works inside](#how-it-works-inside) · [Folders](#folder-structure) · [Prerequisites](#prerequisites) · [Installation](#installation) · [Configuration](#environment-configuration) · [Database](#database-setup) · [Running](#running-the-project) · [Check that it works](#check-that-it-works) · [Docker](#docker) · [Testing](#testing) · [Build and deployment](#build-and-deployment) · [API](#api-overview) · [Troubleshooting](#troubleshooting) · [Documents](#documentation)
+
+## The problem it solves
+
+An organisation needs to know who has done which training, whether the certificate is genuine, which skills are still missing and what each person should learn next. On paper or in spreadsheets these answers go out of date, and nobody can show who approved what.
+
+Here an employee records training and uploads the certificate, a **reporting officer** checks it, and the system calculates gaps, due training and learning plans from that checked evidence.
+
+## Technologies
+
+| Layer | Technology | Role |
+|---|---|---|
+| Web app | React 19, React Router 7, Vite 8, Tailwind CSS 4 | Screens in the browser |
+| API | Java 21, Spring Boot 4.0, Spring Security, Spring Data JPA | Rules, permissions, calculations |
+| Database | PostgreSQL 15+ (developed on 17), Flyway | Stored data and versioned schema |
+| AI service (optional) | Python 3.12+, FastAPI, Pydantic, Anthropic SDK | Model-written text, with checks |
+| Tests | JUnit with an embedded PostgreSQL, Vitest, pytest, Playwright | Automated checks |
+| Delivery | Docker Compose, nginx, GitHub Actions | Running and checking the whole stack |
 
 ## Internship context
 
@@ -78,6 +97,53 @@ flowchart LR
 
 Spring Boot owns data, permissions and calculations. The AI service has no database access. Without it, everything calculated keeps working; only model-written text is missing. Details: [implementation report](PROJECT_IMPLEMENTATION_REPORT.md).
 
+## How it works inside
+
+**One request:** React (`frontend/src/api`) → Spring Boot security filter → controller → service (rules and transaction) → repository → PostgreSQL → a response object → React updates the screen.
+
+**Backend layers** (`backend/src/main/java/com/MyNicProject/hrms/`): `controller` (HTTP), `service` (rules), `repository` (queries), `entity` (tables), `dto` (request and response shapes), `security`, `learning` (pure ranking and planning rules), `ai` (assistant, tools, AI service client), `config`, `exception`.
+
+**Frontend** (`frontend/src/`): `App.jsx` holds the routes; `pages` are screens; `features` hold the parts of one subject; `components` are shared; `context` keeps the signed-in user and messages; `hooks/useAsync.js` loads data; `api/client.js` is the only place that calls the server.
+
+### Sign-in and permissions
+
+1. Sign-in checks a BCrypt password hash and returns a signed token (JWT) valid for 8 hours.
+2. The browser keeps it in `sessionStorage` and sends it as `Authorization: Bearer …`.
+3. On **every** request the server re-reads the account. Disabling a person or changing a password ends their sessions at once.
+4. Two roles: `USER` (employee) and `ADMIN` (reporting officer). Rules are enforced on the server; hidden buttons in the browser are only convenience.
+5. Someone else's record is answered with `404`, so IDs cannot be probed.
+
+### Database
+
+```mermaid
+erDiagram
+    department ||--o{ employee : has
+    job_role |o--o{ employee : describes
+    employee ||--o{ training_record : owns
+    training_type ||--o{ training_module : classifies
+    training_module ||--o{ training_record : "is taken in"
+    instructor |o--o{ training_record : teaches
+    training_module ||--o{ mandatory_training : "is required by"
+    employee ||--o{ enrollment : "is enrolled"
+    training_module ||--o{ module_skill : teaches
+    skill ||--o{ module_skill : "is taught"
+    employee ||--o{ employee_skill : has
+    skill ||--o{ skill_requirement : "is required"
+```
+
+Flyway scripts `V1`–`V11` in `backend/src/main/resources/db/migration/` create it; Hibernate only checks that the Java classes match. All 27 application tables, including recommendations, roadmaps, insights, audit events and AI usage, are shown in [report section 16](PROJECT_IMPLEMENTATION_REPORT.md#16-database-schema-and-relationships).
+
+### Errors
+
+Every error has the same shape, `{"title", "status", "detail", "errors"?}`. `400` invalid input · `401` not signed in · `403` not allowed for the role · `404` missing or not yours · `409` conflicts with current data · `413` file too large · `429` too many attempts. Internal details are logged, never returned.
+
+### Details worth knowing
+
+* Certificate type is decided from the file's first bytes; files get random names; limit 5 MB.
+* A review quotes the record's version, so an officer cannot approve a file replaced after they opened it.
+* The status shown (for example *Expired*) is calculated, not stored.
+* Approved records cannot be edited or deleted.
+
 ## How the numbers work
 
 ```text
@@ -150,19 +216,26 @@ An existing administrator keeps their password. If it was ever a default or shar
 
 ## Running the project
 
+**1. Backend** (first terminal), on <http://localhost:8080>:
+
 ```bash
-# 1. API on http://localhost:8080
 export JAVA_HOME=/path/to/jdk-21      # macOS Homebrew: /opt/homebrew/opt/openjdk@21
-./scripts/run-backend.sh
+./scripts/run-backend.sh              # reads .env, then runs ./mvnw spring-boot:run
+```
 
-# 2. Web app on http://localhost:5173 (second terminal)
+**2. Frontend** (second terminal), on <http://localhost:5173>:
+
+```bash
 cd frontend && npm run dev
+```
 
-# 3. Optional AI service on http://localhost:8000 (third terminal; set AI_SERVICE_SECRET in .env)
+**3. AI service** (optional, third terminal), on <http://localhost:8000>. Set `AI_SERVICE_SECRET` in `.env` first:
+
+```bash
 ./scripts/run-ai-service.sh
 ```
 
-Sign in with the administrator from `.env`. Add an instructor under **Training catalog**, then job roles, skills and requirements.
+Open <http://localhost:5173> and sign in with the administrator from `.env`. Add an instructor under **Training catalog**, then job roles, skills and requirements.
 
 ### Sample data
 
@@ -179,6 +252,21 @@ Use an empty database and add `SPRING_PROFILES_ACTIVE=demo` and `DEMO_PASSWORD=p
 
 In AI modes, data needed for an answer is sent to the model provider.
 
+## Check that it works
+
+```bash
+curl http://localhost:8080/actuator/health        # {"groups":[...],"status":"UP"}
+curl http://localhost:8000/health                 # only when the AI service runs
+```
+
+Then in the browser:
+
+1. Sign in as the first reporting officer.
+2. **Training catalog** → add an instructor.
+3. Sign out, **create an account** as an employee, sign in as the officer and approve it under **Employees**.
+4. As the employee, add a training record and upload a PDF certificate.
+5. As the officer, approve it in the **Review queue**.
+
 ## Docker
 
 ```bash
@@ -188,7 +276,7 @@ docker compose up --build
 
 Open <http://localhost:8081>. Only the web server is published, on this machine only; put an HTTPS proxy in front before exposing it.
 
-> **Verification status:** checked locally on 29 November 2026 with fictional data and the mock AI provider: all four containers healthy, browser journey 23/23, page checks 10/10. The [CI workflow](.github/workflows/ci.yml) repeats this on every push to `main`. It has not been run with a live model or on a public server.
+> **Verification status:** checked locally on 29 November 2026 with fictional data and the mock AI provider: all four containers healthy, browser journey 23/23, page checks 10/10. The [CI workflow](.github/workflows/ci.yml) repeats this on every push to `main`. **Known problem:** that Docker job fails when it runs between 18:30 and 24:00 UTC (see [Troubleshooting](#troubleshooting)). It has not been run with a live model or on a public server.
 
 ## Testing
 
@@ -199,6 +287,16 @@ cd frontend && npm run lint && npm test && npm run build    # 123 tests
 ```
 
 Browser checks against a running demo installation are described in [e2e/README.md](e2e/README.md): a 23-step journey and a check of every page for both roles at three screen widths.
+
+## Build and deployment
+
+| Part | Production build | Result |
+|---|---|---|
+| Backend | `cd backend && ./mvnw clean package` (runs the tests) | `target/hrms-1.0.0.jar`, run with `java -jar` |
+| Frontend | `cd frontend && npm run build` | Static files in `dist/`; `npm run preview` serves them locally |
+| Everything | `docker compose up -d --build` | Four containers |
+
+For a real server: use strong, different values for `DB_PASSWORD`, `JWT_SECRET` and `AI_SERVICE_SECRET`, keep the `prod` profile, put an HTTPS proxy in front, set `PUBLIC_ORIGIN`, remove `ADMIN_BOOTSTRAP_PASSWORD` after the first sign-in, and back up both the database and the certificate files. Run one backend instance. Details: [report section 37](PROJECT_IMPLEMENTATION_REPORT.md#37-deployment). The project has **not** been deployed publicly.
 
 ## API overview
 
@@ -218,10 +316,30 @@ All paths start with `/api`. Everything except sign-in, registration and the pub
 
 The full description of all 93 operations is [docs/openapi.json](docs/openapi.json). Set `API_DOCS_ENABLED=true` for Swagger UI at `/swagger-ui.html`.
 
+## Troubleshooting
+
+| What you see | Likely cause and fix |
+|---|---|
+| Log: `No active administrator…` | Set `ADMIN_BOOTSTRAP_ID` and `ADMIN_BOOTSTRAP_PASSWORD` and restart |
+| `JWT_SECRET must be at least 32 bytes long` or `…is required in the prod profile` | Set a long secret: `openssl rand -base64 48` |
+| `AI_SERVICE_SECRET must differ from JWT_SECRET` | Use two different secrets |
+| Backend stops with a database or permission error | Check `DB_URL`, user and password; for an old database use the owner of its tables |
+| Build fails on the Java version | `JAVA_HOME` must point to JDK 21 |
+| Port 8080 is busy | Set `PORT` in `.env`, and `API_PROXY_TARGET` in `frontend/.env.local` |
+| Browser shows "Cannot reach the server" | The backend is not running, or the proxy target is wrong |
+| Calls refused from another web address | Set `FRONTEND_ORIGIN` to the address in the browser |
+| "Too many attempts" | Sign-in is rate-limited; wait, or raise `LOGIN_LIMIT_PER_MINUTE` for testing |
+| A setting typed before a script command is ignored | The scripts load `.env` afterwards; change it there |
+| Demo accounts are missing | `SPRING_PROFILES_ACTIVE=demo` and `DEMO_PASSWORD` are both needed |
+| Assistant says basic mode | No model is configured; see [Enabling AI](#enabling-ai) |
+| "Issue date cannot be in the future" for today | **Known problem:** the browser uses its own time zone while the server uses `APP_TIME_ZONE` (India by default). It happens when the browser's date is still a day behind |
+| `docker compose` asks for `DB_PASSWORD` or `JWT_SECRET` | Set them in `.env` |
+
 ## Documentation
 
 | Document | Contents |
 |---|---|
+| [Project walkthrough](docs/PROJECT_WALKTHROUGH.md) | The whole project explained in simple words |
 | [Implementation report](PROJECT_IMPLEMENTATION_REPORT.md) | How everything works and why, database, security, testing, limitations |
 | [Requirement traceability](docs/REQUIREMENT_TRACEABILITY.md) | Each requirement, where it is implemented and how it was checked |
 | [Frontend API integration](docs/FRONTEND_API_INTEGRATION.md) · [OpenAPI](docs/openapi.json) | Contracts and examples |
