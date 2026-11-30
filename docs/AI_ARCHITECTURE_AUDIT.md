@@ -92,4 +92,4 @@ Not built: no approved training documents exist, certificates must not be indexe
 
 ## 7. Evidence and its limits
 
-189 backend, 53 AI service and 123 frontend tests pass, and the browser journey passes with the mock provider and with no model. The full chain was exercised earlier with the Claude provider against a local stand-in and in Docker Compose; those two runs were not repeated for the current version. Recommendation relevance on 15 invented, developer-labelled cases: first choice 13 of 15, top-three precision 0.98. **None of this shows how good a live model's text is**, and nothing here shows production readiness.
+189 backend, 53 AI service and 127 frontend tests pass, and the browser journey passes with the mock provider and with no model. The full chain was exercised earlier with the Claude provider against a local stand-in and in Docker Compose; those two runs were not repeated for the current version. Recommendation relevance on 15 invented, developer-labelled cases: first choice 13 of 15, top-three precision 0.98. **None of this shows how good a live model's text is**, and nothing here shows production readiness.

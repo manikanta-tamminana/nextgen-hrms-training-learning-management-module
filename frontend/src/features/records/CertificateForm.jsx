@@ -5,7 +5,7 @@ import { useToast } from '../../context/toast-context.js'
 import Button from '../../components/ui/Button.jsx'
 import { FormError, TextArea, TextField } from '../../components/ui/form.jsx'
 import FileField from './FileField.jsx'
-import { todayIso } from '../../utils/format.js'
+import { latestIssueDate } from '../../utils/format.js'
 import { recordErrors } from '../../utils/validation.js'
 
 /** Completes training in progress, or replaces a rejected certificate. */
@@ -48,7 +48,7 @@ export default function CertificateForm({ record, onSaved }) {
       <FormError message={formError} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField label="Certificate number" name="certificateNumber" value={values.certificateNumber} onChange={change} error={errors.certificateNumber} maxLength={100} required />
-        <TextField label="Issue date" name="issueDate" type="date" max={todayIso()} value={values.issueDate} onChange={change} error={errors.issueDate} required />
+        <TextField label="Issue date" name="issueDate" type="date" max={latestIssueDate()} value={values.issueDate} onChange={change} error={errors.issueDate} required />
         <TextField label="Valid until" name="expiryDate" type="date" min={values.issueDate} value={values.expiryDate} onChange={change} error={errors.expiryDate} hint="Optional" />
         <FileField error={errors.file} onSelect={(file) => setValues((current) => ({ ...current, file }))} />
       </div>

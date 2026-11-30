@@ -9,6 +9,8 @@ Dates and entries follow the Git history.
 * CI starts the Docker Compose stack, runs the browser checks, recreates the backend and stops the AI service.
 
 ### Fixed
+* A browser in another time zone could refuse today's date. Date fields now allow one day of difference and the server still enforces the rule.
+* A browser check passed without seeing the server's file error; it now waits for that message.
 * Docker Compose now passes the sign-in limit and AI time and size limits from `.env` to the services.
 
 ### Changed

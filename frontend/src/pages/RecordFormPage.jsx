@@ -10,7 +10,7 @@ import { Card, PageHeader } from '../components/ui/display.jsx'
 import { AsyncContent, EmptyState } from '../components/ui/feedback.jsx'
 import { FormError, SelectField, TextArea, TextField } from '../components/ui/form.jsx'
 import FileField from '../features/records/FileField.jsx'
-import { todayIso } from '../utils/format.js'
+import { latestIssueDate } from '../utils/format.js'
 import { recordErrors } from '../utils/validation.js'
 
 /** People a record can be entered for: staff with a login, or listed without one. */
@@ -144,7 +144,7 @@ function RecordForm({ record, modules, instructors, staff, initialModuleId, init
           {completed && (
             <>
               <TextField label="Certificate number" name="certificateNumber" value={values.certificateNumber} onChange={change} error={errors.certificateNumber} maxLength={100} required />
-              <TextField label="Issue date" name="issueDate" type="date" max={todayIso()} value={values.issueDate} onChange={change} error={errors.issueDate} required />
+              <TextField label="Issue date" name="issueDate" type="date" max={latestIssueDate()} value={values.issueDate} onChange={change} error={errors.issueDate} required />
               <TextField label="Valid until" name="expiryDate" type="date" min={values.issueDate} value={values.expiryDate} onChange={change} error={errors.expiryDate} hint="Optional" />
               {!editing && (
                 <FileField error={errors.file} onSelect={(file) => setValues((current) => ({ ...current, file }))} />

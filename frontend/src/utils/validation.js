@@ -1,5 +1,5 @@
 import { MAX_FILE_BYTES } from './constants.js'
-import { todayIso } from './format.js'
+import { latestIssueDate } from './format.js'
 
 export const EMPLOYEE_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{1,49}$/
 
@@ -32,7 +32,7 @@ export function recordErrors(values, { completed, requireFile }) {
     if (!values.certificateNumber?.trim()) errors.certificateNumber = 'Certificate number is required'
     if (!values.issueDate) errors.issueDate = 'Issue date is required'
   }
-  if (values.issueDate && values.issueDate > todayIso()) errors.issueDate = 'Issue date cannot be in the future'
+  if (values.issueDate && values.issueDate > latestIssueDate()) errors.issueDate = 'Issue date cannot be in the future'
   if (values.expiryDate && (!values.issueDate || values.expiryDate < values.issueDate)) {
     errors.expiryDate = 'Expiry date must be on or after the issue date'
   }

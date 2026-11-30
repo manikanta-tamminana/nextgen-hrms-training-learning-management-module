@@ -276,14 +276,14 @@ docker compose up --build
 
 Open <http://localhost:8081>. Only the web server is published, on this machine only; put an HTTPS proxy in front before exposing it.
 
-> **Verification status:** checked locally on 29 November 2026 with fictional data and the mock AI provider: all four containers healthy, browser journey 23/23, page checks 10/10. The [CI workflow](.github/workflows/ci.yml) repeats this on every push to `main`. **Known problem:** that Docker job fails when it runs between 18:30 and 24:00 UTC (see [Troubleshooting](#troubleshooting)). It has not been run with a live model or on a public server.
+> **Verification status:** checked locally on 29 November 2026 with fictional data and the mock AI provider: all four containers healthy, browser journey 23/23, page checks 10/10. The [CI workflow](.github/workflows/ci.yml) repeats this on every push to `main`. It has not been run with a live model or on a public server.
 
 ## Testing
 
 ```bash
 cd backend && ./mvnw verify                  # 189 tests on a throw-away PostgreSQL
 cd ai-service && uv run pytest               # 53 tests, no key needed
-cd frontend && npm run lint && npm test && npm run build    # 123 tests
+cd frontend && npm run lint && npm test && npm run build    # 127 tests
 ```
 
 Browser checks against a running demo installation are described in [e2e/README.md](e2e/README.md): a 23-step journey and a check of every page for both roles at three screen widths.
@@ -332,7 +332,7 @@ The full description of all 93 operations is [docs/openapi.json](docs/openapi.js
 | A setting typed before a script command is ignored | The scripts load `.env` afterwards; change it there |
 | Demo accounts are missing | `SPRING_PROFILES_ACTIVE=demo` and `DEMO_PASSWORD` are both needed |
 | Assistant says basic mode | No model is configured; see [Enabling AI](#enabling-ai) |
-| "Issue date cannot be in the future" for today | **Known problem:** the browser uses its own time zone while the server uses `APP_TIME_ZONE` (India by default). It happens when the browser's date is still a day behind |
+| "Issue date cannot be in the future" | The date is after today in `APP_TIME_ZONE` (India by default). The server enforces this; the browser allows one day of difference |
 | `docker compose` asks for `DB_PASSWORD` or `JWT_SECRET` | Set them in `.env` |
 
 ## Documentation

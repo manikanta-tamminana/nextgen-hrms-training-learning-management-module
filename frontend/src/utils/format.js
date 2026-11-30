@@ -20,3 +20,17 @@ export function todayIso() {
   const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
   return local.toISOString().slice(0, 10)
 }
+
+/*
+ * The server decides what "today" is, in the organisation's time zone, and enforces
+ * the date rules. That day can be one ahead of or behind this browser's, so date
+ * fields allow one day of slack instead of refusing a date the server accepts.
+ */
+function daysFromToday(days) {
+  const [year, month, day] = todayIso().split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10)
+}
+
+export const latestIssueDate = () => daysFromToday(1)
+
+export const earliestDueDate = () => daysFromToday(-1)

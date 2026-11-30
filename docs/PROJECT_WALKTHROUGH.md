@@ -388,8 +388,8 @@ coverage  = required skills that were assessed ÷ required skills × 100
 | Frontend | Redesigned React app, responsive in Chrome |
 | Database | PostgreSQL with 11 migrations; upgrades old data |
 | Integrations | Java ↔ Python AI service (with stand-ins), Docker Compose |
-| Testing | 189 Java, 53 Python, 123 frontend tests; 23-step browser journey; page checks |
-| Bug fixes | Broken certificate download, review race, registration takeover, time zone on the server, lock-out attack, bad characters giving the wrong error, web server losing the backend |
+| Testing | 189 Java, 53 Python, 127 frontend tests; 23-step browser journey; page checks |
+| Bug fixes | Broken certificate download, review race, registration takeover, time zone on the server, lock-out attack, bad characters giving the wrong error, web server losing the backend, today's date refused in other time zones |
 
 ### Partly done
 
@@ -397,12 +397,13 @@ coverage  = required skills that were assessed ÷ required skills × 100
 |---|---|
 | Recommendations, roadmaps, insights, audit history, AI usage | No screens |
 | AI | Never run with a live model |
-| CI | The Docker job fails between 18:30 and 24:00 UTC (date problem below) |
 | Sign-in footer | Contact Us, Terms of Use, About This Website have no pages |
 
-### Known problem
+### A bug worth understanding: "today" is not the same everywhere
 
-The browser decides "today" from **its own** time zone, but the server uses India time. If the browser's date is behind, today's date is refused with "Issue date cannot be in the future". Files: `frontend/src/utils/format.js` (`todayIso`), `utils/validation.js`. **Not fixed yet.**
+The browser used its **own** date to refuse "future" dates, but the server uses India time. At 21:00 UTC it is already tomorrow in India, so a UTC browser refused a date the server accepts.
+
+**Fix:** the browser now allows **one day** of difference (`latestIssueDate` and `earliestDueDate` in `frontend/src/utils/format.js`), and the server still enforces the exact rule. **Idea to remember:** the browser check helps the user; the server decides. Tests: `frontend/src/test/dates.test.js` pretends to be in other time zones.
 
 ### Planned (not built)
 
@@ -418,5 +419,5 @@ Document search (RAG), email and password reset by email, multi-factor sign-in, 
 6. **Records:** In progress → Under review → Completed / Rejected → (Expired).
 7. **Gap score formula** and the 45.5% example.
 8. **Two safety tricks:** version number on review; unique index for "only one current".
-9. **Honest limits:** no live model, some features without screens, not deployed, one date bug.
+9. **Honest limits:** no live model, some features without screens, not deployed.
 10. **To learn a feature,** follow the chain: page → `api` → controller → service → repository → table → test.

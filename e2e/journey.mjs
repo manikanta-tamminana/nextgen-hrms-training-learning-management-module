@@ -177,7 +177,8 @@ try {
     await employee.getByLabel('Issue date').fill(today)
     await employee.getByLabel('Certificate file').setInputFiles({ name: 'fake.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf') })
     await employee.getByRole('button', { name: 'Submit certificate' }).click()
-    await employee.getByText(/PDF, PNG|does not match|supported/).first().waitFor()
+    // The server's own message: the field's hint also mentions PDF and PNG.
+    await employee.getByText('Only PDF, PNG and JPEG certificates are accepted').waitFor()
     assert.equal((await record(recordId)).hasCertificate, false)
   })
 

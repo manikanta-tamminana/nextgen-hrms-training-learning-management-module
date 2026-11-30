@@ -12,7 +12,7 @@ This report explains what the project was, what it is now, how each part works a
 | Backend | 189 tests pass on a throw-away PostgreSQL |
 | AI service | 53 tests pass, using a local stand-in for the model API |
 | Model integration | **Never run against a live model** (no API key was available) |
-| Frontend | 123 tests, lint and build pass; browser checks in Chrome pass |
+| Frontend | 127 tests, lint and build pass; browser checks in Chrome pass |
 | Docker Compose | Checked end to end with the mock AI provider; CI repeats this on every push to `main` |
 | Screens | Redesigned. **No screens** yet for recommendations, roadmaps, workforce insights, history or AI usage (section 15) |
 | Production use | None. This is a portfolio project, not an official government system |
@@ -686,7 +686,7 @@ Run on 29 and 30 November 2026.
 | `./mvnw clean verify` | **189 / 189** |
 | `uv run pytest` (AI service) | **53 / 53** |
 | `ruff check --select F,E9,B --ignore B008 app tests` | passes |
-| `npm test` (frontend) | **123 / 123** |
+| `npm test` (frontend) | **127 / 127** |
 | `npm run lint`, `npm run build` | pass |
 | `npm audit` (frontend and browser checks) | no advisories reported |
 | Browser journey, mock AI provider, with database checks | **23 / 23** |

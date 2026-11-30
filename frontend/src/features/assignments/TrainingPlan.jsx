@@ -10,7 +10,7 @@ import { Badge, Card } from '../../components/ui/display.jsx'
 import { AsyncContent, EmptyState } from '../../components/ui/feedback.jsx'
 import { FormError, SelectField, TextField } from '../../components/ui/form.jsx'
 import { ASSIGNMENT_STATUS } from '../../utils/constants.js'
-import { formatDate, todayIso } from '../../utils/format.js'
+import { earliestDueDate, formatDate } from '../../utils/format.js'
 
 function EnrollForm({ employeeId, own, listed, onSaved }) {
   const toast = useToast()
@@ -48,7 +48,7 @@ function EnrollForm({ employeeId, own, listed, onSaved }) {
       <FormError message={error ?? modules.error?.message} />
       <div className="flex flex-wrap items-end gap-3">
         <SelectField className="min-w-0 grow basis-56" label={own ? 'Enroll in a module' : 'Assign a module'} value={moduleId} onChange={(e) => setModuleId(e.target.value)} placeholder="Select module" options={options} />
-        <TextField label="Due date (optional)" type="date" min={todayIso()} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+        <TextField label="Due date (optional)" type="date" min={earliestDueDate()} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
         <Button type="submit" icon={Plus} loading={busy}>{own ? 'Enroll' : 'Assign'}</Button>
       </div>
     </form>
